@@ -33,10 +33,10 @@ export function UploadForm() {
   const field = "mt-1 w-full rounded-xl border border-white/10 bg-ink-950 px-3 py-2.5 outline-none focus:border-violet";
 
   return (
-    <section className="rounded-3xl border border-white/5 bg-ink-900 p-6">
+    <section className="rounded-card border border-white/5 bg-ink-900 p-6">
       <h2 className="font-display text-lg font-semibold">Upload a new title</h2>
       {done ? (
-        <div className="mt-6 rounded-2xl bg-emerald-400/10 p-5 text-emerald-200">
+        <div className="mt-6 rounded-2xl glass p-5 text-white">
           <p className="font-semibold">Submitted for review</p>
           <p className="mt-1 text-sm">We check every upload for rights and quality. You’ll hear back within 48 hours.</p>
           <button onClick={() => { setDone(false); setFile(null); setProgress(null); }} className="mt-4 text-sm underline">
@@ -88,12 +88,12 @@ export function UploadForm() {
           </label>
           {progress !== null && (
             <div className="h-2 overflow-hidden rounded-full bg-white/10">
-              <div className="brand-gradient h-full transition-all" style={{ width: `${progress}%` }} />
+              <div className="btn brand-gradient h-full transition-all" style={{ width: `${progress}%` }} />
             </div>
           )}
           <button
             disabled={!file || progress !== null}
-            className="brand-gradient w-full rounded-2xl px-5 py-3 font-semibold text-ink-950 disabled:opacity-40"
+            className="btn brand-gradient w-full rounded-2xl px-5 py-3 font-semibold text-on-accent disabled:opacity-40"
           >
             {progress !== null ? `Uploading… ${progress}%` : "Upload and submit"}
           </button>

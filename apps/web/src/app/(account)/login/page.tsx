@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-md px-4 pt-16">
-      <div className="rounded-3xl border border-white/10 bg-ink-900 p-8">
+      <div className="rounded-card border border-white/10 bg-ink-900 p-8">
         {authEnabled ? (
           <AuthForm next={next} initialMode={mode === "signup" ? "signup" : "signin"} />
         ) : (

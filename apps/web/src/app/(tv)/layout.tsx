@@ -10,10 +10,11 @@ export const metadata: Metadata = {
 
 export default function TvLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div data-theme="tv">
+      <div className="tv-backdrop" aria-hidden />
       <Header switcher={<ProductSwitch current="tv" />} />
       <main className="pb-16">{children}</main>
       <Footer />
-    </>
+    </div>
   );
 }

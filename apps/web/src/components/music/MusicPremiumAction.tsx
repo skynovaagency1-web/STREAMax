@@ -4,7 +4,7 @@ import { usePlan } from "../PlanProvider";
 
 export function MusicPremiumAction() {
   const { mode, billing, musicPremium, setMusicPremium } = usePlan();
-  const btn = "brand-gradient rounded-full px-7 py-3 font-semibold text-ink-950";
+  const btn = "btn brand-gradient rounded-full px-7 py-3 font-semibold text-on-accent";
   if (mode === "demo") {
     return (
       <div>

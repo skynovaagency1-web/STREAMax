@@ -11,7 +11,7 @@ export default async function SoonPage({ params }: { params: Promise<{ product: 
     <div className="grid min-h-dvh place-items-center px-6 text-center">
       <div>
         <div className="flex justify-center"><Logo product={product === "music" ? "Music" : "TV"} /></div>
-        <h1 className="font-display mt-8 text-4xl font-extrabold sm:text-5xl">{info.name} is coming soon</h1>
+        <h1 className="font-display mt-8 text-4xl font-semibold sm:text-5xl">{info.name} is coming soon</h1>
         <p className="mx-auto mt-3 max-w-md text-mist">{info.tagline}</p>
       </div>
     </div>

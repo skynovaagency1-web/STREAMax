@@ -29,12 +29,12 @@ export default async function ArtistPage({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 pt-10 sm:px-8">
-      <section className="relative overflow-hidden rounded-[2rem]">
+      <section className="relative overflow-hidden rounded-card">
         <Cover from={artist.from} to={artist.to} image={artist.image} className="h-[420px] w-full opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-6 md:p-10">
-          {artist.verified && <p className="text-xs font-semibold tracking-wide text-amber uppercase">Verified artist</p>}
-          <h1 className="font-display mt-1 text-5xl font-extrabold sm:text-7xl">{artist.name}</h1>
+          {artist.verified && <p className="label">Verified artist</p>}
+          <h1 className="font-display mt-1 text-5xl font-semibold sm:text-7xl">{artist.name}</h1>
           <p className="mt-2 text-sm text-mist">{artist.genres.join(" · ")}</p>
         </div>
       </section>
@@ -51,7 +51,7 @@ export default async function ArtistPage({
           <div className="mt-3"><TrackList tracks={tracks} /></div>
         </div>
         <aside className="space-y-6">
-          <div className="glass rounded-[2rem] p-6">
+          <div className="glass rounded-card p-6">
             <h2 className="font-display text-lg font-bold">About</h2>
             <p className="mt-2 text-sm text-mist">{artist.bio}</p>
             {artist.credit && <p className="mt-3 text-xs text-mist/70">{artist.credit}</p>}
