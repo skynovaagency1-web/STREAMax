@@ -382,12 +382,26 @@ body {
   --motif-fill: rgb(205 182 158 / 0.07);
   --motif-glow: #cdb69e;
   --motif-rim: rgb(242 230 216 / 0.35);
+  /* Second colour for split backgrounds (tear, curl, wave, dots): warm taupe on black. */
+  --panel-a: #33271f;
+  --panel-b: #4e3c2e;
+  --panel-edge: #17120f;
+  --panel-lip: rgb(205 182 158 / 0.55);
+  --ball-hi: #3a3029;
+  --ball-lo: #0f0c0a;
 }
 [data-theme="music"] {
   --motif-line: rgb(83 65 51 / 0.28);
   --motif-fill: rgb(255 250 244 / 0.22);
   --motif-glow: #f2e6d8;
   --motif-rim: rgb(255 255 255 / 0.75);
+  /* Second colour for split backgrounds: deeper sand under the light sand room. */
+  --panel-a: rgb(183 164 144 / 0.9);
+  --panel-b: rgb(150 130 111 / 0.9);
+  --panel-edge: rgb(108 93 80 / 0.7);
+  --panel-lip: rgb(244 235 225 / 0.85);
+  --ball-hi: #8a7765;
+  --ball-lo: #3c2a21;
 }
 .motif-backdrop {
   position: fixed;
