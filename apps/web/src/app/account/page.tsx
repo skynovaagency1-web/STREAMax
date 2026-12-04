@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getPlan } from "@streamax/core";
+import { getPlan } from "@davimax/core";
 import { authEnabled, billingEnabled } from "@/lib/env";
 import { getViewer } from "@/lib/viewer";
 import { signOut } from "../login/actions";

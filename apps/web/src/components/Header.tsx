@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getPlan } from "@streamax/core";
+import { getPlan } from "@davimax/core";
 import { Logo } from "./Logo";
 import { usePlan } from "./PlanProvider";
 
@@ -21,7 +21,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 px-4 pt-4 sm:px-8">
       <div className="glass mx-auto flex max-w-[1400px] items-center gap-6 rounded-2xl px-4 py-3">
-        <Link href="/" aria-label="Streamax home">
+        <Link href="/" aria-label="Davimax home">
           <Logo />
         </Link>
         <nav className="no-scrollbar hidden flex-1 items-center gap-1 overflow-x-auto md:flex">

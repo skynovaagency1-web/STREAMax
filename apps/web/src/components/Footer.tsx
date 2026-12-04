@@ -14,7 +14,7 @@ export function Footer() {
         </nav>
       </div>
       <p className="mt-6 text-xs text-mist/60">
-        © {new Date().getFullYear()} Streamax. Demo catalogue — all titles are fictional placeholders.
+        © {new Date().getFullYear()} Davimax, a Davi Group service. Free films are public domain or Creative Commons; demo titles are placeholders.
       </p>
     </footer>
   );

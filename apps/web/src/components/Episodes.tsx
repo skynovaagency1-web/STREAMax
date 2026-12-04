@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Season } from "@streamax/core";
+import type { Season } from "@davimax/core";
 
 export function Episodes({ slug, seasons }: { slug: string; seasons: Season[] }) {
   const [n, setN] = useState(seasons[0].number);

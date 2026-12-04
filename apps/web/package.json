@@ -1,5 +1,5 @@
 {
-  "name": "@streamax/web",
+  "name": "@davimax/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.16",
-    "@streamax/core": "*",
+    "@davimax/core": "*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "hls.js": "^1.6.13",

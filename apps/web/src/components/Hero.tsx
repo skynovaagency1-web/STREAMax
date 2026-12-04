@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Title } from "@streamax/core";
+import type { Title } from "@davimax/core";
 import { KeyArt } from "./KeyArt";
 import { AccessBadge, Meta } from "./Badges";
 
@@ -24,7 +24,7 @@ export function Hero({ titles }: { titles: Title[] }) {
           <div className="max-w-xl">
             <div className="mb-4 flex items-center gap-2">
               <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-amber">
-                {t.isNew ? "New on Streamax" : "Featured"}
+                {t.isNew ? "New on Davimax" : "Featured"}
               </span>
               <AccessBadge title={t} />
             </div>

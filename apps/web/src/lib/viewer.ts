@@ -1,5 +1,5 @@
 import "server-only";
-import type { PlanId } from "@streamax/core";
+import type { PlanId } from "@davimax/core";
 import { authEnabled } from "./env";
 import { createSupabaseServer } from "./supabase/server";
 

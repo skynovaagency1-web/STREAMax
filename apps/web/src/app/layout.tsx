@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", weight: ["400", "600", "700", "800"] });
 
 export const metadata: Metadata = {
-  title: { default: "Streamax — Movies & series, anytime", template: "%s · Streamax" },
+  title: { default: "Davimax — Films & series, anytime", template: "%s · Davimax" },
   description:
     "Stream movies and series anytime, anywhere. Watch free with ads, or go ad-free with Standard or Premium.",
 };

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { TITLES, type Title } from "@streamax/core";
+import { TITLES, type Title } from "@davimax/core";
 import { PosterCard } from "@/components/PosterCard";
 
 const CATEGORIES: Record<string, { label: string; filter: (t: Title) => boolean }> = {

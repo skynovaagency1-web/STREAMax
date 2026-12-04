@@ -7,7 +7,7 @@ import {
   computePayouts,
   getCreator,
   formatPrice,
-} from "@streamax/core";
+} from "@davimax/core";
 import { UploadForm } from "@/components/UploadForm";
 import { KeyArt } from "@/components/KeyArt";
 
@@ -42,7 +42,7 @@ export default function StudioPage() {
           <p className="text-sm font-semibold tracking-wide text-amber uppercase">Creator Studio</p>
           <h1 className="font-display mt-1 text-3xl font-bold sm:text-4xl">Welcome back, {me.name.split(" ")[0]}</h1>
           <p className="mt-1 text-mist">
-            You keep {Math.round(CREATOR_SHARE * 100)}% of the revenue your titles earn. Streamax keeps {Math.round(PLATFORM_SHARE * 100)}% to run the platform.
+            You keep {Math.round(CREATOR_SHARE * 100)}% of the revenue your titles earn. Davimax keeps {Math.round(PLATFORM_SHARE * 100)}% to run the platform.
           </p>
         </div>
         <span className="rounded-xl border border-white/10 px-3 py-1.5 text-sm text-mist">Demo data · November 2026</span>
@@ -71,7 +71,7 @@ export default function StudioPage() {
                   <th className="py-2 text-right font-medium">Minutes</th>
                   <th className="py-2 text-right font-medium">Revenue</th>
                   <th className="py-2 text-right font-medium">Creator 70%</th>
-                  <th className="py-2 text-right font-medium">Streamax 30%</th>
+                  <th className="py-2 text-right font-medium">Davimax 30%</th>
                 </tr>
               </thead>
               <tbody>

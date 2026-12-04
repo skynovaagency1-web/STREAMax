@@ -1,6 +1,6 @@
 import "server-only";
 import Stripe from "stripe";
-import type { PlanId } from "@streamax/core";
+import type { PlanId } from "@davimax/core";
 
 export type Interval = "monthly" | "yearly";
 type PaidPlan = Exclude<PlanId, "free">;
@@ -24,7 +24,7 @@ export function priceIdFor(plan: PaidPlan, interval: Interval): string {
   return id;
 }
 
-/** Map a Stripe price id back to a Streamax plan. */
+/** Map a Stripe price id back to a Davimax plan. */
 export function planForPrice(priceId: string | undefined): PaidPlan | null {
   if (!priceId) return null;
   for (const plan of Object.keys(PRICE_ENV) as PaidPlan[]) {

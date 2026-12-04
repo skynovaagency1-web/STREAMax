@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { TITLES, getTitleBySlug } from "@streamax/core";
+import { TITLES, getTitleBySlug } from "@davimax/core";
 import { Player } from "@/components/Player";
 
 export function generateStaticParams() {
