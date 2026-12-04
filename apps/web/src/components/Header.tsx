@@ -63,7 +63,7 @@ export function Header({ switcher }: { switcher?: React.ReactNode }) {
           {plan === "free" ? (
             <Link
               href="/plans"
-              className="brand-gradient rounded-xl px-4 py-2 text-sm font-semibold text-ink-950 transition hover:opacity-90"
+              className="btn brand-gradient rounded-xl px-4 py-2 text-sm font-semibold text-on-accent transition hover:opacity-90"
             >
               Go ad-free
             </Link>

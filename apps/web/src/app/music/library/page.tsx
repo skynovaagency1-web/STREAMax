@@ -11,7 +11,7 @@ export default async function LibraryPage() {
   const artists = ARTISTS.map(({ id, slug, name, from, to, image }) => ({ id, slug, name, from, to, image }));
   return (
     <div className="mx-auto max-w-[1100px] px-4 pt-10 sm:px-8">
-      <h1 className="font-display text-4xl font-extrabold">Your library</h1>
+      <h1 className="font-display text-4xl font-semibold">Your library</h1>
       <LibraryView tracks={tracks} artists={artists} />
     </div>
   );

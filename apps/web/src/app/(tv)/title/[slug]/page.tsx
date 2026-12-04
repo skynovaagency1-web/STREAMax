@@ -29,7 +29,7 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
         <KeyArt title={t} variant="backdrop" className="absolute inset-0 h-[560px] opacity-70" />
         <div className="absolute inset-0 h-[560px] bg-gradient-to-b from-transparent via-ink-950/70 to-ink-950" />
         <div className="relative mx-auto grid max-w-[1400px] gap-8 px-4 pt-16 sm:px-8 md:grid-cols-[260px_1fr] md:pt-24">
-          <KeyArt title={t} className="hidden aspect-[2/3] rounded-3xl shadow-2xl ring-1 ring-white/15 md:block" />
+          <KeyArt title={t} className="hidden aspect-[2/3] rounded-card shadow-2xl ring-1 ring-white/15 md:block" />
           <div className="max-w-2xl self-end">
             <div className="mb-3 flex items-center gap-2">
               <AccessBadge title={t} />
@@ -37,12 +37,12 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
                 <span className="rounded-md bg-white/10 px-2 py-0.5 text-xs text-mist">Public domain classic</span>
               )}
               {creator && (
-                <span className="rounded-md bg-violet/20 px-2 py-0.5 text-xs text-violet-soft">
+                <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono text-[11px] text-amber">
                   Creator original · @{creator.handle}
                 </span>
               )}
             </div>
-            <h1 className="font-display text-4xl font-extrabold sm:text-5xl">{t.name}</h1>
+            <h1 className="font-display text-4xl font-semibold sm:text-5xl">{t.name}</h1>
             <p className="mt-2 text-lg text-white/80 italic">{t.tagline}</p>
             <div className="mt-4"><Meta title={t} /></div>
             <p className="mt-4 text-mist">{t.synopsis}</p>
@@ -77,7 +77,7 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 href={`/watch/${t.slug}`}
-                className="brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3 font-semibold text-ink-950"
+                className="btn brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3 font-semibold text-on-accent"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 {t.kind === "series" ? "Play S1 E1" : "Play"}

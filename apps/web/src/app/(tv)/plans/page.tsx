@@ -7,8 +7,8 @@ export default function PlansPage() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pt-12 sm:px-8">
       <div className="text-center">
-        <p className="text-sm font-semibold tracking-wide text-amber uppercase">Plans</p>
-        <h1 className="font-display mt-2 text-4xl font-extrabold sm:text-5xl">Watch free. Or go all in.</h1>
+        <p className="label">Plans</p>
+        <h1 className="font-display mt-2 text-4xl font-semibold sm:text-5xl">Watch free. Or go all in.</h1>
         <p className="mx-auto mt-3 max-w-xl text-mist">
           Start with the free plan and short ad breaks. Upgrade any time for no ads, better quality and more screens.
         </p>

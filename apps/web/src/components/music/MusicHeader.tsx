@@ -4,62 +4,110 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "../Logo";
 import { usePlan } from "../PlanProvider";
+import { LensNav } from "../LensNav";
 
 const NAV = [
-  { href: "/music", label: "Home" },
-  { href: "/music/search", label: "Search" },
-  { href: "/music/library", label: "Library" },
-  { href: "/studio", label: "For artists" },
+  { href: "/music", label: "For you", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" },
+  { href: "/music/search", label: "Search", icon: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm9 16-4-4" },
+  { href: "/music/library", label: "Library", icon: "M5 4v16M9 4v16M13 5l5 15" },
+  { href: "/music/premium", label: "Premium", icon: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7Z" },
 ];
 
-/** Davimax Music header: floating pill navigation. */
-export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
+function useHere() {
   const path = usePathname();
-  const { musicPremium, mode, signedIn } = usePlan();
   // On music.davimax.com the browser shows "/x" for "/music/x".
-  const here = path.startsWith("/music") ? path : `/music${path === "/" ? "" : path}`;
+  return path.startsWith("/music") ? path : `/music${path === "/" ? "" : path}`;
+}
+
+const isActive = (here: string, href: string) => (href === "/music" ? here === "/music" : here.startsWith(href));
+
+/**
+ * Davimax Music header, after the reference photo: the wordmark sits on the sand,
+ * a frosted pill holds the main tabs, and a slim vertical pill toolbar floats on the left.
+ */
+export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
+  const here = useHere();
+  const { musicPremium, mode, signedIn } = usePlan();
   return (
-    <header className="sticky top-0 z-40 px-4 pt-4 sm:px-8">
-      <div className="mx-auto flex max-w-[1400px] items-center gap-4">
-        <Link href="/music" aria-label="Davimax Music home" className="glass rounded-full px-4 py-2">
-          <Logo product="Music" />
-        </Link>
-        <nav className="glass no-scrollbar mx-auto hidden items-center gap-1 overflow-x-auto rounded-full p-1 md:flex">
-          {NAV.map((n) => {
-            const active = n.href === "/music" ? here === "/music" : here.startsWith(n.href);
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                className={`rounded-full px-4 py-2 text-sm whitespace-nowrap transition ${active ? "bg-white/15 text-white" : "text-mist hover:text-white"}`}
-              >
-                {n.label}
+    <>
+      <header className="sticky top-0 z-40 px-4 pt-4 sm:px-8">
+        <div className="mx-auto flex max-w-[1400px] items-center gap-4">
+          <Link href="/music" aria-label="Davimax Music home" className="glass shrink-0 rounded-full py-1.5 pr-4 pl-1.5">
+            <Logo product="Music" />
+          </Link>
+          <LensNav label="Music" activeKey={here} className="glass no-scrollbar mx-auto hidden items-center gap-1 rounded-full p-1.5 md:flex">
+            {NAV.slice(0, 3).map((n) => {
+              const active = isActive(here, n.href);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={active ? "page" : undefined}
+                  data-active={active ? "" : undefined}
+                  className={`relative z-[1] flex items-center gap-2 rounded-full px-5 py-2 text-sm transition-colors ${active ? "text-white" : "text-mist hover:text-white"}`}
+                >
+                  <Icon d={n.icon} />
+                  {n.label}
+                </Link>
+              );
+            })}
+          </LensNav>
+          <div className="ml-auto flex items-center gap-2">
+            {switcher}
+            {mode === "live" && (
+              <Link href={signedIn ? "/account" : "/login"} className="glass liquid-press rounded-full px-4 py-2 text-sm">
+                {signedIn ? "Account" : "Sign in"}
               </Link>
-            );
-          })}
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          {switcher}
-          {mode === "live" && (
-            <Link href={signedIn ? "/account" : "/login"} className="glass rounded-full px-4 py-2 text-sm text-mist hover:text-white">
-              {signedIn ? "Account" : "Sign in"}
+            )}
+            <Link href="/music/premium" className={`liquid-press rounded-full px-4 py-2 text-sm font-medium ${musicPremium ? "glass" : "liquid text-white"}`}>
+              {musicPremium ? "Premium" : "Go Premium"}
             </Link>
-          )}
-          <Link
-            href="/music/premium"
-            className={musicPremium ? "glass rounded-full px-4 py-2 text-sm text-mist" : "brand-gradient rounded-full px-4 py-2 text-sm font-semibold text-ink-950"}
-          >
-            {musicPremium ? "Premium" : "Go Premium"}
-          </Link>
+          </div>
         </div>
-      </div>
-      <nav className="no-scrollbar mx-auto mt-2 flex max-w-[1400px] gap-1 overflow-x-auto md:hidden">
-        {NAV.map((n) => (
-          <Link key={n.href} href={n.href} className="glass rounded-full px-3 py-1.5 text-xs whitespace-nowrap">
-            {n.label}
-          </Link>
-        ))}
-      </nav>
-    </header>
+        <nav aria-label="Music" className="glass no-scrollbar mx-auto mt-3 flex max-w-max gap-1 overflow-x-auto rounded-full p-1 md:hidden">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={isActive(here, n.href) ? "page" : undefined}
+              className={`rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap ${isActive(here, n.href) ? "bg-white/15" : "text-mist"}`}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+
+      {/* Vertical pill toolbar (desktop). */}
+      <LensNav label="Shortcuts" activeKey={here} className="glass fixed! top-1/2 left-5 z-40 hidden -translate-y-1/2 flex-col gap-2 rounded-full p-2 lg:flex">
+        {NAV.map((n) => {
+          const active = isActive(here, n.href);
+          return (
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-label={n.label}
+              title={n.label}
+              aria-current={active ? "page" : undefined}
+              data-active={active ? "" : undefined}
+              className={`relative z-[1] grid h-11 w-11 place-items-center rounded-full transition-colors ${active ? "text-white" : "text-mist hover:text-white"}`}
+            >
+              <Icon d={n.icon} />
+            </Link>
+          );
+        })}
+        <Link href="/studio" aria-label="Upload your music" title="Upload your music" className="relative z-[1] grid h-11 w-11 place-items-center rounded-full text-mist hover:text-white">
+          <Icon d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14" />
+        </Link>
+      </LensNav>
+    </>
+  );
+}
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
   );
 }

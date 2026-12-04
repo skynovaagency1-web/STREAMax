@@ -45,7 +45,7 @@ export function LibraryView({ tracks, artists }: { tracks: PlayableTrack[]; arti
             {m.library.playlists.map((p) => {
               const list = p.trackIds.map((id) => byId.get(id)).filter(Boolean) as PlayableTrack[];
               return (
-                <div key={p.id} className="glass rounded-[2rem] p-5">
+                <div key={p.id} className="glass rounded-card p-5">
                   <div className="flex flex-wrap items-center gap-3">
                     <h3 className="font-display text-lg font-bold">{p.name}</h3>
                     <span className="text-xs text-mist">{list.length} songs</span>

@@ -18,7 +18,7 @@ export function productForHost(host: string | null | undefined): Product | null 
 }
 
 /** Paths shared by both products: never prefixed or redirected. */
-const SHARED = ["/api", "/auth", "/login", "/account", "/_next", "/soon", "/icon", "/favicon"];
+const SHARED = ["/api", "/auth", "/login", "/account", "/_next", "/soon", "/icon", "/favicon", "/design", "/bg"];
 
 export function isSharedPath(path: string): boolean {
   return SHARED.some((p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}.`));

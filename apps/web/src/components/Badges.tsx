@@ -2,7 +2,7 @@ import type { Title } from "@davimax/core";
 
 export function AccessBadge({ title }: { title: Title }) {
   if (title.minPlan === "free")
-    return <span className="rounded-md bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">FREE</span>;
+    return <span className="rounded-md bg-sand-200 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sand-900">FREE</span>;
   if (title.minPlan === "premium")
     return <span className="rounded-md bg-amber/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber">PREMIUM</span>;
   return null;

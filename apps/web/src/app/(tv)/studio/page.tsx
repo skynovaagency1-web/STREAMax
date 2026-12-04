@@ -53,7 +53,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
     <div className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold tracking-wide text-amber uppercase">Creator Studio</p>
+          <p className="label">Creator Studio</p>
           <h1 className="font-display mt-1 text-3xl font-bold sm:text-4xl">Welcome back, {me.name.split(" ")[0]}</h1>
           <p className="mt-1 text-mist">
             You keep {Math.round(CREATOR_SHARE * 100)}% of the revenue your titles earn. Davimax keeps {Math.round(PLATFORM_SHARE * 100)}% to run the platform.
@@ -72,7 +72,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
-        <section className="rounded-3xl border border-white/5 bg-ink-900 p-6">
+        <section className="rounded-card border border-white/5 bg-ink-900 p-6">
           <h2 className="font-display text-lg font-semibold">How this month splits</h2>
           <p className="mt-1 text-sm text-mist">
             Creator revenue pool of {formatPrice(DEMO_POOL_CENTS)}, shared by watch time.
@@ -97,7 +97,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
                     </td>
                     <td className="py-3 text-right">{l.minutes.toLocaleString("en-US")}</td>
                     <td className="py-3 text-right">{formatPrice(l.grossCents)}</td>
-                    <td className="py-3 text-right font-semibold text-emerald-300">{formatPrice(l.creatorCents)}</td>
+                    <td className="py-3 text-right font-semibold text-amber">{formatPrice(l.creatorCents)}</td>
                     <td className="py-3 text-right">{formatPrice(l.platformCents)}</td>
                   </tr>
                 ))}
@@ -107,7 +107,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
                   <td className="py-3">Total</td>
                   <td className="py-3 text-right">{payouts.totalMinutes.toLocaleString("en-US")}</td>
                   <td className="py-3 text-right">{formatPrice(payouts.poolCents)}</td>
-                  <td className="py-3 text-right text-emerald-300">{formatPrice(payouts.creatorTotalCents)}</td>
+                  <td className="py-3 text-right text-amber">{formatPrice(payouts.creatorTotalCents)}</td>
                   <td className="py-3 text-right">{formatPrice(payouts.platformTotalCents)}</td>
                 </tr>
               </tfoot>
@@ -132,7 +132,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
       </div>
 
       <section className="mt-10 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
-        <div className="rounded-3xl border border-white/5 bg-ink-900 p-6">
+        <div className="rounded-card border border-white/5 bg-ink-900 p-6">
           <h2 className="font-display text-lg font-semibold">Monthly statement · December 2026</h2>
           <p className="mt-1 text-sm text-mist">Every sale and tip is split when it happens: 70% to you, 30% to Davimax.</p>
           <table className="mt-5 w-full text-left text-sm">
@@ -151,7 +151,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
                   <td className="py-3 text-white">{SOURCE_LABEL[l.source]}</td>
                   <td className="py-3 text-right">{l.count}</td>
                   <td className="py-3 text-right">{formatPrice(l.grossCents)}</td>
-                  <td className="py-3 text-right font-semibold text-emerald-300">{formatPrice(l.creatorCents)}</td>
+                  <td className="py-3 text-right font-semibold text-amber">{formatPrice(l.creatorCents)}</td>
                   <td className="py-3 text-right">{formatPrice(l.platformCents)}</td>
                 </tr>
               ))}
@@ -161,21 +161,21 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
                 <td className="py-3">Payout on 5 January</td>
                 <td />
                 <td className="py-3 text-right">{formatPrice(statement.grossCents)}</td>
-                <td className="py-3 text-right text-emerald-300">{formatPrice(statement.payoutCents)}</td>
+                <td className="py-3 text-right text-amber">{formatPrice(statement.payoutCents)}</td>
                 <td className="py-3 text-right">{formatPrice(statement.platformCents)}</td>
               </tr>
             </tfoot>
           </table>
         </div>
-        <div className="rounded-3xl border border-white/5 bg-ink-900 p-6">
+        <div className="rounded-card border border-white/5 bg-ink-900 p-6">
           <h2 className="font-display text-lg font-semibold">Get paid</h2>
           <p className="mt-1 text-sm text-mist">
             Payouts go to your bank every month through Stripe. Stripe checks your identity and keeps your bank details; Davimax never sees them.
           </p>
-          {payoutsState === "done" && <p className="mt-4 rounded-2xl bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">Payout details saved. Stripe may take a few minutes to confirm them.</p>}
+          {payoutsState === "done" && <p className="mt-4 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white">Payout details saved. Stripe may take a few minutes to confirm them.</p>}
           {payoutsState === "demo" && <p className="mt-4 rounded-2xl bg-white/5 px-4 py-3 text-sm text-mist">Demo mode: payouts switch on once Stripe keys are added.</p>}
           <form action="/api/connect/onboard" method="post" className="mt-5">
-            <button className="brand-gradient rounded-2xl px-5 py-3 font-semibold text-ink-950">Set up payouts</button>
+            <button className="btn brand-gradient rounded-2xl px-5 py-3 font-semibold text-on-accent">Set up payouts</button>
           </form>
         </div>
       </section>

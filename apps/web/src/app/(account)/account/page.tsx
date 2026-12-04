@@ -19,11 +19,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <div className="mx-auto max-w-2xl space-y-6 px-4 pt-12">
       <h1 className="font-display text-3xl font-bold">Your account</h1>
       {checkout === "success" && (
-        <p className="rounded-2xl bg-emerald-400/10 px-4 py-3 text-emerald-200">
+        <p className="rounded-2xl bg-white/10 px-4 py-3 text-white">
           Payment received. Your plan updates within a few seconds; refresh if it still shows Free.
         </p>
       )}
-      <section className="rounded-3xl border border-white/10 bg-ink-900 p-6">
+      <section className="rounded-card border border-white/10 bg-ink-900 p-6">
         <p className="text-sm text-mist">Signed in as</p>
         <p className="font-semibold">{viewer.email}</p>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
@@ -37,13 +37,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </p>
           </div>
           {viewer.plan === "free" ? (
-            <Link href="/plans" className="brand-gradient rounded-2xl px-5 py-2.5 font-semibold text-ink-950">
+            <Link href="/plans" className="btn brand-gradient rounded-2xl px-5 py-2.5 font-semibold text-on-accent">
               Upgrade
             </Link>
           ) : (
             billingEnabled && (
               <form action="/api/billing-portal" method="post">
-                <button className="rounded-2xl bg-white px-5 py-2.5 font-semibold text-ink-950">Manage billing</button>
+                <button className="rounded-2xl bg-white px-5 py-2.5 font-semibold text-on-accent">Manage billing</button>
               </form>
             )
           )}

@@ -122,7 +122,7 @@ export function Player({
       <div className="fixed inset-0 z-[60] overflow-hidden bg-black">
         <KeyArt title={title} variant="backdrop" className="absolute inset-0 opacity-60" />
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink-950/70 p-6 text-center">
-          <p className="text-sm tracking-wide text-amber uppercase">{needed.name} title</p>
+          <p className="text-sm label">{needed.name} title</p>
           <h1 className="font-display mt-2 text-3xl font-bold">{title.name}</h1>
           <p className="mt-2 max-w-md text-mist">
             {title.ppv
@@ -130,7 +130,7 @@ export function Player({
               : `Upgrade to ${needed.name} to watch this ${title.kind === "series" ? "series" : "film"} in ${needed.maxQuality}, with no ads.`}
           </p>
           {title.ppv && <div className="mt-6"><BuyButtons title={title} /></div>}
-          <Link href="/plans" className={title.ppv ? "mt-4 text-sm text-mist underline hover:text-white" : "brand-gradient mt-6 rounded-2xl px-6 py-3 font-semibold text-ink-950"}>
+          <Link href="/plans" className={title.ppv ? "mt-4 text-sm text-mist underline hover:text-white" : "brand-gradient mt-6 rounded-2xl px-6 py-3 font-semibold text-on-accent"}>
             See plans
           </Link>
         </div>
@@ -154,7 +154,7 @@ export function Player({
       />
         {ad && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-ink-800 to-ink-950 p-6 text-center">
-            <span className="absolute top-5 right-5 z-10 rounded-md bg-amber px-2 py-0.5 text-xs font-bold text-ink-950">
+            <span className="absolute top-5 right-5 z-10 rounded-md bg-amber px-2 py-0.5 text-xs font-bold text-on-accent">
               AD · {remaining}s
             </span>
             <p className="text-sm text-mist">Your show starts after this short break</p>
@@ -162,7 +162,7 @@ export function Player({
               Skip the ads with <span className="text-brand">Davimax Standard</span>
             </h2>
             <p className="mt-2 text-mist">Full HD, two screens, downloads. Cancel anytime.</p>
-            <Link href="/plans" className="mt-6 rounded-2xl bg-white px-5 py-2.5 font-semibold text-ink-950">
+            <Link href="/plans" className="mt-6 rounded-2xl bg-white px-5 py-2.5 font-semibold text-on-accent">
               Upgrade now
             </Link>
           </div>

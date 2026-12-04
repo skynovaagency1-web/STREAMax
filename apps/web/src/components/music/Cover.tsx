@@ -22,7 +22,10 @@ export function Cover({
         <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
       )}
       {label && (
-        <span className="font-display absolute inset-x-3 bottom-3 text-lg leading-tight font-bold text-white drop-shadow">{label}</span>
+        <>
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/55 to-transparent" />
+          <span className="font-display absolute inset-x-3 bottom-3 text-lg leading-tight font-semibold text-[#f4ebe1] drop-shadow">{label}</span>
+        </>
       )}
     </div>
   );
