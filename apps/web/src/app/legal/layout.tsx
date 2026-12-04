@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { LegalNav } from "./LegalNav";
+import { PageBackdrop } from "@/components/PageBackdrop";
 
 /** Legal pages, shared by music.davimax.com and tv.davimax.com. Written in French (Davi Group, France). */
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
     <div data-theme="tv" lang="fr" className="min-h-dvh">
-      <div className="tv-backdrop" aria-hidden />
+      <PageBackdrop product="tv" />
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-6 sm:px-8">
         <Link href="/" aria-label="Davimax"><Logo /></Link>
       </header>

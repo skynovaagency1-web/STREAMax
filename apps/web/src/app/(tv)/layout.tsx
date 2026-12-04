@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductSwitch } from "@/components/ProductSwitch";
+import { PageBackdrop } from "@/components/PageBackdrop";
 
 export const metadata: Metadata = {
   title: { absolute: "Davimax TV — Films & series", template: "%s · Davimax TV" },
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function TvLayout({ children }: { children: React.ReactNode }) {
   return (
     <div data-theme="tv">
-      <div className="tv-backdrop" aria-hidden />
+      <PageBackdrop product="tv" />
       <Header switcher={<ProductSwitch current="tv" />} />
       <main className="pb-16">{children}</main>
       <Footer />

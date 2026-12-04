@@ -6,6 +6,7 @@ import { MusicHeader } from "@/components/music/MusicHeader";
 import { PlayerBar } from "@/components/music/PlayerBar";
 import { ProductSwitch } from "@/components/ProductSwitch";
 import { getViewer } from "@/lib/viewer";
+import { PageBackdrop } from "@/components/PageBackdrop";
 
 export const metadata: Metadata = {
   title: { absolute: "Davimax Music — Independent artists", template: "%s · Davimax Music" },
@@ -17,7 +18,7 @@ export default async function MusicLayout({ children }: { children: React.ReactN
   return (
     <MusicProvider signedIn={Boolean(viewer)}>
       <div data-theme="music" className="min-h-dvh text-white">
-      <div className="music-backdrop" aria-hidden />
+      <PageBackdrop product="music" />
       <MusicHeader switcher={<ProductSwitch current="music" />} />
       <main className="pb-40 lg:pl-20">{children}</main>
       <footer className="mx-auto max-w-[1400px] px-4 pb-56 text-xs text-mist sm:px-8 md:pb-32 lg:pl-28">
