@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CREATOR_SHARE } from "@streamax/core";
+import { CREATOR_SHARE } from "@davimax/core";
 
 export function CreatorBanner() {
   return (
@@ -13,7 +13,7 @@ export function CreatorBanner() {
               Upload your film. Keep {Math.round(CREATOR_SHARE * 100)}% of what it earns.
             </h2>
             <p className="mt-2 max-w-2xl text-mist">
-              Streamax shares subscription and ad revenue with creators based on watch time. Paid out monthly.
+              Davimax shares subscription and ad revenue with creators based on watch time. Paid out monthly.
             </p>
           </div>
           <Link href="/studio" className="rounded-2xl bg-white px-6 py-3 text-center font-semibold text-ink-950 hover:bg-white/90">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Title } from "@streamax/core";
+import type { Title } from "@davimax/core";
 import { KeyArt } from "./KeyArt";
 import { AccessBadge } from "./Badges";
 

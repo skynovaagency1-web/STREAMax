@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import type { Title } from "@streamax/core";
+import type { Title } from "@davimax/core";
 import { PosterCard } from "./PosterCard";
 
 export function PosterRow({

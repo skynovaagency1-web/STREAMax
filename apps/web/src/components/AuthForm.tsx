@@ -38,7 +38,7 @@ export function AuthForm({ next, initialMode }: { next: string; initialMode: "si
         </button>
       </form>
       <p className="mt-6 text-center text-sm text-mist">
-        {mode === "signin" ? "New to Streamax?" : "Already have an account?"}{" "}
+        {mode === "signin" ? "New to Davimax?" : "Already have an account?"}{" "}
         <button onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="text-violet-soft hover:text-white">
           {mode === "signin" ? "Create an account" : "Sign in"}
         </button>

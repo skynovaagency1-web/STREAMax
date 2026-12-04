@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TITLES, searchTitles, type Genre } from "@streamax/core";
+import { TITLES, searchTitles, type Genre } from "@davimax/core";
 import { PosterCard } from "./PosterCard";
 
 const GENRES = [...new Set(TITLES.flatMap((t) => t.genres))] as Genre[];

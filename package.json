@@ -1,11 +1,11 @@
 {
-  "name": "streamax",
+  "name": "davimax",
   "private": true,
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
-    "dev": "npm run dev -w @streamax/web",
-    "build": "npm run build -w @streamax/web",
-    "test": "npm run test -w @streamax/core",
+    "dev": "npm run dev -w @davimax/web",
+    "build": "npm run build -w @davimax/web",
+    "test": "npm run test -w @davimax/core",
     "typecheck": "npm run typecheck --workspaces --if-present"
   }
 }

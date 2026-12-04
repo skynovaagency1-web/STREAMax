@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { adSchedule, canWatch, getPlan, type AdBreak, type Title } from "@streamax/core";
+import { adSchedule, canWatch, getPlan, type AdBreak, type Title } from "@davimax/core";
 import { usePlan } from "./PlanProvider";
 import { KeyArt } from "./KeyArt";
 
@@ -149,7 +149,7 @@ export function Player({
             </span>
             <p className="text-sm text-mist">Your show starts after this short break</p>
             <h2 className="font-display mt-3 text-2xl font-bold sm:text-4xl">
-              Skip the ads with <span className="text-brand">Streamax Standard</span>
+              Skip the ads with <span className="text-brand">Davimax Standard</span>
             </h2>
             <p className="mt-2 text-mist">Full HD, two screens, downloads. Cancel anytime.</p>
             <Link href="/plans" className="mt-6 rounded-2xl bg-white px-5 py-2.5 font-semibold text-ink-950">

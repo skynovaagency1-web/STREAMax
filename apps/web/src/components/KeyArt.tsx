@@ -1,4 +1,4 @@
-import type { Title } from "@streamax/core";
+import type { Title } from "@davimax/core";
 
 /**
  * Generated key art used until real posters are uploaded. Each title gets a

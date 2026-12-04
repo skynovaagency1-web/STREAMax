@@ -1,4 +1,4 @@
-import type { Title } from "@streamax/core";
+import type { Title } from "@davimax/core";
 
 export function AccessBadge({ title }: { title: Title }) {
   if (title.minPlan === "free")

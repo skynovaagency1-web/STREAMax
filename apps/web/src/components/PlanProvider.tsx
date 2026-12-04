@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import type { PlanId } from "@streamax/core";
+import type { PlanId } from "@davimax/core";
 
 /**
  * Viewer plan state.
@@ -24,7 +24,7 @@ const PlanContext = createContext<PlanState>({
   setPlan: () => {},
 });
 
-const KEY = "streamax.demoPlan";
+const KEY = "davimax.demoPlan";
 
 export function PlanProvider({
   children,

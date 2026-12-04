@@ -1,4 +1,4 @@
-import { ROWS, TITLES, rowTitles } from "@streamax/core";
+import { ROWS, TITLES, rowTitles } from "@davimax/core";
 import { Hero } from "@/components/Hero";
 import { PosterRow } from "@/components/PosterRow";
 import { CreatorBanner } from "@/components/CreatorBanner";

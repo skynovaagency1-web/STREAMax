@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { TITLES, getCreator, getPlan, getTitleBySlug } from "@streamax/core";
+import { TITLES, getCreator, getPlan, getTitleBySlug } from "@davimax/core";
 import { KeyArt } from "@/components/KeyArt";
 import { AccessBadge, Meta } from "@/components/Badges";
 import { PosterRow } from "@/components/PosterRow";
