@@ -1,47 +1,156 @@
 @import "tailwindcss";
 
-@theme {
-  --color-ink-950: #07060d;
-  --color-ink-900: #0d0b17;
-  --color-ink-800: #15122a;
-  --color-ink-700: #211c3d;
-  --color-ink-600: #2e2852;
-  --color-violet: #8b5cf6;
-  --color-violet-soft: #a78bfa;
-  --color-amber: #fbbf24;
-  --color-mist: #c9c4e0;
-  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+/*
+ * Davimax design system: Davigoo palette with the sand/stone tones of the reference photo.
+ * Values are checked for contrast in packages/core/src/design.test.ts.
+ * Colours are CSS variables, so a theme (TV dark, Music light sand) or a glass panel can
+ * swap them for everything inside it. Old class names (ink, mist, amber, violet) map to tokens.
+ */
+@theme inline {
+  --color-ink-950: var(--bg);
+  --color-ink-900: var(--surface);
+  --color-ink-800: var(--surface-2);
+  --color-ink-700: var(--surface-2);
+  --color-ink-600: var(--accent-deep);
+  --color-white: var(--fg);
+  --color-mist: var(--soft);
+  --color-amber: var(--accent);
+  --color-violet: var(--accent-deep);
+  --color-violet-soft: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-sand-50: #f2e6d8;
+  --color-sand-100: #e3d3c1;
+  --color-sand-200: #cdb69e;
+  --color-sand-300: #bab0a7;
+  --color-sand-400: #9a8875;
+  --color-sand-500: #8a7765;
+  --color-sand-600: #6c5d50;
+  --color-sand-700: #534133;
+  --color-sand-800: #3c2a21;
+  --color-sand-900: #221b17;
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jost), Jost, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian), "Martian Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-card: 18px;
+}
+
+/* Davimax TV (default): deep warm black, champagne text, sand light. */
+:root,
+[data-theme="tv"] {
+  --bg: #0a0908;
+  --surface: #15120f;
+  --surface-2: #201b16;
+  --fg: #f2e6d8;
+  --soft: #bab0a7;
+  --accent: #c9b6a2;
+  --accent-deep: #8a7765;
+  --on-accent: #0a0908;
+  --grad: linear-gradient(135deg, #f2e6d8 0%, #cdb69e 50%, #9a8875 100%);
+  --glass-bg: rgb(26 21 17 / 0.58);
+  --glass-line: rgb(242 230 216 / 0.12);
+  --shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+}
+
+/* Davimax Music: a light sand room with dark taupe glass (reference photo 1). */
+[data-theme="music"] {
+  --bg: #d8cdc1;
+  --surface: #cfc2b5;
+  --surface-2: #c4b5a6;
+  --fg: #221b17;
+  --soft: #4b3f36;
+  --accent: #534133;
+  --accent-deep: #3c2a21;
+  --on-accent: #f2e6d8;
+  --grad: linear-gradient(135deg, #2e221b 0%, #534133 55%, #6c5d50 100%);
+  --glass-bg: rgb(52 40 32 / 0.8);
+  --glass-line: rgb(244 235 225 / 0.16);
+  --shadow: 0 30px 60px -30px rgb(60 42 33 / 0.55);
 }
 
 html {
   color-scheme: dark;
 }
+html:has([data-theme="music"]) {
+  color-scheme: light;
+}
 
 body {
   background:
-    radial-gradient(1200px 600px at 85% -10%, rgb(139 92 246 / 0.18), transparent 60%),
-    radial-gradient(900px 500px at -10% 30%, rgb(251 191 36 / 0.07), transparent 60%),
-    var(--color-ink-950);
-  color: #f4f2ff;
+    radial-gradient(1100px 600px at 85% -10%, rgb(205 182 158 / 0.14), transparent 60%),
+    radial-gradient(900px 500px at -10% 35%, rgb(138 119 101 / 0.12), transparent 60%),
+    var(--bg);
+  color: var(--fg);
   min-height: 100dvh;
 }
 
+/* TV backdrop: soft sand light on warm black. */
+.tv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/bg/warm-light.webp") center / cover no-repeat;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Music backdrop: the sand room, with a light veil so text stays readable. */
+.music-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgb(233 225 216 / 0.62), rgb(216 205 193 / 0.7) 55%, rgb(201 182 162 / 0.78)),
+    url("/bg/sand-room.webp") center / cover no-repeat,
+    #d8cdc1;
+  pointer-events: none;
+}
+
+/* Signature gradient: wordmark, play button, progress. */
 .brand-gradient {
-  background-image: linear-gradient(120deg, var(--color-violet) 0%, #c084fc 45%, var(--color-amber) 100%);
+  background-image: var(--grad);
+  color: var(--on-accent);
 }
 
 .text-brand {
-  background-image: linear-gradient(120deg, var(--color-violet-soft), var(--color-amber));
+  background-image: linear-gradient(135deg, #8e735b 0%, #cdb69e 55%, #f2e6d8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
+[data-theme="music"] .text-brand {
+  background-image: linear-gradient(135deg, #2e221b 0%, #534133 60%, #8a7765 100%);
+}
+[data-theme="music"] .glass .text-brand {
+  background-image: linear-gradient(135deg, #cdb69e 0%, #f2e6d8 100%);
+}
 
+/* Frosted glass panel. In Music it is dark taupe, so text inside switches to light. */
 .glass {
-  background: rgb(21 18 42 / 0.6);
-  backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgb(255 255 255 / 0.08);
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), var(--shadow);
+}
+[data-theme="music"] .glass {
+  --fg: #f4ebe1;
+  --soft: #d4c6b8;
+  --accent: #e3d3c1;
+  --accent-deep: #cdb69e;
+  --on-accent: #221b17;
+  --grad: linear-gradient(135deg, #f2e6d8 0%, #cdb69e 55%, #9a8875 100%);
+  --surface: rgb(255 255 255 / 0.06);
+  --surface-2: rgb(255 255 255 / 0.1);
+  color: var(--fg);
+}
+
+/* Labels and numbers in Martian Mono. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .grain::after {
@@ -62,7 +171,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-amber);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 10px;
 }
@@ -71,3 +180,194 @@ body {
   from { opacity: 0; transform: scale(1.03); }
   to { opacity: 1; transform: scale(1); }
 }
+
+/* Buttons share the liquid press (swell, then wobble back); see the liquid glass block below. */
+.btn {
+  transition: scale 480ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms, opacity 180ms, box-shadow 180ms;
+}
+.btn.brand-gradient {
+  box-shadow:
+    inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.55),
+    inset -1px -1px 1px -0.5px rgb(255 255 255 / 0.2),
+    0 10px 24px -12px rgb(0 0 0 / 0.5);
+}
+
+/*
+ * Liquid glass (after the user's button reference): a clear lens with a bright rim.
+ * Pressing swells it and lights it from the touch point, releasing makes it wobble back
+ * like a drop. Uses the `scale` property so it never fights Tailwind's `translate`.
+ * Behaviour comes from components/LiquidFX.tsx (any element with .liquid-press).
+ */
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lg-tint: rgb(255 255 255 / 0.07);
+  --lg-rim: rgb(255 255 255 / 0.75);
+  --lg-rim-soft: rgb(255 255 255 / 0.3);
+  --lg-drop: 0 12px 30px -12px rgb(0 0 0 / 0.55);
+}
+[data-theme="music"] {
+  --lg-tint: rgb(255 250 244 / 0.22);
+  --lg-rim: rgb(255 255 255 / 0.95);
+  --lg-rim-soft: rgb(255 255 255 / 0.45);
+  --lg-drop: 0 16px 32px -14px rgb(60 42 33 / 0.5);
+}
+.liquid {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.14), transparent 45%), var(--lg-tint);
+  backdrop-filter: blur(4px) saturate(170%) brightness(1.05);
+  -webkit-backdrop-filter: blur(4px) saturate(170%) brightness(1.05);
+  box-shadow:
+    inset 1.5px 1.5px 1px -0.5px var(--lg-rim),
+    inset -1.5px -1.5px 1px -0.5px var(--lg-rim-soft),
+    inset 0 0 18px rgb(255 255 255 / 0.1),
+    var(--lg-drop);
+  transition: scale 480ms var(--spring), box-shadow 300ms, background-color 300ms;
+}
+/* Light that blooms from where the finger or cursor presses. */
+.liquid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(140px circle at var(--px, 50%) var(--py, 50%), rgb(255 255 255 / 0.55), transparent 65%);
+  opacity: 0;
+  transition: opacity 350ms;
+}
+.liquid-press:hover,
+.btn:hover:not(:disabled) {
+  scale: 1.03;
+}
+.liquid-press[data-pressed],
+.btn[data-pressed] {
+  scale: 1.1;
+}
+.liquid-press[data-pressed]::after {
+  opacity: 1;
+}
+.liquid-press[data-released],
+.btn[data-released] {
+  animation: lg-wobble 560ms var(--spring);
+}
+@keyframes lg-wobble {
+  0% { scale: 1.1; }
+  30% { scale: 0.95 1.05; }
+  55% { scale: 1.03 0.98; }
+  80% { scale: 0.995 1.005; }
+  100% { scale: 1; }
+}
+
+/* Sliding lens: the glass highlight that flows between tabs, stretching as it moves. */
+.lens {
+  position: absolute;
+  z-index: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  transition: left 520ms var(--spring), width 520ms var(--spring), top 520ms var(--spring), height 520ms var(--spring);
+}
+.lens[data-moving] {
+  animation: lg-stretch 520ms ease-out;
+}
+@keyframes lg-stretch {
+  0% { scale: 1; }
+  35% { scale: 1.12 0.86; }
+  70% { scale: 0.97 1.04; }
+  100% { scale: 1; }
+}
+
+/* Glass switch: the knob turns into a clear lens while it slides. */
+.lswitch {
+  position: relative;
+  width: 3.5rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: rgb(127 110 96 / 0.35);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: background-color 320ms;
+}
+.lswitch[aria-checked="true"] {
+  background: var(--accent);
+}
+.lswitch .knob {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: #fbf6f0;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  transition: left 480ms var(--spring), width 480ms var(--spring), scale 480ms var(--spring), background-color 200ms;
+}
+.lswitch[aria-checked="true"] .knob {
+  left: calc(100% - 1.75rem);
+}
+.lswitch[data-moving] .knob {
+  background: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(1px) saturate(180%);
+  -webkit-backdrop-filter: blur(1px) saturate(180%);
+  box-shadow:
+    inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.95),
+    inset -1px -1px 1px -0.5px rgb(255 255 255 / 0.5),
+    0 6px 14px -6px rgb(0 0 0 / 0.4);
+  scale: 1.45 1.3;
+}
+
+/* Seek bar lens: a glass drop that magnifies the bar while you drag. */
+.seek-lens {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: var(--fg);
+  transition: width 380ms var(--spring), height 380ms var(--spring), background-color 200ms;
+  overflow: hidden;
+}
+.seek-lens[data-active] {
+  width: 2.6rem;
+  height: 1.6rem;
+  background: rgb(255 255 255 / 0.05);
+  backdrop-filter: saturate(180%);
+  -webkit-backdrop-filter: saturate(180%);
+  box-shadow:
+    inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.9),
+    inset -1px -1px 1px -0.5px rgb(255 255 255 / 0.4),
+    0 8px 16px -8px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid,
+  .lens,
+  .lswitch .knob,
+  .seek-lens {
+    transition-duration: 1ms;
+  }
+  .liquid-press:hover,
+  .liquid-press[data-pressed],
+  .btn:hover,
+  .btn[data-pressed],
+  .lswitch[data-moving] .knob {
+    scale: none;
+  }
+  .liquid-press[data-released],
+  .btn[data-released],
+  .lens[data-moving] {
+    animation: none;
+  }
+}
+
+/* Long-form legal text. */
+.legal h1 { font-family: var(--font-display); font-size: 2.5rem; line-height: 1.1; font-weight: 600; }
+.legal h2 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; margin-top: 2.2rem; }
+.legal h3 { font-weight: 600; margin-top: 1.2rem; }
+.legal p, .legal li { color: var(--soft); line-height: 1.7; margin-top: 0.6rem; }
+.legal ul { list-style: disc; padding-left: 1.25rem; }
+.legal a { text-decoration: underline; text-underline-offset: 3px; color: var(--fg); }
+.legal strong { color: var(--fg); }
+.legal table { width: 100%; margin-top: 1rem; font-size: 0.875rem; border-collapse: collapse; }
+.legal th, .legal td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--glass-line); vertical-align: top; }
+.legal th { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }

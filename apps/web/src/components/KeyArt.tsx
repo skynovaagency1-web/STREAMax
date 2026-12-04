@@ -1,4 +1,4 @@
-import type { Title } from "@streamax/core";
+import type { Title } from "@davimax/core";
 
 /**
  * Generated key art used until real posters are uploaded. Each title gets a
@@ -56,7 +56,7 @@ export function KeyArt({
           <p className="font-display text-[0.65rem] tracking-[0.2em] text-white/60 uppercase">
             {title.kind === "series" ? "Series" : "Film"}
           </p>
-          <p className="font-display text-lg leading-tight font-extrabold text-balance text-white drop-shadow">
+          <p className="font-display text-lg leading-tight font-semibold text-balance text-white drop-shadow">
             {title.name}
           </p>
         </div>

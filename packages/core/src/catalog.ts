@@ -41,7 +41,7 @@ const DEMO_TITLES: Title[] = [
     synopsis:
       "A night-shift harbour pilot uncovers a smuggling ring hidden inside the port's automated cranes, and has one week to prove it before the evidence sails away.",
     year: 2026,
-    rating: "TV-14",
+    rating: "12",
     genres: ["Thriller", "Drama"],
     seasons: [
       season(1, ["Low Water", "Ballast", "The Ninth Crane", "Undertow", "Breakwater", "High Tide"]),
@@ -63,7 +63,7 @@ const DEMO_TITLES: Title[] = [
     synopsis:
       "Three estranged siblings return to their late mother's failing orchard and must bring in one final harvest together.",
     year: 2025,
-    rating: "PG",
+    rating: "10",
     genres: ["Drama"],
     durationMin: 112,
     artwork: { from: "#f59e0b", to: "#b91c1c" },
@@ -81,7 +81,7 @@ const DEMO_TITLES: Title[] = [
     synopsis:
       "The crew of a private space station fight to keep it running after the company that owns it goes bankrupt overnight.",
     year: 2026,
-    rating: "TV-14",
+    rating: "12",
     genres: ["Sci-Fi", "Drama"],
     seasons: [season(1, ["Insolvency", "Decay", "Burn", "Docking", "Re-entry"])],
     artwork: { from: "#0f766e", to: "#1e1b4b" },
@@ -99,12 +99,13 @@ const DEMO_TITLES: Title[] = [
     tagline: "One night. One city. One chance.",
     synopsis: "A rideshare driver gets pulled into a heist when a passenger leaves a briefcase in the back seat.",
     year: 2026,
-    rating: "R",
+    rating: "16",
     genres: ["Action", "Thriller"],
     durationMin: 98,
     artwork: { from: "#db2777", to: "#f59e0b" },
     source: { type: "creator", creatorId: "c-ayo" },
-    minPlan: "free",
+    minPlan: "premium",
+    ppv: { rentCents: 399, buyCents: 999 },
     isNew: true,
   },
   {
@@ -116,7 +117,7 @@ const DEMO_TITLES: Title[] = [
     tagline: "Let go to fly.",
     synopsis: "An animated tale of a girl who builds kites that carry wishes over the mountains.",
     year: 2024,
-    rating: "G",
+    rating: "TP",
     genres: ["Animation", "Adventure"],
     durationMin: 86,
     artwork: { from: "#38bdf8", to: "#a3e635" },
@@ -132,7 +133,7 @@ const DEMO_TITLES: Title[] = [
     tagline: "The sea gives. The sea takes.",
     synopsis: "A documentary following the last salt harvesters on a windswept Atlantic coast.",
     year: 2025,
-    rating: "PG",
+    rating: "10",
     genres: ["Documentary"],
     durationMin: 74,
     artwork: { from: "#64748b", to: "#0c4a6e" },
@@ -148,7 +149,7 @@ const DEMO_TITLES: Title[] = [
     tagline: "It's never too late to start over. Probably.",
     synopsis: "A retired opera singer joins a struggling improv troupe and accidentally becomes its star.",
     year: 2025,
-    rating: "TV-14",
+    rating: "12",
     genres: ["Comedy"],
     seasons: [season(1, ["Overture", "Yes, And", "Encore", "Curtain Call"])],
     artwork: { from: "#e11d48", to: "#7c3aed" },
@@ -164,7 +165,7 @@ const DEMO_TITLES: Title[] = [
     tagline: "Don't answer the knock.",
     synopsis: "Campers in a remote forest discover the ranger station has been empty for years.",
     year: 2026,
-    rating: "R",
+    rating: "16",
     genres: ["Horror", "Thriller"],
     durationMin: 92,
     artwork: { from: "#14532d", to: "#020617" },
@@ -181,7 +182,7 @@ const DEMO_TITLES: Title[] = [
     tagline: "Every family has a recipe. And a secret.",
     synopsis: "A cooking show turned family drama as three generations compete to run the family restaurant.",
     year: 2026,
-    rating: "TV-14",
+    rating: "12",
     genres: ["Comedy", "Drama"],
     seasons: [season(1, ["Mise en Place", "Too Much Pepper", "The Critic", "Family Meal"])],
     artwork: { from: "#ea580c", to: "#facc15" },
@@ -197,7 +198,7 @@ const DEMO_TITLES: Title[] = [
     tagline: "Handle with care.",
     synopsis: "Two glassblowers in Venice fall in love while competing for the same commission.",
     year: 2024,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Romance", "Drama"],
     durationMin: 104,
     artwork: { from: "#f472b6", to: "#6366f1" },
@@ -213,7 +214,7 @@ const DEMO_TITLES: Title[] = [
     tagline: "3,000 miles. No rules.",
     synopsis: "An underdog team enters an illegal cross-desert rally to save their garage.",
     year: 2025,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Action", "Adventure"],
     durationMin: 118,
     artwork: { from: "#dc2626", to: "#f97316" },
@@ -229,12 +230,13 @@ const DEMO_TITLES: Title[] = [
     tagline: "Someone is listening.",
     synopsis: "A radio astronomer receives a message that seems to come from her own future.",
     year: 2026,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Sci-Fi", "Thriller"],
     durationMin: 109,
     artwork: { from: "#4338ca", to: "#06b6d4" },
     source: { type: "creator", creatorId: "c-ayo" },
-    minPlan: "free",
+    minPlan: "premium",
+    ppv: { rentCents: 399, buyCents: 999 },
     isNew: true,
   },
 ];
@@ -244,7 +246,7 @@ export const TITLES: Title[] = [...FREE_SERIES, ...OPEN_MOVIES, ...CLASSICS, ...
 export const ROWS: Row[] = [
   { id: "classics", label: "Timeless classics · free to watch", titleIds: ["pd-les-vampires", ...CLASSICS.map((t) => t.id)] },
   { id: "shorts", label: "Animated & sci-fi shorts · free", titleIds: ["cc-caminandes", ...OPEN_MOVIES.map((t) => t.id)] },
-  { id: "trending", label: "Trending on Streamax", titleIds: ["cc-sprite-fright", "pd-nosferatu", "cc-charge", "pd-phantom", "cc-cosmos-laundromat", "t1", "cc-spring"] },
+  { id: "trending", label: "Trending on Davimax", titleIds: ["cc-sprite-fright", "pd-nosferatu", "cc-charge", "pd-phantom", "cc-cosmos-laundromat", "t1", "cc-spring"] },
   { id: "new", label: "New this week", titleIds: TITLES.filter((t) => t.isNew).map((t) => t.id) },
   { id: "free", label: "Free to watch", titleIds: TITLES.filter((t) => t.minPlan === "free").map((t) => t.id) },
   {
@@ -272,13 +274,25 @@ export function rowTitles(row: Row): Title[] {
   return row.titleIds.map(getTitleById).filter((t): t is Title => Boolean(t));
 }
 
-export function searchTitles(query: string): Title[] {
+export function searchTitles(query: string, list: Title[] = TITLES): Title[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  return TITLES.filter(
+  return list.filter(
     (t) =>
       t.name.toLowerCase().includes(q) ||
       t.genres.some((g) => g.toLowerCase().includes(q)) ||
       t.synopsis.toLowerCase().includes(q),
   );
+}
+
+/**
+ * A title without its video addresses, safe to send to the browser.
+ * Video addresses only go out from the watch page, after the server checks access.
+ */
+export function publicTitle(t: Title): Title {
+  return {
+    ...t,
+    streamUrl: "",
+    seasons: t.seasons?.map((s) => ({ ...s, episodes: s.episodes.map(({ streamUrl: _s, ...e }) => e) })),
+  };
 }

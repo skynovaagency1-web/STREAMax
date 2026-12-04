@@ -1,3 +1,4 @@
+import type { AgeRating } from "./compliance";
 export type TitleKind = "movie" | "series";
 
 export type Genre =
@@ -14,7 +15,7 @@ export type Genre =
   | "Fantasy"
   | "Western";
 
-/** Who supplied the title: licensed by Streamax or uploaded by a creator. */
+/** Who supplied the title: licensed by Davimax or uploaded by a creator. */
 export type TitleSource =
   | { type: "licensed" }
   | { type: "creator"; creatorId: string }
@@ -55,7 +56,8 @@ export interface Title {
   tagline: string;
   synopsis: string;
   year: number;
-  rating: "G" | "PG" | "PG-13" | "R" | "TV-14" | "TV-MA";
+  /** French age rating (Arcom signalétique). See compliance.ts. */
+  rating: AgeRating;
   genres: Genre[];
   /** Movie runtime in minutes (movies only). */
   durationMin?: number;
@@ -66,6 +68,8 @@ export interface Title {
   minPlan: PlanId;
   /** Stream URL: HLS (.m3u8) or progressive MP4. Demo titles share a public test stream. */
   streamUrl: string;
+  /** Pay-per-view: rent (48h) or buy. Viewers without the plan can still unlock the title this way. */
+  ppv?: { rentCents: number; buyCents: number };
   /** Director credit, shown on the title page. */
   director?: string;
   featured?: boolean;

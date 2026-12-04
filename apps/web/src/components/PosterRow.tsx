@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import type { Title } from "@streamax/core";
+import type { Title } from "@davimax/core";
 import { PosterCard } from "./PosterCard";
 
 export function PosterRow({
@@ -28,7 +28,7 @@ export function PosterRow({
         <h2 className="font-display text-lg font-semibold sm:text-xl">{label}</h2>
         <div className="flex items-center gap-2">
           {href && (
-            <Link href={href} className="text-sm text-violet-soft hover:text-white">
+            <Link href={href} className="text-sm text-amber hover:text-white">
               See all
             </Link>
           )}

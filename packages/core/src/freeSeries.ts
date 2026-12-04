@@ -34,7 +34,7 @@ const lesVampires: Title = {
   synopsis:
     "Reporter Philippe Guérande hunts the Vampires, a masked gang of thieves and poisoners led by the unforgettable Irma Vep, through rooftops, cabarets and secret passages of 1915 Paris. The original crime serial, in ten chapters.",
   year: 1915,
-  rating: "PG",
+  rating: "10",
   genres: ["Thriller", "Drama"],
   director: "Louis Feuillade",
   source: { type: "public-domain", archiveId: "lesVampires1915Episode1-theSeveredHead" },
@@ -76,7 +76,7 @@ const caminandes: Title = {
   synopsis:
     "Koro the llama lives in Patagonia and will do anything to reach the greener grass on the other side: fences, roads and a cheeky penguin included. Three short, wordless comedies from Blender Studio.",
   year: 2013,
-  rating: "G",
+  rating: "TP",
   genres: ["Animation", "Comedy"],
   director: "Pablo Vazquez",
   source: { type: "creative-commons", archiveId: "Caminandes1LlamaDrama", license: "CC BY 3.0", credit: "Blender Studio" },

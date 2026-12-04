@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Title } from "@streamax/core";
+import type { Title } from "@davimax/core";
 import { KeyArt } from "./KeyArt";
 import { AccessBadge, Meta } from "./Badges";
 
@@ -24,18 +24,18 @@ export function Hero({ titles }: { titles: Title[] }) {
           <div className="max-w-xl">
             <div className="mb-4 flex items-center gap-2">
               <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-amber">
-                {t.isNew ? "New on Streamax" : "Featured"}
+                {t.isNew ? "New on Davimax" : "Featured"}
               </span>
               <AccessBadge title={t} />
             </div>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">{t.name}</h1>
+            <h1 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-6xl">{t.name}</h1>
             <p className="mt-3 text-lg text-white/80 italic">{t.tagline}</p>
             <div className="mt-4"><Meta title={t} /></div>
             <p className="mt-4 line-clamp-3 text-mist">{t.synopsis}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href={`/watch/${t.slug}`}
-                className="brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3 font-semibold text-ink-950 transition hover:opacity-90"
+                className="btn brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3 font-semibold text-on-accent transition hover:opacity-90"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 Watch now
@@ -49,7 +49,7 @@ export function Hero({ titles }: { titles: Title[] }) {
             </div>
           </div>
           <div className="hidden justify-end md:flex">
-            <KeyArt title={t} className="aspect-[2/3] w-60 rotate-3 rounded-3xl shadow-2xl ring-1 ring-white/20 lg:w-72" />
+            <KeyArt title={t} className="aspect-[2/3] w-60 rotate-3 rounded-card shadow-2xl ring-1 ring-white/20 lg:w-72" />
           </div>
         </div>
         <div className="absolute right-6 bottom-6 flex gap-2">

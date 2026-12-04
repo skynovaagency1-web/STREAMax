@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { TITLES, searchTitles, type Genre } from "@streamax/core";
+import type { Genre, Title } from "@davimax/core/types";
 import { PosterCard } from "./PosterCard";
 
-const GENRES = [...new Set(TITLES.flatMap((t) => t.genres))] as Genre[];
-
-export function SearchView() {
+/** `titles` come from the server without video addresses (see publicTitle). */
+export function SearchView({ titles }: { titles: Title[] }) {
+  const GENRES = [...new Set(titles.flatMap((t) => t.genres))] as Genre[];
   const [q, setQ] = useState("");
-  const results = q ? searchTitles(q) : TITLES;
+  const needle = q.trim().toLowerCase();
+  const results = needle
+    ? titles.filter((t) => t.name.toLowerCase().includes(needle) || t.genres.some((g) => g.toLowerCase().includes(needle)) || t.synopsis.toLowerCase().includes(needle))
+    : titles;
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pt-8 sm:px-8">

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@streamax/core"],
+  transpilePackages: ["@davimax/core"],
 };
 
 export default nextConfig;

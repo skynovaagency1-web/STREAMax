@@ -1,19 +1,49 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { AGE_RATINGS, validateUpload, type AgeRating, type UploadDeclaration } from "@davimax/core/compliance";
 
 /**
- * Upload form. In this MVP the file stays in the browser; next step is a
- * server route that creates a Mux direct-upload URL and a draft title row.
+ * Upload form. The declaration (rights, non-exclusive licence, age rating, SACEM) is
+ * checked here and again on the server (/api/uploads), then the upload waits in the
+ * moderation queue. The media file goes to Cloudflare Stream / R2 in the next step.
  */
 export function UploadForm() {
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const [kind, setKind] = useState<"film" | "episode" | "track">("track");
+  const [title, setTitle] = useState("");
+  const [rating, setRating] = useState<AgeRating | "">("");
+  const [rights, setRights] = useState(false);
+  const [licence, setLicence] = useState(false);
+  const [sacem, setSacem] = useState(false);
+  const [ipi, setIpi] = useState("");
+  const [iswc, setIswc] = useState("");
+  const [errors, setErrors] = useState<string[]>([]);
+  const music = kind === "track";
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!file) return;
+    const declaration: UploadDeclaration = {
+      kind,
+      title,
+      rightsConfirmed: rights,
+      licenceAccepted: licence,
+      rating: rating || undefined,
+      sacem: music ? { member: sacem, ipi, iswc } : undefined,
+    };
+    const local = validateUpload(declaration);
+    setErrors(local);
+    if (local.length) return;
+    const res = await fetch("/api/uploads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(declaration) }).catch(() => null);
+    if (!res?.ok) {
+      const body = await res?.json().catch(() => null);
+      setErrors(body?.errors ?? ["Could not submit. Please try again."]);
+      return;
+    }
     setProgress(0);
     const id = setInterval(() => {
       setProgress((p) => {
@@ -31,58 +61,119 @@ export function UploadForm() {
   const field = "mt-1 w-full rounded-xl border border-white/10 bg-ink-950 px-3 py-2.5 outline-none focus:border-violet";
 
   return (
-    <section className="rounded-3xl border border-white/5 bg-ink-900 p-6">
+    <section className="rounded-card border border-white/5 bg-ink-900 p-6">
       <h2 className="font-display text-lg font-semibold">Upload a new title</h2>
       {done ? (
-        <div className="mt-6 rounded-2xl bg-emerald-400/10 p-5 text-emerald-200">
+        <div className="mt-6 rounded-2xl glass p-5 text-white">
           <p className="font-semibold">Submitted for review</p>
-          <p className="mt-1 text-sm">We check every upload for rights and quality. You’ll hear back within 48 hours.</p>
-          <button onClick={() => { setDone(false); setFile(null); setProgress(null); }} className="mt-4 text-sm underline">
+          <p className="mt-1 text-sm">It is in the moderation queue. We check every upload for rights, rating and quality, and reply within 48 hours.</p>
+          <button onClick={() => { setDone(false); setFile(null); setProgress(null); setTitle(""); setRights(false); setLicence(false); }} className="mt-4 text-sm underline">
             Upload another
           </button>
         </div>
       ) : (
         <form onSubmit={submit} className="mt-5 space-y-4 text-sm">
           <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-white/15 p-6 text-center transition hover:border-violet">
-            <input type="file" accept="video/*" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-            <p className="font-semibold">{file ? file.name : "Drop your video or click to choose"}</p>
-            <p className="mt-1 text-xs text-mist">MP4 or MOV, up to 4K. We transcode it for every device.</p>
+            <input type="file" accept={music ? "audio/*" : "video/*"} className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <p className="font-semibold">{file ? file.name : music ? "Drop your track or click to choose" : "Drop your video or click to choose"}</p>
+            <p className="mt-1 text-xs text-mist">{music ? "WAV, FLAC or MP3. Goes to Davimax Music." : "MP4 or MOV, up to 4K. Goes to Davimax TV."}</p>
           </label>
           <label className="block">
             Title
-            <input required className={field} placeholder="My first feature" />
+            <input required value={title} onChange={(e) => setTitle(e.target.value)} className={field} placeholder={music ? "My first single" : "My first feature"} />
           </label>
           <label className="block">
-            Synopsis
-            <textarea required rows={3} className={field} placeholder="What's it about?" />
+            {music ? "Description" : "Synopsis"}
+            <textarea required rows={3} className={field} placeholder={music ? "Credits, lyrics, story behind the song" : "What's it about?"} />
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               Type
-              <select className={field}>
-                <option>Film</option>
-                <option>Series episode</option>
+              <select className={field} value={kind} onChange={(e) => { setKind(e.target.value as typeof kind); setFile(null); }}>
+                <option value="track">Music track</option>
+                <option value="film">Film</option>
+                <option value="episode">Series episode</option>
               </select>
             </label>
             <label className="block">
               Availability
-              <select className={field}>
-                <option value="free">Free with ads</option>
-                <option value="standard">Subscribers only</option>
-              </select>
+              {music ? (
+                <select className={field}>
+                  <option value="free">Free for everyone</option>
+                  <option value="premium">Music Premium only</option>
+                </select>
+              ) : (
+                <select className={field}>
+                  <option value="ppv">Rent or buy</option>
+                  <option value="free">Free with ads</option>
+                  <option value="standard">Subscribers only</option>
+                </select>
+              )}
             </label>
           </div>
-          <label className="flex items-start gap-2 text-mist">
-            <input required type="checkbox" className="mt-1" />I own the rights to this content and agree to the 70/30 revenue share.
+          <label className="block">
+            Age rating {music && <span className="text-mist">(optional for music)</span>}
+            <select required={!music} className={field} value={rating} onChange={(e) => setRating(e.target.value as AgeRating | "")}>
+              <option value="">{music ? "Tous publics (default)" : "Choose a rating"}</option>
+              {AGE_RATINGS.map((r) => (
+                <option key={r.id} value={r.id}>{r.short === "TP" ? r.label : `${r.short} · ${r.label}`}</option>
+              ))}
+            </select>
           </label>
+
+          {music && (
+            <fieldset className="space-y-3 rounded-2xl border border-white/10 p-4">
+              <legend className="label px-1">SACEM</legend>
+              <label className="flex items-start gap-2">
+                <input type="checkbox" className="mt-1" checked={sacem} onChange={(e) => setSacem(e.target.checked)} />
+                <span>I am a SACEM member (or another collecting society) for this work.</span>
+              </label>
+              {sacem && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    IPI number
+                    <input required inputMode="numeric" value={ipi} onChange={(e) => setIpi(e.target.value)} className={field} placeholder="9 to 11 digits" />
+                  </label>
+                  <label className="block">
+                    ISWC <span className="text-mist">(optional)</span>
+                    <input value={iswc} onChange={(e) => setIswc(e.target.value)} className={field} placeholder="T-123.456.789-0" />
+                  </label>
+                </div>
+              )}
+              <p className="text-xs text-mist">Davimax declares plays of SACEM works so authors are paid their rights. This is separate from your 70% share.</p>
+            </fieldset>
+          )}
+
+          <fieldset className="space-y-2">
+            <legend className="sr-only">Rights and licence</legend>
+            <label className="flex items-start gap-2">
+              <input required type="checkbox" className="mt-1" checked={rights} onChange={(e) => setRights(e.target.checked)} />
+              <span>
+                I confirm I own or control all rights in this upload ({music ? "recording, composition, lyrics, artwork" : "images, music, script, performers"}) and that it breaks no law.
+              </span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input required type="checkbox" className="mt-1" checked={licence} onChange={(e) => setLicence(e.target.checked)} />
+              <span>
+                I give Davimax a non-exclusive, worldwide licence to host, stream and sell it, with 70% of revenue to me and 30% to Davimax. I keep my rights and can remove it at any time.{" "}
+                <Link href="/legal/terms#createurs" className="underline">Read the creator terms</Link>
+              </span>
+            </label>
+          </fieldset>
+
+          {errors.length > 0 && (
+            <ul role="alert" className="list-disc space-y-1 rounded-2xl bg-white/10 px-8 py-3">
+              {errors.map((e) => <li key={e}>{e}</li>)}
+            </ul>
+          )}
           {progress !== null && (
             <div className="h-2 overflow-hidden rounded-full bg-white/10">
-              <div className="brand-gradient h-full transition-all" style={{ width: `${progress}%` }} />
+              <div className="btn brand-gradient h-full transition-all" style={{ width: `${progress}%` }} />
             </div>
           )}
           <button
             disabled={!file || progress !== null}
-            className="brand-gradient w-full rounded-2xl px-5 py-3 font-semibold text-ink-950 disabled:opacity-40"
+            className="btn brand-gradient w-full rounded-2xl px-5 py-3 font-semibold text-on-accent disabled:opacity-40"
           >
             {progress !== null ? `Uploading… ${progress}%` : "Upload and submit"}
           </button>

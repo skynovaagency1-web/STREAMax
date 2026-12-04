@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PLANS, formatPrice } from "@streamax/core";
+import { PLANS, formatPrice } from "@davimax/core/plans";
 import { usePlan } from "./PlanProvider";
 
 export function PlansGrid() {
@@ -29,18 +29,18 @@ export function PlansGrid() {
           return (
             <div
               key={p.id}
-              className={`relative flex flex-col rounded-3xl p-7 ${
+              className={`relative flex flex-col rounded-card p-7 ${
                 popular ? "bg-ink-800 ring-2 ring-violet" : "border border-white/10 bg-ink-900"
               }`}
             >
               {popular && (
-                <span className="brand-gradient absolute -top-3 left-7 rounded-full px-3 py-1 text-xs font-bold text-ink-950">
+                <span className="btn brand-gradient absolute -top-3 left-7 rounded-full px-3 py-1 text-xs font-bold text-on-accent">
                   Most popular
                 </span>
               )}
               <h2 className="font-display text-xl font-bold">{p.name}</h2>
               <p className="mt-4 flex items-baseline gap-1">
-                <span className="font-display text-4xl font-extrabold">{formatPrice(price)}</span>
+                <span className="font-display text-4xl font-semibold">{formatPrice(price)}</span>
                 {price > 0 && <span className="text-mist">/{yearly ? "year" : "month"}</span>}
               </p>
               <p className="mt-1 text-sm text-mist">
@@ -83,8 +83,8 @@ function buttonClass(isCurrent: boolean, popular: boolean) {
     isCurrent
       ? "border border-white/15 text-mist"
       : popular
-        ? "brand-gradient text-ink-950 hover:opacity-90"
-        : "bg-white text-ink-950 hover:bg-white/90"
+        ? "btn brand-gradient text-on-accent hover:opacity-90"
+        : "bg-white text-on-accent hover:bg-white/90"
   }`;
 }
 

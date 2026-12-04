@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { signIn, signUp, type AuthState } from "@/app/login/actions";
+import { signIn, signUp, type AuthState } from "@/app/(account)/login/actions";
 
 export function AuthForm({ next, initialMode }: { next: string; initialMode: "signin" | "signup" }) {
   const [mode, setMode] = useState(initialMode);
@@ -32,14 +32,14 @@ export function AuthForm({ next, initialMode }: { next: string; initialMode: "si
           />
         </label>
         {state.error && <p className="rounded-xl bg-red-500/10 px-3 py-2 text-red-300">{state.error}</p>}
-        {state.message && <p className="rounded-xl bg-emerald-400/10 px-3 py-2 text-emerald-200">{state.message}</p>}
-        <button disabled={pending} className="brand-gradient w-full rounded-2xl px-5 py-3 font-semibold text-ink-950 disabled:opacity-50">
+        {state.message && <p className="rounded-xl bg-white/10 px-3 py-2 text-white">{state.message}</p>}
+        <button disabled={pending} className="btn brand-gradient w-full rounded-2xl px-5 py-3 font-semibold text-on-accent disabled:opacity-50">
           {pending ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
         </button>
       </form>
       <p className="mt-6 text-center text-sm text-mist">
-        {mode === "signin" ? "New to Streamax?" : "Already have an account?"}{" "}
-        <button onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="text-violet-soft hover:text-white">
+        {mode === "signin" ? "New to Davimax?" : "Already have an account?"}{" "}
+        <button onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="text-amber hover:text-white">
           {mode === "signin" ? "Create an account" : "Sign in"}
         </button>
       </p>
