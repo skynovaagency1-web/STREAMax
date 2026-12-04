@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { TITLES, getCreator, getPlan, getTitleBySlug } from "@davimax/core";
+import { TITLES, getCreator, getPlan, getTitleBySlug, publicTitle } from "@davimax/core";
 import { KeyArt } from "@/components/KeyArt";
 import { AccessBadge, Meta } from "@/components/Badges";
 import { PosterRow } from "@/components/PosterRow";
 import { Episodes } from "@/components/Episodes";
+import { BuyButtons } from "@/components/BuyButtons";
 
 export function generateStaticParams() {
   return TITLES.map((t) => ({ slug: t.slug }));
@@ -81,17 +82,18 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 {t.kind === "series" ? "Play S1 E1" : "Play"}
               </Link>
+              {t.ppv && <BuyButtons title={t} />}
               <span className="text-sm text-mist">
-                {t.minPlan === "free" ? "Free with ads, or ad-free on any paid plan" : `Included with ${getPlan(t.minPlan).name}`}
+                {t.ppv ? `Or included with ${getPlan(t.minPlan).name}` : t.minPlan === "free" ? "Free with ads, or ad-free on any paid plan" : `Included with ${getPlan(t.minPlan).name}`}
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      {t.seasons && <Episodes slug={t.slug} seasons={t.seasons} />}
+      {t.seasons && <Episodes slug={t.slug} seasons={publicTitle(t).seasons!} />}
 
-      <PosterRow label="More like this" titles={similar} />
+      <PosterRow label="More like this" titles={similar.map(publicTitle)} />
     </div>
   );
 }

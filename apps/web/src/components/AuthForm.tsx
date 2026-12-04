@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { signIn, signUp, type AuthState } from "@/app/login/actions";
+import { signIn, signUp, type AuthState } from "@/app/(account)/login/actions";
 
 export function AuthForm({ next, initialMode }: { next: string; initialMode: "signin" | "signup" }) {
   const [mode, setMode] = useState(initialMode);

@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { adSchedule, canWatch, getPlan, type AdBreak, type Title } from "@davimax/core";
+import { adSchedule, type AdBreak } from "@davimax/core/ads";
+import { getPlan } from "@davimax/core/plans";
+import type { Title } from "@davimax/core/types";
+import { BuyButtons } from "./BuyButtons";
 import { usePlan } from "./PlanProvider";
 import { KeyArt } from "./KeyArt";
 
@@ -14,23 +17,27 @@ import { KeyArt } from "./KeyArt";
 export function Player({
   title,
   subtitle,
-  src: srcOverride,
+  src,
+  unlockedBy = "plan",
   durationMin,
 }: {
   title: Title;
   subtitle?: string;
-  /** Video to play instead of the title's own stream (e.g. one episode of a series). */
-  src?: string;
+  /** Video address, decided on the server. Null when the viewer may not play this title. */
+  src: string | null;
+  /** A rented or bought title plays without ads. */
+  unlockedBy?: "plan" | "purchase";
   /** Runtime of what is playing, used to place ad breaks before the video loads. */
   durationMin?: number;
 }) {
-  const src = srcOverride ?? title.streamUrl;
-  const { plan } = usePlan();
+  const { plan: viewerPlan } = usePlan();
+  // Rentals and purchases play ad-free, like a paid plan.
+  const plan = unlockedBy === "purchase" && viewerPlan === "free" ? "standard" : viewerPlan;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [breaks, setBreaks] = useState<AdBreak[]>([]);
   const [ad, setAd] = useState<AdBreak | null>(null);
   const [remaining, setRemaining] = useState(0);
-  const allowed = canWatch(plan, title.minPlan);
+  const allowed = src !== null;
   const backHref = `/title/${title.slug}`;
 
   // Show the top bar on mouse move / tap, hide it after 3s of inactivity.
@@ -55,7 +62,7 @@ export function Player({
   // Attach the HLS stream.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !allowed) return;
+    if (!video || !src) return;
     let destroy: (() => void) | undefined;
     const isHls = /\.m3u8($|\?)/.test(src);
     if (!isHls || video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -118,9 +125,12 @@ export function Player({
           <p className="text-sm tracking-wide text-amber uppercase">{needed.name} title</p>
           <h1 className="font-display mt-2 text-3xl font-bold">{title.name}</h1>
           <p className="mt-2 max-w-md text-mist">
-            Upgrade to {needed.name} to watch this {title.kind === "series" ? "series" : "film"} in {needed.maxQuality}, with no ads.
+            {title.ppv
+              ? `Rent or buy this ${title.kind === "series" ? "series" : "film"}, or watch it with ${needed.name}.`
+              : `Upgrade to ${needed.name} to watch this ${title.kind === "series" ? "series" : "film"} in ${needed.maxQuality}, with no ads.`}
           </p>
-          <Link href="/plans" className="brand-gradient mt-6 rounded-2xl px-6 py-3 font-semibold text-ink-950">
+          {title.ppv && <div className="mt-6"><BuyButtons title={title} /></div>}
+          <Link href="/plans" className={title.ppv ? "mt-4 text-sm text-mist underline hover:text-white" : "brand-gradient mt-6 rounded-2xl px-6 py-3 font-semibold text-ink-950"}>
             See plans
           </Link>
         </div>
@@ -168,7 +178,7 @@ export function Player({
           <h1 className="font-display truncate text-lg font-bold sm:text-2xl">{title.name}</h1>
           <p className="truncate text-sm text-mist">
             {subtitle ? `${subtitle} · ` : ""}
-            {getPlan(plan).name}
+            {unlockedBy === "purchase" ? "Rented or bought" : getPlan(plan).name}
             {getPlan(plan).ads && " · with ads"}
           </p>
         </div>

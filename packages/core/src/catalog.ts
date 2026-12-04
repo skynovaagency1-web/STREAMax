@@ -104,7 +104,8 @@ const DEMO_TITLES: Title[] = [
     durationMin: 98,
     artwork: { from: "#db2777", to: "#f59e0b" },
     source: { type: "creator", creatorId: "c-ayo" },
-    minPlan: "free",
+    minPlan: "premium",
+    ppv: { rentCents: 399, buyCents: 999 },
     isNew: true,
   },
   {
@@ -234,7 +235,8 @@ const DEMO_TITLES: Title[] = [
     durationMin: 109,
     artwork: { from: "#4338ca", to: "#06b6d4" },
     source: { type: "creator", creatorId: "c-ayo" },
-    minPlan: "free",
+    minPlan: "premium",
+    ppv: { rentCents: 399, buyCents: 999 },
     isNew: true,
   },
 ];
@@ -272,13 +274,25 @@ export function rowTitles(row: Row): Title[] {
   return row.titleIds.map(getTitleById).filter((t): t is Title => Boolean(t));
 }
 
-export function searchTitles(query: string): Title[] {
+export function searchTitles(query: string, list: Title[] = TITLES): Title[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  return TITLES.filter(
+  return list.filter(
     (t) =>
       t.name.toLowerCase().includes(q) ||
       t.genres.some((g) => g.toLowerCase().includes(q)) ||
       t.synopsis.toLowerCase().includes(q),
   );
+}
+
+/**
+ * A title without its video addresses, safe to send to the browser.
+ * Video addresses only go out from the watch page, after the server checks access.
+ */
+export function publicTitle(t: Title): Title {
+  return {
+    ...t,
+    streamUrl: "",
+    seasons: t.seasons?.map((s) => ({ ...s, episodes: s.episodes.map(({ streamUrl: _s, ...e }) => e) })),
+  };
 }

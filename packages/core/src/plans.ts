@@ -49,7 +49,7 @@ export function canWatch(viewerPlan: PlanId, required: PlanId): boolean {
   return RANK[viewerPlan] >= RANK[required];
 }
 
-export function formatPrice(cents: number, currency = "USD"): string {
+export function formatPrice(cents: number, currency = "EUR"): string {
   if (cents === 0) return "Free";
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
+  return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(cents / 100);
 }

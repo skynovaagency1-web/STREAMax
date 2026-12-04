@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getPlan } from "@davimax/core";
+import { getPlan } from "@davimax/core/plans";
 import { Logo } from "./Logo";
 import { usePlan } from "./PlanProvider";
 
@@ -14,15 +14,15 @@ const NAV = [
   { href: "/studio", label: "Creator Studio" },
 ];
 
-export function Header() {
+export function Header({ switcher }: { switcher?: React.ReactNode }) {
   const pathname = usePathname();
   const { plan, mode, signedIn } = usePlan();
 
   return (
     <header className="sticky top-0 z-40 px-4 pt-4 sm:px-8">
       <div className="glass mx-auto flex max-w-[1400px] items-center gap-6 rounded-2xl px-4 py-3">
-        <Link href="/" aria-label="Davimax home">
-          <Logo />
+        <Link href="/" aria-label="Davimax TV home">
+          <Logo product="TV" />
         </Link>
         <nav className="no-scrollbar hidden flex-1 items-center gap-1 overflow-x-auto md:flex">
           {NAV.map((item) => {
@@ -41,6 +41,7 @@ export function Header() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          {switcher}
           <Link
             href="/search"
             aria-label="Search"

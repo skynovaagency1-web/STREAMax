@@ -24,7 +24,18 @@ export function priceIdFor(plan: PaidPlan, interval: Interval): string {
   return id;
 }
 
-/** Map a Stripe price id back to a Davimax plan. */
+/** Davimax Music Premium: one monthly price. */
+export function musicPremiumPriceId(): string {
+  const id = process.env.STRIPE_PRICE_MUSIC_PREMIUM_MONTHLY;
+  if (!id) throw new Error("STRIPE_PRICE_MUSIC_PREMIUM_MONTHLY is not set");
+  return id;
+}
+
+export function isMusicPremiumPrice(priceId: string | undefined): boolean {
+  return Boolean(priceId) && priceId === process.env.STRIPE_PRICE_MUSIC_PREMIUM_MONTHLY;
+}
+
+/** Map a Stripe price id back to a Davimax TV plan. */
 export function planForPrice(priceId: string | undefined): PaidPlan | null {
   if (!priceId) return null;
   for (const plan of Object.keys(PRICE_ENV) as PaidPlan[]) {

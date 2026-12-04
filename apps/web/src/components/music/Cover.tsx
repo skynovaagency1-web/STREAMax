@@ -1,0 +1,29 @@
+/** Album/artist artwork: a real image when there is one, else a soft gradient. */
+export function Cover({
+  from,
+  to,
+  image,
+  label,
+  className = "",
+}: {
+  from: string;
+  to: string;
+  image?: string;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative overflow-hidden ${className}`}
+      style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
+    >
+      {image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      )}
+      {label && (
+        <span className="font-display absolute inset-x-3 bottom-3 text-lg leading-tight font-bold text-white drop-shadow">{label}</span>
+      )}
+    </div>
+  );
+}
