@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { LegalLinks } from "./LegalLinks";
 
 export function Footer() {
   return (
@@ -13,7 +14,8 @@ export function Footer() {
           <Link href="/search" className="hover:text-white">Search</Link>
         </nav>
       </div>
-      <p className="mt-6 text-xs text-mist/60">
+      <LegalLinks />
+      <p className="mt-3 text-xs text-mist/60">
         © {new Date().getFullYear()} Davimax, a Davi Group service. Free films are public domain or Creative Commons; demo titles are placeholders.
       </p>
     </footer>

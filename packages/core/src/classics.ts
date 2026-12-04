@@ -52,7 +52,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "Estate agent Thomas Hutter travels to the Carpathian castle of the mysterious Count Orlok, who has bought a house across from his own, and unknowingly brings a plague back to his town.",
     year: 1922,
-    rating: "PG",
+    rating: "10",
     genres: ["Horror"],
     durationMin: 93,
     director: "F. W. Murnau",
@@ -70,7 +70,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "At a travelling fair, the sinister Dr. Caligari shows off a sleepwalker who can predict the future. Then the murders begin. The landmark of German Expressionism.",
     year: 1920,
-    rating: "PG",
+    rating: "10",
     genres: ["Horror", "Thriller"],
     durationMin: 51,
     director: "Robert Wiene",
@@ -87,7 +87,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "A masked, disfigured genius haunting the Paris Opera House falls for a young soprano and will stop at nothing to make her a star. Lon Chaney's legendary performance.",
     year: 1925,
-    rating: "PG",
+    rating: "10",
     genres: ["Horror", "Romance"],
     durationMin: 106,
     director: "Rupert Julian",
@@ -105,7 +105,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "Sailors on the battleship Potemkin rise up against their officers in 1905, sparking a confrontation on the Odessa Steps that changed film editing forever.",
     year: 1925,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Drama"],
     durationMin: 73,
     director: "Sergei Eisenstein",
@@ -122,7 +122,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "Captain Nemo and his submarine Nautilus roam the oceans in this adaptation of Jules Verne, famous for its pioneering underwater photography.",
     year: 1916,
-    rating: "G",
+    rating: "TP",
     genres: ["Adventure", "Sci-Fi"],
     durationMin: 105,
     director: "Stuart Paton",
@@ -139,7 +139,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "Edison Studios' 13-minute take on Mary Shelley's novel: the first time Frankenstein's creature appeared on film.",
     year: 1910,
-    rating: "G",
+    rating: "TP",
     genres: ["Horror", "Sci-Fi"],
     durationMin: 13,
     director: "J. Searle Dawley",
@@ -156,7 +156,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "A club of astronomers fires itself to the Moon in a giant shell, meets the Selenites and races home. Georges Méliès' 1902 fantasy is the first great science-fiction film.",
     year: 1902,
-    rating: "G",
+    rating: "TP",
     genres: ["Sci-Fi", "Adventure"],
     durationMin: 13,
     director: "Georges Méliès",
@@ -173,7 +173,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "Masked bandits hold up a steam train, rob the passengers and flee into the hills with a posse on their heels. Edwin S. Porter's 1903 short invented the action movie.",
     year: 1903,
-    rating: "PG",
+    rating: "10",
     genres: ["Action", "Western"],
     durationMin: 11,
     director: "Edwin S. Porter",
@@ -190,7 +190,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "To end a plague, the old scholar Faust sells his soul to the demon Mephisto for youth and power, and drags the innocent Gretchen into ruin. F. W. Murnau's dazzling German folk tale.",
     year: 1926,
-    rating: "PG",
+    rating: "10",
     genres: ["Fantasy", "Horror", "Drama"],
     durationMin: 106,
     director: "F. W. Murnau",
@@ -207,7 +207,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "Seduced by a woman from the city, a farmer plots to drown his wife, then spends one long day in the city trying to win her back. Winner of three of the very first Academy Awards.",
     year: 1927,
-    rating: "PG",
+    rating: "10",
     genres: ["Romance", "Drama"],
     durationMin: 94,
     director: "F. W. Murnau",
@@ -224,7 +224,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "Robert Flaherty follows the Inuk hunter Nanook and his family through a year in the Canadian Arctic: building an igloo, fishing through the ice and hunting walrus. Widely called the first feature-length documentary.",
     year: 1922,
-    rating: "G",
+    rating: "TP",
     genres: ["Documentary", "Adventure"],
     durationMin: 78,
     director: "Robert J. Flaherty",
@@ -241,7 +241,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "In London's Limehouse district, a gentle young immigrant shelters a girl who has fled her brutal father, and a quiet, doomed friendship begins. With Lillian Gish.",
     year: 1919,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Drama", "Romance"],
     durationMin: 89,
     director: "D. W. Griffith",
@@ -258,7 +258,7 @@ export const CLASSICS: Title[] = [
     synopsis:
       "A young Black teacher travels north to raise money for a struggling school in the rural South, as her family's past catches up with her. The oldest surviving feature film by an African-American director.",
     year: 1920,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Drama"],
     durationMin: 77,
     director: "Oscar Micheaux",

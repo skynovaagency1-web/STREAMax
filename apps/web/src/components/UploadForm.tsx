@@ -1,21 +1,49 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { AGE_RATINGS, validateUpload, type AgeRating, type UploadDeclaration } from "@davimax/core/compliance";
 
 /**
- * Upload form. In this MVP the file stays in the browser; next step is a
- * server route that creates a Mux direct-upload URL and a draft title row.
+ * Upload form. The declaration (rights, non-exclusive licence, age rating, SACEM) is
+ * checked here and again on the server (/api/uploads), then the upload waits in the
+ * moderation queue. The media file goes to Cloudflare Stream / R2 in the next step.
  */
 export function UploadForm() {
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const [kind, setKind] = useState<"film" | "episode" | "track">("track");
+  const [title, setTitle] = useState("");
+  const [rating, setRating] = useState<AgeRating | "">("");
+  const [rights, setRights] = useState(false);
+  const [licence, setLicence] = useState(false);
+  const [sacem, setSacem] = useState(false);
+  const [ipi, setIpi] = useState("");
+  const [iswc, setIswc] = useState("");
+  const [errors, setErrors] = useState<string[]>([]);
   const music = kind === "track";
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!file) return;
+    const declaration: UploadDeclaration = {
+      kind,
+      title,
+      rightsConfirmed: rights,
+      licenceAccepted: licence,
+      rating: rating || undefined,
+      sacem: music ? { member: sacem, ipi, iswc } : undefined,
+    };
+    const local = validateUpload(declaration);
+    setErrors(local);
+    if (local.length) return;
+    const res = await fetch("/api/uploads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(declaration) }).catch(() => null);
+    if (!res?.ok) {
+      const body = await res?.json().catch(() => null);
+      setErrors(body?.errors ?? ["Could not submit. Please try again."]);
+      return;
+    }
     setProgress(0);
     const id = setInterval(() => {
       setProgress((p) => {
@@ -38,8 +66,8 @@ export function UploadForm() {
       {done ? (
         <div className="mt-6 rounded-2xl glass p-5 text-white">
           <p className="font-semibold">Submitted for review</p>
-          <p className="mt-1 text-sm">We check every upload for rights and quality. You’ll hear back within 48 hours.</p>
-          <button onClick={() => { setDone(false); setFile(null); setProgress(null); }} className="mt-4 text-sm underline">
+          <p className="mt-1 text-sm">It is in the moderation queue. We check every upload for rights, rating and quality, and reply within 48 hours.</p>
+          <button onClick={() => { setDone(false); setFile(null); setProgress(null); setTitle(""); setRights(false); setLicence(false); }} className="mt-4 text-sm underline">
             Upload another
           </button>
         </div>
@@ -52,7 +80,7 @@ export function UploadForm() {
           </label>
           <label className="block">
             Title
-            <input required className={field} placeholder={music ? "My first single" : "My first feature"} />
+            <input required value={title} onChange={(e) => setTitle(e.target.value)} className={field} placeholder={music ? "My first single" : "My first feature"} />
           </label>
           <label className="block">
             {music ? "Description" : "Synopsis"}
@@ -83,9 +111,61 @@ export function UploadForm() {
               )}
             </label>
           </div>
-          <label className="flex items-start gap-2 text-mist">
-            <input required type="checkbox" className="mt-1" />I own the rights to this content and agree to the 70/30 revenue share.
+          <label className="block">
+            Age rating {music && <span className="text-mist">(optional for music)</span>}
+            <select required={!music} className={field} value={rating} onChange={(e) => setRating(e.target.value as AgeRating | "")}>
+              <option value="">{music ? "Tous publics (default)" : "Choose a rating"}</option>
+              {AGE_RATINGS.map((r) => (
+                <option key={r.id} value={r.id}>{r.short === "TP" ? r.label : `${r.short} · ${r.label}`}</option>
+              ))}
+            </select>
           </label>
+
+          {music && (
+            <fieldset className="space-y-3 rounded-2xl border border-white/10 p-4">
+              <legend className="label px-1">SACEM</legend>
+              <label className="flex items-start gap-2">
+                <input type="checkbox" className="mt-1" checked={sacem} onChange={(e) => setSacem(e.target.checked)} />
+                <span>I am a SACEM member (or another collecting society) for this work.</span>
+              </label>
+              {sacem && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    IPI number
+                    <input required inputMode="numeric" value={ipi} onChange={(e) => setIpi(e.target.value)} className={field} placeholder="9 to 11 digits" />
+                  </label>
+                  <label className="block">
+                    ISWC <span className="text-mist">(optional)</span>
+                    <input value={iswc} onChange={(e) => setIswc(e.target.value)} className={field} placeholder="T-123.456.789-0" />
+                  </label>
+                </div>
+              )}
+              <p className="text-xs text-mist">Davimax declares plays of SACEM works so authors are paid their rights. This is separate from your 70% share.</p>
+            </fieldset>
+          )}
+
+          <fieldset className="space-y-2">
+            <legend className="sr-only">Rights and licence</legend>
+            <label className="flex items-start gap-2">
+              <input required type="checkbox" className="mt-1" checked={rights} onChange={(e) => setRights(e.target.checked)} />
+              <span>
+                I confirm I own or control all rights in this upload ({music ? "recording, composition, lyrics, artwork" : "images, music, script, performers"}) and that it breaks no law.
+              </span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input required type="checkbox" className="mt-1" checked={licence} onChange={(e) => setLicence(e.target.checked)} />
+              <span>
+                I give Davimax a non-exclusive, worldwide licence to host, stream and sell it, with 70% of revenue to me and 30% to Davimax. I keep my rights and can remove it at any time.{" "}
+                <Link href="/legal/terms#createurs" className="underline">Read the creator terms</Link>
+              </span>
+            </label>
+          </fieldset>
+
+          {errors.length > 0 && (
+            <ul role="alert" className="list-disc space-y-1 rounded-2xl bg-white/10 px-8 py-3">
+              {errors.map((e) => <li key={e}>{e}</li>)}
+            </ul>
+          )}
           {progress !== null && (
             <div className="h-2 overflow-hidden rounded-full bg-white/10">
               <div className="btn brand-gradient h-full transition-all" style={{ width: `${progress}%` }} />

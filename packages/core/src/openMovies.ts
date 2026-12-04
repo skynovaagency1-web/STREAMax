@@ -63,7 +63,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "A group of rowdy teenagers on a woodland trip in 1980s Britain meet a colony of adorable mushroom sprites — and quickly learn that cute does not mean harmless.",
     year: 2021,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Horror", "Comedy", "Animation"],
     durationMin: 11,
     director: "Matthew Luhn & Hjalti Hjálmarsson",
@@ -83,7 +83,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "In a bleak, energy-starved future, an old man breaks into a heavily guarded facility to steal one last charge — and runs straight into a relentless security robot.",
     year: 2022,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Action", "Sci-Fi", "Animation"],
     durationMin: 4,
     director: "Hjalti Hjálmarsson",
@@ -103,7 +103,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "A young shepherd girl and her loyal dog face ancient spirits in a mountain valley to bring the cycle of life back to the land.",
     year: 2019,
-    rating: "G",
+    rating: "TP",
     genres: ["Animation", "Adventure"],
     durationMin: 8,
     director: "Andy Goralczyk",
@@ -121,7 +121,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "On a desolate island, a suicidal sheep named Franck meets a quirky salesman who offers him the gift of a lifetime — a journey through endless other lives.",
     year: 2015,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Comedy", "Drama", "Animation"],
     durationMin: 12,
     director: "Mathieu Auvray",
@@ -140,7 +140,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "Dutch secret agent 327 goes undercover in a barbershop to find a missing colleague, and walks into a fight for his life.",
     year: 2017,
-    rating: "PG",
+    rating: "10",
     genres: ["Action", "Comedy", "Animation"],
     durationMin: 4,
     director: "Colin Levy & Hjalti Hjálmarsson",
@@ -159,7 +159,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "In a future Amsterdam overrun by robots, a group of scientists tries to rescue the world by mending a broken relationship from decades ago.",
     year: 2012,
-    rating: "PG-13",
+    rating: "12",
     genres: ["Sci-Fi", "Action"],
     durationMin: 12,
     director: "Ian Hubert",
@@ -178,7 +178,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "A young woman named Sintel searches across dangerous lands for the baby dragon she once rescued, only to discover a heartbreaking truth.",
     year: 2010,
-    rating: "PG",
+    rating: "10",
     genres: ["Adventure", "Drama", "Animation"],
     durationMin: 15,
     director: "Colin Levy",
@@ -196,7 +196,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "Old Proog guides young Emo through an endless, clanking machine world that only he seems to understand. The world's first open movie, made entirely with free software.",
     year: 2006,
-    rating: "PG",
+    rating: "10",
     genres: ["Sci-Fi", "Animation"],
     durationMin: 11,
     director: "Bassam Kurdali",
@@ -214,7 +214,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "Two art lovers argue over taste in a gallery, and their imaginations take over in a colourful battle of styles.",
     year: 2015,
-    rating: "G",
+    rating: "TP",
     genres: ["Comedy", "Animation"],
     durationMin: 3,
     director: "Beorn Leonard",
@@ -232,7 +232,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "Fuelled by caffeine, a young woman runs through the bittersweet memories of her past life.",
     year: 2020,
-    rating: "PG",
+    rating: "10",
     genres: ["Drama", "Animation"],
     durationMin: 3,
     director: "Hjalti Hjálmarsson",
@@ -250,7 +250,7 @@ export const OPEN_MOVIES: Title[] = [
     synopsis:
       "A determined rooster builds a homemade rocket on the farm, while a skeptical cat tries hard not to get pulled into the launch.",
     year: 2023,
-    rating: "G",
+    rating: "TP",
     genres: ["Comedy", "Animation"],
     durationMin: 4,
     director: "Rik Schutte",
