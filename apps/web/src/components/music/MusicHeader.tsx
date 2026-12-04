@@ -59,24 +59,35 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
                 {signedIn ? "Account" : "Sign in"}
               </Link>
             )}
-            <Link href="/music/premium" className={`liquid-press rounded-full px-4 py-2 text-sm font-medium ${musicPremium ? "glass" : "liquid text-white"}`}>
+            <Link href="/music/premium" className={`liquid-press hidden rounded-full px-4 py-2 text-sm font-medium sm:inline-flex ${musicPremium ? "glass" : "liquid text-white"}`}>
               {musicPremium ? "Premium" : "Go Premium"}
             </Link>
           </div>
         </div>
-        <nav aria-label="Music" className="glass no-scrollbar mx-auto mt-3 flex max-w-max gap-1 overflow-x-auto rounded-full p-1 md:hidden">
-          {NAV.map((n) => (
+      </header>
+
+      {/* Mobile: bottom tab bar with a curved top edge (after the user's stacked-cards reference). */}
+      <LensNav
+        label="Music"
+        activeKey={here}
+        className="glass fixed! inset-x-3 bottom-3 z-50 grid grid-cols-4 rounded-t-[40px] rounded-b-[24px] px-2 pt-3 pb-2 md:hidden"
+      >
+        {NAV.map((n) => {
+          const active = isActive(here, n.href);
+          return (
             <Link
               key={n.href}
               href={n.href}
-              aria-current={isActive(here, n.href) ? "page" : undefined}
-              className={`rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap ${isActive(here, n.href) ? "bg-white/15" : "text-mist"}`}
+              aria-current={active ? "page" : undefined}
+              data-active={active ? "" : undefined}
+              className={`relative z-[1] flex flex-col items-center gap-1 rounded-full py-2 font-mono text-[9px] tracking-[0.12em] uppercase transition-colors ${active ? "text-white" : "text-mist"}`}
             >
+              <Icon d={n.icon} />
               {n.label}
             </Link>
-          ))}
-        </nav>
-      </header>
+          );
+        })}
+      </LensNav>
 
       {/* Vertical pill toolbar (desktop). */}
       <LensNav label="Shortcuts" activeKey={here} className="glass fixed! top-1/2 left-5 z-40 hidden -translate-y-1/2 flex-col gap-2 rounded-full p-2 lg:flex">

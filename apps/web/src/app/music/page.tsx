@@ -6,6 +6,7 @@ import { Cover } from "@/components/music/Cover";
 import { PlayButton } from "@/components/music/PlayButton";
 import { TrackList } from "@/components/music/TrackList";
 import { FollowButton } from "@/components/music/FollowButton";
+import { StackedCards } from "@/components/music/StackedCards";
 
 export default async function MusicHome() {
   const e = await getEntitlements();
@@ -80,15 +81,9 @@ export default async function MusicHome() {
             <TrackList tracks={toPlayable(PLAYLISTS[0].trackIds.map((id) => getTrack(id)!), e)} />
           </div>
         </div>
-        <div className="glass rounded-card p-6">
-          <p className="label">For artists</p>
-          <h2 className="font-display mt-2 text-2xl font-bold">Upload your music. Keep 70%.</h2>
-          <p className="mt-2 text-sm text-mist">
-            Release the music you own on Davimax Music. Listeners stream, follow and tip you; you get 70% of everything your music earns, paid monthly.
-          </p>
-          <Link href="/studio" className="btn brand-gradient mt-5 inline-block rounded-full px-5 py-2.5 text-sm font-semibold text-on-accent">
-            Open Creator Studio
-          </Link>
+        <div>
+          <h2 className="font-display text-2xl font-semibold">Your day</h2>
+          <div className="mt-3"><StackedCards pick={featuredTracks[0]} /></div>
         </div>
       </section>
     </div>

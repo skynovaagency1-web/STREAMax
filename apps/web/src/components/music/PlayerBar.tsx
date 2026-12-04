@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { formatDuration } from "@davimax/core/format";
 import { useMusic } from "./MusicProvider";
 import { Cover } from "./Cover";
+import { BulgeSlider } from "../BulgeSlider";
 
 /**
  * Floating player after the reference photo: a frosted pill with the controls,
@@ -17,7 +18,7 @@ export function PlayerBar() {
   if (!t) return null;
   const dur = m.duration || t.durationSec;
   return (
-    <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-3">
+    <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center px-3 md:bottom-4">
       <div className="flex items-center">
         <div className="glass relative z-10 flex w-[min(30rem,calc(100vw-7.5rem))] flex-col gap-1.5 rounded-full py-3 pr-14 pl-6 sm:pr-16">
           <div className="flex items-center justify-between gap-3">
@@ -39,6 +40,7 @@ export function PlayerBar() {
                 </svg>
               </button>
               <IconButton label="Next" onClick={m.next} d="M17 6v12M6 6l8.5 6L6 18Z" />
+              <VolumeButton />
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -130,5 +132,38 @@ function IconButton({ label, onClick, d }: { label: string; onClick: () => void;
         <path d={d} />
       </svg>
     </button>
+  );
+}
+
+/** Volume: a glass popover with the bulge slider (after the user's slider reference). */
+function VolumeButton() {
+  const m = useMusic();
+  const [open, setOpen] = useState(false);
+  const d =
+    m.volume === 0
+      ? "M4 9v6h4l5 4V5L8 9H4Zm12 0 5 6m0-6-5 6"
+      : "M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12";
+  return (
+    <div className="relative hidden sm:block">
+      <button
+        onClick={() => setOpen(!open)}
+        aria-label="Volume"
+        aria-expanded={open}
+        className="btn grid h-9 w-9 place-items-center rounded-full text-mist hover:bg-white/10 hover:text-white"
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d={d} />
+        </svg>
+      </button>
+      {open && (
+        <div
+          className="absolute bottom-14 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-[28px] border border-white/10 py-4 pr-5 pl-3 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]"
+          style={{ background: "rgb(46 36 29 / 0.97)" }}
+        >
+          <BulgeSlider label="Volume" value={m.volume} onChange={m.setVolume} height={200} />
+          <span className="w-14 text-right text-4xl leading-none font-light text-amber tabular-nums">{Math.round(m.volume * 100)}</span>
+        </div>
+      )}
+    </div>
   );
 }
