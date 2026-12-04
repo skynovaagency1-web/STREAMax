@@ -38,6 +38,8 @@ export interface Episode {
   title: string;
   synopsis: string;
   durationMin: number;
+  /** This episode's own video (HLS or MP4). Falls back to the title's `streamUrl` when missing. */
+  streamUrl?: string;
 }
 
 export interface Season {

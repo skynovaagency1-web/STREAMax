@@ -29,7 +29,7 @@ function openMovie(t: {
   genres: Genre[];
   durationMin: number;
   director: string;
-  license: "CC BY 3.0" | "CC BY 4.0";
+  license: "CC BY 2.5" | "CC BY 3.0" | "CC BY 4.0";
   archiveId: string;
   file: string;
   poster: Img;
@@ -187,5 +187,78 @@ export const OPEN_MOVIES: Title[] = [
     file: "sintel-2048-stereo.mp4",
     poster: { archive: "Poster.jpg" },
     colors: ["#dc2626", "#1c1917"],
+  }),
+  openMovie({
+    id: "cc-elephants-dream",
+    slug: "elephants-dream",
+    name: "Elephants Dream",
+    tagline: "The machine is alive. Or is it?",
+    synopsis:
+      "Old Proog guides young Emo through an endless, clanking machine world that only he seems to understand. The world's first open movie, made entirely with free software.",
+    year: 2006,
+    rating: "PG",
+    genres: ["Sci-Fi", "Animation"],
+    durationMin: 11,
+    director: "Bassam Kurdali",
+    license: "CC BY 2.5",
+    archiveId: "ElephantsDream",
+    file: "ed_hd.mp4",
+    poster: { archive: "__ia_thumb.jpg" },
+    colors: ["#b45309", "#1c1917"],
+  }),
+  openMovie({
+    id: "cc-glass-half",
+    slug: "glass-half",
+    name: "Glass Half",
+    tagline: "Two critics. One gallery. No agreement.",
+    synopsis:
+      "Two art lovers argue over taste in a gallery, and their imaginations take over in a colourful battle of styles.",
+    year: 2015,
+    rating: "G",
+    genres: ["Comedy", "Animation"],
+    durationMin: 3,
+    director: "Beorn Leonard",
+    license: "CC BY 4.0",
+    archiveId: "GlassHalf1080p",
+    file: "Glass Half-1080p.mp4",
+    poster: { archive: "__ia_thumb.jpg" },
+    colors: ["#0891b2", "#312e81"],
+  }),
+  openMovie({
+    id: "cc-coffee-run",
+    slug: "coffee-run",
+    name: "Coffee Run",
+    tagline: "One more cup. One more memory.",
+    synopsis:
+      "Fuelled by caffeine, a young woman runs through the bittersweet memories of her past life.",
+    year: 2020,
+    rating: "PG",
+    genres: ["Drama", "Animation"],
+    durationMin: 3,
+    director: "Hjalti Hjálmarsson",
+    license: "CC BY 4.0",
+    archiveId: "coffee-run",
+    file: "Coffee Run.mp4",
+    poster: { commons: "Coffee Run - screenshot-intro.png" },
+    colors: ["#78350f", "#0c0a09"],
+  }),
+  openMovie({
+    id: "cc-wing-it",
+    slug: "wing-it",
+    name: "Wing It!",
+    tagline: "Rocket science, barnyard style.",
+    synopsis:
+      "A determined rooster builds a homemade rocket on the farm, while a skeptical cat tries hard not to get pulled into the launch.",
+    year: 2023,
+    rating: "G",
+    genres: ["Comedy", "Animation"],
+    durationMin: 4,
+    director: "Rik Schutte",
+    license: "CC BY 4.0",
+    archiveId: "wing_it",
+    file: "wing_it.mp4",
+    poster: { archive: "__ia_thumb.jpg" },
+    colors: ["#ea580c", "#1e3a8a"],
+    isNew: true,
   }),
 ];

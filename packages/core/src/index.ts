@@ -5,3 +5,4 @@ export * from "./ads";
 export * from "./catalog";
 export * from "./classics";
 export * from "./openMovies";
+export * from "./freeSeries";

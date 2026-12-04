@@ -24,6 +24,8 @@ export default async function WatchPage({
       <Player
         title={t}
         subtitle={episode && season ? `S${season.number} E${episode.number} · ${episode.title}` : undefined}
+        src={episode?.streamUrl}
+        durationMin={episode?.durationMin}
       />
     </>
   );

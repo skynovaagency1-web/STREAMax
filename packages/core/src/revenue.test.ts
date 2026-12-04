@@ -98,3 +98,18 @@ describe("Creative Commons open movies", () => {
     }
   });
 });
+
+describe("free series", () => {
+  it("give every episode its own free video", async () => {
+    const { FREE_SERIES } = await import("./freeSeries");
+    for (const t of FREE_SERIES) {
+      expect(t.kind).toBe("series");
+      expect(t.minPlan).toBe("free");
+      const eps = t.seasons!.flatMap((s) => s.episodes);
+      expect(eps.length).toBeGreaterThan(1);
+      for (const e of eps) expect(e.streamUrl).toMatch(/^https:\/\/archive\.org\/download\/.+\.mp4$/);
+      expect(new Set(eps.map((e) => e.streamUrl)).size).toBe(eps.length);
+    }
+    expect(getTitleBySlug("les-vampires")?.seasons?.[0].episodes).toHaveLength(10);
+  });
+});
