@@ -11,7 +11,20 @@ import { KeyArt } from "./KeyArt";
  * Ads are simulated with a house promo for now; the next step is to request a
  * VAST tag (Google IMA SDK) at each break in `adSchedule`.
  */
-export function Player({ title, subtitle }: { title: Title; subtitle?: string }) {
+export function Player({
+  title,
+  subtitle,
+  src: srcOverride,
+  durationMin,
+}: {
+  title: Title;
+  subtitle?: string;
+  /** Video to play instead of the title's own stream (e.g. one episode of a series). */
+  src?: string;
+  /** Runtime of what is playing, used to place ad breaks before the video loads. */
+  durationMin?: number;
+}) {
+  const src = srcOverride ?? title.streamUrl;
   const { plan } = usePlan();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [breaks, setBreaks] = useState<AdBreak[]>([]);
@@ -44,32 +57,32 @@ export function Player({ title, subtitle }: { title: Title; subtitle?: string })
     const video = videoRef.current;
     if (!video || !allowed) return;
     let destroy: (() => void) | undefined;
-    const isHls = /\.m3u8($|\?)/.test(title.streamUrl);
+    const isHls = /\.m3u8($|\?)/.test(src);
     if (!isHls || video.canPlayType("application/vnd.apple.mpegurl")) {
       // Progressive MP4, or HLS on Safari/iOS which plays it natively.
-      video.src = title.streamUrl;
+      video.src = src;
     } else {
       import("hls.js").then(({ default: Hls }) => {
         if (!Hls.isSupported()) return;
         const hls = new Hls({ capLevelToPlayerSize: true });
-        hls.loadSource(title.streamUrl);
+        hls.loadSource(src);
         hls.attachMedia(video);
         destroy = () => hls.destroy();
       });
     }
     return () => destroy?.();
-  }, [title.streamUrl, allowed]);
+  }, [src, allowed]);
 
   // Build the ad schedule once the duration is known (or from catalogue runtime).
   useEffect(() => {
-    const fallback = (title.durationMin ?? title.seasons?.[0]?.episodes[0]?.durationMin ?? 45) * 60;
+    const fallback = (durationMin ?? title.durationMin ?? title.seasons?.[0]?.episodes[0]?.durationMin ?? 45) * 60;
     const list = adSchedule(plan, fallback);
     setBreaks(list);
     const preroll = list.find((b) => b.at === 0);
     if (preroll && allowed) startAd(preroll);
     else setAd(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plan, title.id, allowed]);
+  }, [plan, title.id, src, allowed]);
 
   function startAd(b: AdBreak) {
     videoRef.current?.pause();
