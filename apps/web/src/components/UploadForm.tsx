@@ -10,6 +10,8 @@ export function UploadForm() {
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const [kind, setKind] = useState<"film" | "episode" | "track">("track");
+  const music = kind === "track";
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,32 +46,41 @@ export function UploadForm() {
       ) : (
         <form onSubmit={submit} className="mt-5 space-y-4 text-sm">
           <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-white/15 p-6 text-center transition hover:border-violet">
-            <input type="file" accept="video/*" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-            <p className="font-semibold">{file ? file.name : "Drop your video or click to choose"}</p>
-            <p className="mt-1 text-xs text-mist">MP4 or MOV, up to 4K. We transcode it for every device.</p>
+            <input type="file" accept={music ? "audio/*" : "video/*"} className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <p className="font-semibold">{file ? file.name : music ? "Drop your track or click to choose" : "Drop your video or click to choose"}</p>
+            <p className="mt-1 text-xs text-mist">{music ? "WAV, FLAC or MP3. Goes to Davimax Music." : "MP4 or MOV, up to 4K. Goes to Davimax TV."}</p>
           </label>
           <label className="block">
             Title
-            <input required className={field} placeholder="My first feature" />
+            <input required className={field} placeholder={music ? "My first single" : "My first feature"} />
           </label>
           <label className="block">
-            Synopsis
-            <textarea required rows={3} className={field} placeholder="What's it about?" />
+            {music ? "Description" : "Synopsis"}
+            <textarea required rows={3} className={field} placeholder={music ? "Credits, lyrics, story behind the song" : "What's it about?"} />
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               Type
-              <select className={field}>
-                <option>Film</option>
-                <option>Series episode</option>
+              <select className={field} value={kind} onChange={(e) => { setKind(e.target.value as typeof kind); setFile(null); }}>
+                <option value="track">Music track</option>
+                <option value="film">Film</option>
+                <option value="episode">Series episode</option>
               </select>
             </label>
             <label className="block">
               Availability
-              <select className={field}>
-                <option value="free">Free with ads</option>
-                <option value="standard">Subscribers only</option>
-              </select>
+              {music ? (
+                <select className={field}>
+                  <option value="free">Free for everyone</option>
+                  <option value="premium">Music Premium only</option>
+                </select>
+              ) : (
+                <select className={field}>
+                  <option value="ppv">Rent or buy</option>
+                  <option value="free">Free with ads</option>
+                  <option value="standard">Subscribers only</option>
+                </select>
+              )}
             </label>
           </div>
           <label className="flex items-start gap-2 text-mist">

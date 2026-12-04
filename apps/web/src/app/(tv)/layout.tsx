@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { ProductSwitch } from "@/components/ProductSwitch";
+
+export const metadata: Metadata = {
+  title: { absolute: "Davimax TV — Films & series", template: "%s · Davimax TV" },
+  description: "Films and series from independent filmmakers. Rent, buy, or watch free with ads.",
+};
+
+export default function TvLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <Header switcher={<ProductSwitch current="tv" />} />
+      <main className="pb-16">{children}</main>
+      <Footer />
+    </>
+  );
+}

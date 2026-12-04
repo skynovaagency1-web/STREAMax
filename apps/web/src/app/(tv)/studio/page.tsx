@@ -7,6 +7,8 @@ import {
   computePayouts,
   getCreator,
   formatPrice,
+  buildStatement,
+  type EarningEntry,
 } from "@davimax/core";
 import { UploadForm } from "@/components/UploadForm";
 import { KeyArt } from "@/components/KeyArt";
@@ -22,7 +24,19 @@ const DEMO_WATCH = [
 ];
 const ME = "c-ayo";
 
-export default function StudioPage() {
+// Demo December ledger: rentals, purchases and tips, each split 70/30 when earned.
+const DEMO_LEDGER: EarningEntry[] = [
+  ...Array.from({ length: 38 }, (_, i) => ({ creatorId: ME, source: "rental" as const, grossCents: 399, at: `2026-12-${String((i % 28) + 1).padStart(2, "0")}T20:00:00Z` })),
+  ...Array.from({ length: 9 }, (_, i) => ({ creatorId: ME, source: "purchase" as const, grossCents: 999, at: `2026-12-${String(i + 1).padStart(2, "0")}T18:00:00Z` })),
+  ...Array.from({ length: 14 }, (_, i) => ({ creatorId: ME, source: "tip" as const, grossCents: [200, 500, 1000][i % 3], at: `2026-12-${String(i + 3).padStart(2, "0")}T12:00:00Z` })),
+];
+const SOURCE_LABEL = { rental: "Rentals (48h)", purchase: "Purchases", tip: "Tips", "subscription-pool": "Subscription pool" };
+
+export const dynamic = "force-dynamic";
+
+export default async function StudioPage({ searchParams }: { searchParams: Promise<{ payouts?: string }> }) {
+  const payoutsState = (await searchParams).payouts;
+  const statement = buildStatement(ME, "2026-12", DEMO_LEDGER);
   const payouts = computePayouts(DEMO_POOL_CENTS, DEMO_WATCH);
   const mine = payouts.lines.find((l) => l.creatorId === ME)!;
   const me = getCreator(ME)!;
@@ -116,6 +130,55 @@ export default function StudioPage() {
 
         <UploadForm />
       </div>
+
+      <section className="mt-10 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+        <div className="rounded-3xl border border-white/5 bg-ink-900 p-6">
+          <h2 className="font-display text-lg font-semibold">Monthly statement · December 2026</h2>
+          <p className="mt-1 text-sm text-mist">Every sale and tip is split when it happens: 70% to you, 30% to Davimax.</p>
+          <table className="mt-5 w-full text-left text-sm">
+            <thead className="text-mist">
+              <tr className="border-b border-white/10">
+                <th className="py-2 font-medium">Source</th>
+                <th className="py-2 text-right font-medium">Count</th>
+                <th className="py-2 text-right font-medium">Gross</th>
+                <th className="py-2 text-right font-medium">You (70%)</th>
+                <th className="py-2 text-right font-medium">Davimax (30%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {statement.lines.map((l) => (
+                <tr key={l.source} className="border-b border-white/5 text-mist">
+                  <td className="py-3 text-white">{SOURCE_LABEL[l.source]}</td>
+                  <td className="py-3 text-right">{l.count}</td>
+                  <td className="py-3 text-right">{formatPrice(l.grossCents)}</td>
+                  <td className="py-3 text-right font-semibold text-emerald-300">{formatPrice(l.creatorCents)}</td>
+                  <td className="py-3 text-right">{formatPrice(l.platformCents)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="font-semibold">
+                <td className="py-3">Payout on 5 January</td>
+                <td />
+                <td className="py-3 text-right">{formatPrice(statement.grossCents)}</td>
+                <td className="py-3 text-right text-emerald-300">{formatPrice(statement.payoutCents)}</td>
+                <td className="py-3 text-right">{formatPrice(statement.platformCents)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div className="rounded-3xl border border-white/5 bg-ink-900 p-6">
+          <h2 className="font-display text-lg font-semibold">Get paid</h2>
+          <p className="mt-1 text-sm text-mist">
+            Payouts go to your bank every month through Stripe. Stripe checks your identity and keeps your bank details; Davimax never sees them.
+          </p>
+          {payoutsState === "done" && <p className="mt-4 rounded-2xl bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">Payout details saved. Stripe may take a few minutes to confirm them.</p>}
+          {payoutsState === "demo" && <p className="mt-4 rounded-2xl bg-white/5 px-4 py-3 text-sm text-mist">Demo mode: payouts switch on once Stripe keys are added.</p>}
+          <form action="/api/connect/onboard" method="post" className="mt-5">
+            <button className="brand-gradient rounded-2xl px-5 py-3 font-semibold text-ink-950">Set up payouts</button>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }

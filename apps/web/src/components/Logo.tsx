@@ -15,12 +15,13 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
-export function Logo() {
+export function Logo({ product }: { product?: string }) {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark />
       <span className="font-display text-xl font-extrabold tracking-tight">
         Davi<span className="text-brand">max</span>
+        {product && <span className="ml-1.5 text-sm font-semibold tracking-wide text-mist uppercase">{product}</span>}
       </span>
     </span>
   );

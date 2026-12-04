@@ -66,6 +66,8 @@ export interface Title {
   minPlan: PlanId;
   /** Stream URL: HLS (.m3u8) or progressive MP4. Demo titles share a public test stream. */
   streamUrl: string;
+  /** Pay-per-view: rent (48h) or buy. Viewers without the plan can still unlock the title this way. */
+  ppv?: { rentCents: number; buyCents: number };
   /** Director credit, shown on the title page. */
   director?: string;
   featured?: boolean;

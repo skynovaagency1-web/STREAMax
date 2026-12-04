@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PLANS, formatPrice } from "@davimax/core";
+import { PLANS, formatPrice } from "@davimax/core/plans";
 import { usePlan } from "./PlanProvider";
 
 export function PlansGrid() {

@@ -6,3 +6,7 @@ export * from "./catalog";
 export * from "./classics";
 export * from "./openMovies";
 export * from "./freeSeries";
+export * from "./products";
+export * from "./access";
+export * from "./music";
+export * from "./statements";
