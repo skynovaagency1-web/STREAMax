@@ -27,6 +27,8 @@ interface MusicState {
   next: () => void;
   prev: () => void;
   seek: (sec: number) => void;
+  volume: number;
+  setVolume: (v: number) => void;
   // Library (one Davimax account: saved on the server when signed in, in this browser in demo mode)
   library: Library;
   isFollowing: (artistId: string) => boolean;
@@ -50,6 +52,7 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
   const [library, setLibrary] = useState<Library>(EMPTY);
+  const [volume, setVolumeState] = useState(0.8);
 
   // Load the library.
   useEffect(() => {
@@ -126,6 +129,12 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
     },
     seek: (sec) => {
       if (audio.current) audio.current.currentTime = sec;
+    },
+    volume,
+    setVolume: (v) => {
+      const x = Math.min(1, Math.max(0, v));
+      setVolumeState(x);
+      if (audio.current) audio.current.volume = x;
     },
     library,
     isFollowing: (id) => library.follows.includes(id),
