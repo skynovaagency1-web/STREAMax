@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { TITLES, type Title } from "@davimax/core";
+import { allowedTitles } from "@/lib/parental";
 import { PosterCard } from "@/components/PosterCard";
 
 const CATEGORIES: Record<string, { label: string; filter: (t: Title) => boolean }> = {
@@ -19,7 +20,7 @@ export default async function BrowsePage({ params }: { params: Promise<{ categor
   const { category } = await params;
   const cat = CATEGORIES[category];
   if (!cat) notFound();
-  const titles = TITLES.filter(cat.filter);
+  const titles = await allowedTitles(TITLES.filter(cat.filter));
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pt-8 sm:px-8">

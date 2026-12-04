@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { TITLES, getCreator, getPlan, getTitleBySlug, publicTitle } from "@davimax/core";
+import { TITLES, getCreator, getPlan, getTitleBySlug, publicTitle, ratingAllowed, ratingInfo } from "@davimax/core";
+import { getParental } from "@/lib/parental";
+import { ReportButton } from "@/components/ReportButton";
 import { KeyArt } from "@/components/KeyArt";
 import { AccessBadge, Meta } from "@/components/Badges";
 import { PosterRow } from "@/components/PosterRow";
@@ -21,7 +23,9 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
   const t = getTitleBySlug((await params).slug);
   if (!t) notFound();
   const creator = t.source.type === "creator" ? getCreator(t.source.creatorId) : undefined;
-  const similar = TITLES.filter((o) => o.id !== t.id && o.genres.some((g) => t.genres.includes(g)));
+  const { limit } = await getParental();
+  if (!ratingAllowed(t.rating, limit)) return <ParentalBlock rating={t.rating} />;
+  const similar = TITLES.filter((o) => o.id !== t.id && o.genres.some((g) => t.genres.includes(g)) && ratingAllowed(o.rating, limit));
 
   return (
     <div className="space-y-12">
@@ -82,10 +86,13 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 {t.kind === "series" ? "Play S1 E1" : "Play"}
               </Link>
-              {t.ppv && <BuyButtons title={t} />}
+              {t.ppv && <BuyButtons title={publicTitle(t)} />}
               <span className="text-sm text-mist">
                 {t.ppv ? `Or included with ${getPlan(t.minPlan).name}` : t.minPlan === "free" ? "Free with ads, or ad-free on any paid plan" : `Included with ${getPlan(t.minPlan).name}`}
               </span>
+            </div>
+            <div className="mt-4">
+              <ReportButton itemType="title" itemId={t.id} />
             </div>
           </div>
         </div>
@@ -94,6 +101,19 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
       {t.seasons && <Episodes slug={t.slug} seasons={publicTitle(t).seasons!} />}
 
       <PosterRow label="More like this" titles={similar.map(publicTitle)} />
+    </div>
+  );
+}
+
+function ParentalBlock({ rating }: { rating: Parameters<typeof ratingInfo>[0] }) {
+  return (
+    <div className="mx-auto max-w-lg px-4 pt-24 text-center">
+      <p className="label">Parental controls</p>
+      <h1 className="font-display mt-2 text-3xl font-semibold">This title is rated {ratingInfo(rating).short}</h1>
+      <p className="mt-3 text-mist">It is hidden on this profile. Enter the parental PIN to change the limit.</p>
+      <Link href="/account/parental" className="btn brand-gradient mt-6 inline-block rounded-full px-5 py-2.5 text-sm font-semibold">
+        Parental controls
+      </Link>
     </div>
   );
 }

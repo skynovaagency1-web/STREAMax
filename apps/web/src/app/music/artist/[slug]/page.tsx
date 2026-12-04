@@ -9,6 +9,7 @@ import { PlayButton } from "@/components/music/PlayButton";
 import { TrackList } from "@/components/music/TrackList";
 import { FollowButton } from "@/components/music/FollowButton";
 import { TipButton } from "@/components/music/TipButton";
+import { ReportButton } from "@/components/ReportButton";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const a = getArtist((await params).slug);
@@ -42,6 +43,7 @@ export default async function ArtistPage({
       <div className="flex flex-wrap items-center gap-3">
         <PlayButton tracks={tracks} />
         <FollowButton artistId={artist.id} />
+        <ReportButton itemType="artist" itemId={artist.id} />
         <div className="ml-auto"><TipButton artist={artist} tipped={tipped} /></div>
       </div>
 

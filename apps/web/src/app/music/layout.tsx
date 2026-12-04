@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LegalLinks } from "@/components/LegalLinks";
 import { MusicProvider } from "@/components/music/MusicProvider";
 import { MusicHeader } from "@/components/music/MusicHeader";
 import { PlayerBar } from "@/components/music/PlayerBar";
@@ -22,6 +23,7 @@ export default async function MusicLayout({ children }: { children: React.ReactN
       <footer className="mx-auto max-w-[1400px] px-4 pb-32 text-xs text-mist sm:px-8 lg:pl-28">
         © {new Date().getFullYear()} Davimax Music, a Davi Group service · Artists keep 70% of what they earn ·{" "}
         <Link href="/studio" className="underline hover:text-white">Upload your music</Link>
+        <LegalLinks />
       </footer>
       <PlayerBar />
       </div>

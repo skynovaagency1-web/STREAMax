@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Jost, Martian_Mono } from "next/font/google";
 import "./globals.css";
 import { PlanProvider } from "@/components/PlanProvider";
 import { LiquidFX } from "@/components/LiquidFX";
+import { CookieBanner } from "@/components/CookieBanner";
 import { authEnabled, billingEnabled } from "@/lib/env";
 import { getViewer } from "@/lib/viewer";
 import { getEntitlements } from "@/lib/entitlements";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </PlanProvider>
         <LiquidFX />
+        <CookieBanner />
       </body>
     </html>
   );

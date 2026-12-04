@@ -49,6 +49,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           )}
         </div>
       </section>
+      <Link href="/account/parental" className="block rounded-card border border-white/10 bg-ink-900 p-6 hover:bg-ink-800">
+        <p className="font-semibold">Parental controls</p>
+        <p className="text-sm text-mist">Hide titles above an age rating, with a PIN.</p>
+      </Link>
       <form action={signOut}>
         <button className="text-sm text-mist hover:text-white">Sign out</button>
       </form>

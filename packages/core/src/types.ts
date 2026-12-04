@@ -1,3 +1,4 @@
+import type { AgeRating } from "./compliance";
 export type TitleKind = "movie" | "series";
 
 export type Genre =
@@ -55,7 +56,8 @@ export interface Title {
   tagline: string;
   synopsis: string;
   year: number;
-  rating: "G" | "PG" | "PG-13" | "R" | "TV-14" | "TV-MA";
+  /** French age rating (Arcom signalétique). See compliance.ts. */
+  rating: AgeRating;
   genres: Genre[];
   /** Movie runtime in minutes (movies only). */
   durationMin?: number;
