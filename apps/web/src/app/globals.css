@@ -371,3 +371,35 @@ body {
 .legal table { width: 100%; margin-top: 1rem; font-size: 0.875rem; border-collapse: collapse; }
 .legal th, .legal td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--glass-line); vertical-align: top; }
 .legal th { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+
+/*
+ * Per-page backgrounds from the user's design references (components/PageBackdrop.tsx).
+ * Colours always come from the Davimax palette, never from the references.
+ */
+:root,
+[data-theme="tv"] {
+  --motif-line: rgb(205 182 158 / 0.3);
+  --motif-fill: rgb(205 182 158 / 0.07);
+  --motif-glow: #cdb69e;
+  --motif-rim: rgb(242 230 216 / 0.35);
+}
+[data-theme="music"] {
+  --motif-line: rgb(83 65 51 / 0.28);
+  --motif-fill: rgb(255 250 244 / 0.22);
+  --motif-glow: #f2e6d8;
+  --motif-rim: rgb(255 255 255 / 0.75);
+}
+.motif-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  animation: motif-in 700ms ease both;
+}
+@keyframes motif-in {
+  from { opacity: 0; scale: 1.03; }
+  to { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motif-backdrop { animation: none; }
+}
