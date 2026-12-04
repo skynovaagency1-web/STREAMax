@@ -128,3 +128,7 @@ Copy `apps/web/.env.example` to `apps/web/.env.local`. Never commit real keys. I
 - ~~Davigoo design system (sand palette, liquid-glass controls)~~
 - Real ads via VAST tags (Google IMA SDK) at each break in `adSchedule`
 - Mobile and TV apps
+
+### Deploys
+
+Cloudflare Workers Builds deploys `main` automatically. If pushes stop deploying, check Cloudflare → Workers & Pages → streamax → Settings → Build: a "disconnected from your Git account" banner means the GitHub connection must be reconnected (Manage, or Disconnect + Connect).
