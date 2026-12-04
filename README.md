@@ -13,9 +13,14 @@ Business rule everywhere: creators get **70%**, Davimax keeps **30%**. Every sal
 apps/web                      Next.js website (App Router, TypeScript, Tailwind)
   src/app/(tv)                Davimax TV pages (served at / and on tv.davimax.com)
   src/app/music               Davimax Music pages (served at /music and on music.davimax.com)
-  src/app/(account)           Shared sign-in and account pages
+  src/app/(account)           Shared sign-in, account and parental-control pages
+  src/app/legal               Legal pages in French (mentions légales, CGU/CGV, privacy, cookies, takedown)
+  src/app/admin/moderation    Moderation queue (uploads, reports, takedown notices)
+  src/app/design              Design system preview
   src/proxy.ts                Sends each domain to its product; on/off switch per product
-packages/core                 Shared logic: catalogues, plans, access rules, 70/30 split, statements
+packages/core                 Shared logic: catalogues, plans, access rules, 70/30 split, statements,
+                              age ratings, upload/takedown validation, design tokens
+docs/costs.md                 Running costs (Cloudflare, Supabase, Stripe)
 supabase/migrations           Database tables (run in order)
 ```
 
@@ -38,7 +43,7 @@ Planned: `apps/mobile` (Expo, iOS/Android) and `apps/tv` (Android TV / Fire TV, 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm test         # 70/30 split, statements, access rules, domain routing
+npm test         # payments and 70/30 split, statements, access rules, routing, age ratings, uploads, contrast
 npm run build
 ```
 
@@ -66,7 +71,8 @@ Without keys, the site runs in **demo mode** (plan switcher, no sign-in). To swi
 
 1. **Supabase**: create a project, run `supabase/migrations/0001_profiles.sql` in the SQL editor, and copy the URL, anon key and service-role key.
    Under Authentication → URL configuration, set the site URL and add `<site>/auth/callback` as a redirect URL.
-   Then run `supabase/migrations/0002_davimax_music_tv.sql` (Music Premium, rentals, tips, earnings, payouts, library).
+   Then run `supabase/migrations/0002_davimax_music_tv.sql` (Music Premium, rentals, tips, earnings, payouts, library)
+   and `supabase/migrations/0003_trust_safety.sql` (uploads queue, reports, takedown notices, parental controls).
 2. **Stripe**: create products *Standard* and *Premium* (TV), each with a monthly and a yearly recurring price, and *Music Premium* with a monthly price. Copy the five price ids.
    Turn on **Connect** (Express accounts) for creator payouts.
    Turn on the customer portal (Settings → Billing → Customer portal).
@@ -79,6 +85,37 @@ Without keys, the site runs in **demo mode** (plan switcher, no sign-in). To swi
 
 A viewer's plan is only ever changed by the Stripe webhook, never by the browser.
 
+## Environment variables
+
+Copy `apps/web/.env.example` to `apps/web/.env.local`. Never commit real keys. In production, add them in Cloudflare
+(**secret** = Worker secret; **build** = build variable, because `NEXT_PUBLIC_*` values are baked in at build time).
+
+| Variable | Where | What it is |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | build | The site's public address, e.g. `https://tv.davimax.com` |
+| `NEXT_PUBLIC_MUSIC_URL`, `NEXT_PUBLIC_TV_URL` | build | Product addresses once the domains are connected (empty: `/music` and `/` on one site) |
+| `DAVIMAX_MUSIC_ENABLED`, `DAVIMAX_TV_ENABLED` | build | `false` shows "coming soon" for that product |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | build | Supabase project (Settings → API). Empty = demo mode |
+| `SUPABASE_SERVICE_ROLE_KEY` | secret | Server-only key for webhooks, reports, takedowns and moderation |
+| `STRIPE_SECRET_KEY` | secret | Stripe secret key (`sk_test_…` while testing) |
+| `STRIPE_WEBHOOK_SECRET` | secret | Signing secret of the `/api/stripe/webhook` endpoint |
+| `STRIPE_PRICE_STANDARD_MONTHLY`, `…_YEARLY`, `STRIPE_PRICE_PREMIUM_MONTHLY`, `…_YEARLY` | secret | TV plan price ids |
+| `STRIPE_PRICE_MUSIC_PREMIUM_MONTHLY` | secret | Music Premium price id |
+| `ADMIN_SECRET` | secret | Long random string that protects the monthly payout run |
+| `MODERATOR_EMAILS` | secret | Comma-separated accounts allowed into `/admin/moderation` |
+| `NEXT_PUBLIC_COMPANY_FORM`, `_CAPITAL`, `_RCS`, `_VAT`, `_ADDRESS`, `_DIRECTOR` | build | Davi Group details for the legal pages (from the Kbis). Shown as "[à compléter]" until set |
+| `NEXT_PUBLIC_COMPANY_EMAIL`, `NEXT_PUBLIC_PRIVACY_EMAIL`, `NEXT_PUBLIC_LEGAL_EMAIL` | build | Contact addresses on the legal pages |
+| `NEXT_PUBLIC_CONSUMER_MEDIATOR` | build | Name and website of the consumer mediator (required in France) |
+
+## Trust and safety
+
+- **Uploads**: creators confirm they own the rights and accept a non-exclusive licence (70/30, versioned), give a French age rating
+  for video and their SACEM IPI number if they are members. Checked in the browser and in `/api/uploads`; uploads wait in the moderation queue.
+- **Age ratings**: Tous publics, -10, -12, -16, -18. **Parental controls** (`/account/parental`) hide and block titles above a limit, with a hashed 4-digit PIN.
+- **Report button** on titles, albums and artists; **takedown form** at `/legal/takedown` (LCEN / DSA); moderators work in `/admin/moderation`.
+- **Cookies**: only necessary cookies today; the banner makes "Refuser" as easy as "Accepter" and remembers the choice for 6 months.
+- The legal pages are a draft: have a lawyer review them before launch.
+
 ## Roadmap
 
 - ~~Auth and database (Supabase)~~
@@ -87,7 +124,7 @@ A viewer's plan is only ever changed by the Stripe webhook, never by the browser
 - ~~Davimax Music: artists, albums, playlists, follows, tips, Music Premium~~
 - ~~TV rent/buy~~
 - Real uploads: audio to Cloudflare R2, video to Cloudflare Stream (signed links)
-- Rights confirmation, French age ratings, moderation, legal pages
-- Davigoo design system
+- ~~Rights confirmation, French age ratings, moderation, legal pages~~
+- ~~Davigoo design system (sand palette, liquid-glass controls)~~
 - Real ads via VAST tags (Google IMA SDK) at each break in `adSchedule`
 - Mobile and TV apps
