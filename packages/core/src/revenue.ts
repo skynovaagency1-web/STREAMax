@@ -39,7 +39,10 @@ export function splitRevenue(grossCents: number, creatorShare = CREATOR_SHARE) {
   if (!Number.isInteger(grossCents) || grossCents < 0) {
     throw new Error("grossCents must be a non-negative integer");
   }
-  const creatorCents = Math.floor(grossCents * creatorShare);
+  // Integer maths in basis points: 90 * 0.7 is 62.999… in floating point, which would
+  // round a creator down a whole cent. 90 * 7000 / 10000 is exactly 63.
+  const bps = Math.round(creatorShare * 10_000);
+  const creatorCents = Math.floor((grossCents * bps) / 10_000);
   return { creatorCents, platformCents: grossCents - creatorCents };
 }
 
