@@ -10,6 +10,38 @@ export const INTRO_MS = 1900;
 let actx: AudioContext | null = null;
 let analyser: AnalyserNode | null = null;
 let source: MediaElementAudioSourceNode | null = null;
+let eqNodes: BiquadFilterNode[] = [];
+const EQ_KEY = "davimax.music.eq";
+
+/** Saved equaliser gains in dB: bass, mid, treble. */
+export function loadEq(): [number, number, number] {
+  try {
+    const v = JSON.parse(localStorage.getItem(EQ_KEY) ?? "null");
+    if (Array.isArray(v) && v.length === 3) return v.map((x) => Math.max(-12, Math.min(12, Number(x) || 0))) as [number, number, number];
+  } catch {}
+  return [0, 0, 0];
+}
+
+/** Set the equaliser (dB, -12..12). Applies at once when the audio graph exists, and is saved for next time. */
+export function applyEq(g: [number, number, number]) {
+  try {
+    localStorage.setItem(EQ_KEY, JSON.stringify(g));
+  } catch {}
+  eqNodes.forEach((n, i) => n.gain.setTargetAtTime(g[i], n.context.currentTime, 0.05));
+}
+
+/** Live bass / mid / treble levels (0..1) from the analyser, or null before the audio graph exists. */
+export function readBands(): [number, number, number] | null {
+  if (!analyser) return null;
+  const d = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(d);
+  const band = (a: number, b: number) => {
+    let s = 0;
+    for (let i = a; i <= b; i++) s += d[i];
+    return s / (b - a + 1) / 255;
+  };
+  return [band(1, 8), band(9, 60), band(61, 200)];
+}
 
 /** Fetch the three.js scene ahead of time so the intro starts on the click. */
 export function preloadHeadset() {
@@ -31,7 +63,19 @@ export function ensureGraph(a: HTMLAudioElement) {
     analyser = actx.createAnalyser();
     analyser.fftSize = 1024;
     analyser.smoothingTimeConstant = 0.7;
-    source.connect(analyser);
+    // Three-band equaliser between the player and the analyser.
+    const g = loadEq();
+    eqNodes = ([["lowshelf", 120], ["peaking", 1000], ["highshelf", 6000]] as const).map(([type, f], i) => {
+      const n = actx!.createBiquadFilter();
+      n.type = type;
+      n.frequency.value = f;
+      n.gain.value = g[i];
+      return n;
+    });
+    source.connect(eqNodes[0]);
+    eqNodes[0].connect(eqNodes[1]);
+    eqNodes[1].connect(eqNodes[2]);
+    eqNodes[2].connect(analyser);
     analyser.connect(actx.destination);
     actx.resume().catch(() => {});
   } catch {

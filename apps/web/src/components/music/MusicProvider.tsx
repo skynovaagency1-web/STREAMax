@@ -43,6 +43,13 @@ interface MusicState {
   createPlaylist: (name: string, firstTrackId?: string) => void;
   addToPlaylist: (playlistId: string, trackId: string) => void;
   deletePlaylist: (playlistId: string) => void;
+  /** Recently played track ids, newest first (kept in this browser). */
+  recent: string[];
+  /** Open the "Now playing" scene when a new track starts. */
+  autoStage: boolean;
+  setAutoStage: (on: boolean) => void;
+  /** Open the "Now playing" scene for the current track. */
+  openStage: () => void;
 }
 
 const Ctx = createContext<MusicState | null>(null);
@@ -59,6 +66,14 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
   const [library, setLibrary] = useState<Library>(EMPTY);
   const [volume, setVolumeState] = useState(0.8);
   const [stageKey, setStageKey] = useState(0);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [autoStage, setAutoStageState] = useState(true);
+  useEffect(() => {
+    try {
+      setRecent(JSON.parse(localStorage.getItem("davimax.music.recent") ?? "[]"));
+      setAutoStageState(localStorage.getItem("davimax.music.autoStage") !== "0");
+    } catch {}
+  }, []);
   const intro = useRef(false);
   const fade = useRef<number | null>(null);
 
@@ -98,6 +113,18 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
   );
 
   const current = index >= 0 ? (queue[index] ?? null) : null;
+
+  // Remember what was played.
+  useEffect(() => {
+    if (!current) return;
+    setRecent((r) => {
+      const next = [current.id, ...r.filter((x) => x !== current.id)].slice(0, 30);
+      try {
+        localStorage.setItem("davimax.music.recent", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, [current?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load and play the current track.
   useEffect(() => {
@@ -139,8 +166,8 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
         value.toggle();
         return;
       }
-      intro.current = true;
-      setStageKey(Date.now());
+      intro.current = autoStage;
+      if (autoStage) setStageKey(Date.now());
       setQueue(list);
       setIndex(i);
     },
@@ -171,6 +198,15 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
     },
     stageKey,
     closeStage: () => setStageKey(0),
+    openStage: () => current && setStageKey(Date.now()),
+    recent,
+    autoStage,
+    setAutoStage: (on) => {
+      setAutoStageState(on);
+      try {
+        localStorage.setItem("davimax.music.autoStage", on ? "1" : "0");
+      } catch {}
+    },
     audioRef: audio,
     library,
     isFollowing: (id) => library.follows.includes(id),
