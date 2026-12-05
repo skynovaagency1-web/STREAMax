@@ -66,6 +66,9 @@ export const MUSIC_PREMIUM = {
 
 const ARCHIVE = "https://archive.org/download/musopen-chopin/";
 const file = (name: string) => ARCHIVE + encodeURIComponent(name);
+// Kimiko Ishizaka's crowdfunded Bach recordings, released under CC0 (archive.org items below).
+const GOLDBERG = "https://archive.org/download/OpenGoldbergVariations/";
+const FUGUE = "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/";
 const mmss = (s: string) => {
   const [m, sec] = s.split(":").map(Number);
   return m * 60 + sec;
@@ -84,12 +87,26 @@ export const ARTISTS: Artist[] = [
     verified: true,
     credit: "Recordings by Musopen · CC0 public domain",
   },
+  {
+    id: "a-bach",
+    slug: "johann-sebastian-bach",
+    name: "Johann Sebastian Bach",
+    bio: "Composer and organist (1685–1750) from Leipzig. The Goldberg Variations and The Art of the Fugue, played on piano by Kimiko Ishizaka and given to the public domain.",
+    genres: ["Baroque", "Piano"],
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Johann_Sebastian_Bach.jpg?width=900",
+    from: "#3c2a21",
+    to: "#9A8875",
+    verified: true,
+    credit: "Performed by Kimiko Ishizaka · Open Goldberg & Art of the Fugue · CC0 public domain",
+  },
 ];
 
 export const ALBUMS: Album[] = [
   { id: "al-nocturnes", slug: "nocturnes", title: "Nocturnes", artistId: "a-chopin", year: 1846, from: "#221B17", to: "#8A7765" },
   { id: "al-ballades", slug: "the-four-ballades", title: "The Four Ballades", artistId: "a-chopin", year: 1842, from: "#534133", to: "#C9B6A2" },
   { id: "al-dances", slug: "polonaises-and-waltzes", title: "Polonaises, Waltzes & Mazurkas", artistId: "a-chopin", year: 1843, from: "#6C5D50", to: "#BAB0A7" },
+  { id: "al-goldberg", slug: "goldberg-variations", title: "Goldberg Variations", artistId: "a-bach", year: 1741, from: "#221B17", to: "#CDB69E" },
+  { id: "al-fugue", slug: "the-art-of-the-fugue", title: "The Art of the Fugue", artistId: "a-bach", year: 1750, from: "#3c2a21", to: "#8A7765" },
 ];
 
 const T = (
@@ -99,14 +116,16 @@ const T = (
   name: string,
   length: string,
   premium = false,
+  artistId = "a-chopin",
+  base = ARCHIVE,
 ): Track => ({
   id,
   slug: id,
   title,
-  artistId: "a-chopin",
+  artistId,
   albumId,
   durationSec: mmss(length),
-  audioUrl: file(name),
+  audioUrl: base === ARCHIVE ? file(name) : base + encodeURIComponent(name),
   ...(premium ? { premium: true } : {}),
 });
 
@@ -127,6 +146,25 @@ export const TRACKS: Track[] = [
   T("grande-valse", "Grande Valse Brillante Op. 18", "al-dances", "Grande Valse Brilliante Op.18 In E flat major.mp3", "05:19"),
   T("mazurka-op17-4", "Mazurka Op. 17 No. 4 in A minor", "al-dances", "Mazurka Op. 17 no. 4 in A minor.mp3", "04:59"),
   T("mazurka-op24-2", "Mazurka Op. 24 No. 2 in C major", "al-dances", "Mazurka Op. 24 no. 2 in C major.mp3", "02:12"),
+  T("goldberg-aria", "Aria", "al-goldberg", "Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.mp3", "04:59", false, "a-bach", GOLDBERG),
+  T("goldberg-var-1", "Variation 1", "al-goldberg", "Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 02 Variatio 1 a 1 Clav..mp3", "01:55", false, "a-bach", GOLDBERG),
+  T("goldberg-var-3", "Variation 3 · Canon at the unison", "al-goldberg", "Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 04 Variatio 3 a 1 Clav. Canone all Unisuono.mp3", "01:56", false, "a-bach", GOLDBERG),
+  T("goldberg-var-5", "Variation 5", "al-goldberg", "Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 06 Variatio 5 a 1 ovvero 2 Clav..mp3", "01:34", false, "a-bach", GOLDBERG),
+  T("goldberg-var-7", "Variation 7", "al-goldberg", "Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 08 Variatio 7 a 1 ovvero 2 Clav..mp3", "02:12", false, "a-bach", GOLDBERG),
+  T("goldberg-var-13", "Variation 13", "al-goldberg", "Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 14 Variatio 13 a 2 Clav..mp3", "04:14", false, "a-bach", GOLDBERG),
+  T("goldberg-var-15", "Variation 15 · Canon at the fifth", "al-goldberg", "KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-16Variatio15A1Clav.CanoneAllaQuinta.mp3", "04:32", false, "a-bach", GOLDBERG),
+  T("goldberg-var-16", "Variation 16 · Ouverture", "al-goldberg", "KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-17Variatio16A1Clav.Ouverture.mp3", "03:08", false, "a-bach", GOLDBERG),
+  T("goldberg-var-25", "Variation 25 · Black Pearl", "al-goldberg", "KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-26Variatio25A2Clav..mp3", "09:18", true, "a-bach", GOLDBERG),
+  T("goldberg-var-30", "Variation 30 · Quodlibet", "al-goldberg", "KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-30Variatio30A1Clav.Quodlibet.mp3", "02:01", false, "a-bach", GOLDBERG),
+  T("goldberg-aria-da-capo", "Aria da capo", "al-goldberg", "KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-31AriaDaCapoEFine.mp3", "02:50", false, "a-bach", GOLDBERG),
+  T("fugue-contrapunctus-1", "Contrapunctus 1", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 01 Contrapunctus 1.mp3", "03:05", false, "a-bach", FUGUE),
+  T("fugue-contrapunctus-2", "Contrapunctus 2", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 02 Contrapunctus 2.mp3", "02:36", false, "a-bach", FUGUE),
+  T("fugue-contrapunctus-3", "Contrapunctus 3", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 03 Contrapunctus 3.mp3", "02:37", false, "a-bach", FUGUE),
+  T("fugue-contrapunctus-5", "Contrapunctus 5", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 05 Contrapunctus 5.mp3", "03:24", false, "a-bach", FUGUE),
+  T("fugue-contrapunctus-6", "Contrapunctus 6 · in French style", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 06 Contrapunctus 6 a 4 in Stylo Francese.mp3", "05:47", false, "a-bach", FUGUE),
+  T("fugue-contrapunctus-9", "Contrapunctus 9 · at the twelfth", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 09 Contrapunctus 9 a 4 Alla Duodecima.mp3", "02:36", false, "a-bach", FUGUE),
+  T("fugue-canon-octave", "Canon at the octave", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 17 Canon Alla Ottava.mp3", "02:19", false, "a-bach", FUGUE),
+  T("fugue-three-subjects", "Fugue on three subjects", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 20 Fuga a3 Soggetti (completion by Pianist).mp3", "09:04", true, "a-bach", FUGUE),
 ];
 
 export const PLAYLISTS: MusicPlaylist[] = [
@@ -147,6 +185,24 @@ export const PLAYLISTS: MusicPlaylist[] = [
     trackIds: ["grande-valse", "mazurka-op24-2", "polonaise-heroic", "fantaisie-impromptu", "mazurka-op17-4"],
     from: "#534133",
     to: "#BAB0A7",
+  },
+  {
+    id: "pl-deep-focus",
+    slug: "deep-focus",
+    name: "Deep Focus",
+    description: "Bach on piano: calm, clear lines for work and study.",
+    trackIds: ["goldberg-aria", "fugue-contrapunctus-1", "goldberg-var-13", "fugue-canon-octave", "goldberg-var-7", "fugue-contrapunctus-9", "goldberg-aria-da-capo"],
+    from: "#3c2a21",
+    to: "#CDB69E",
+  },
+  {
+    id: "pl-morning",
+    slug: "slow-morning",
+    name: "Slow Morning",
+    description: "Gentle piano from Chopin and Bach to start the day.",
+    trackIds: ["nocturne-op9-2", "goldberg-aria", "nocturne-op55-2", "goldberg-var-13", "nocturne-b49"],
+    from: "#6C5D50",
+    to: "#E3D3C1",
   },
 ];
 
