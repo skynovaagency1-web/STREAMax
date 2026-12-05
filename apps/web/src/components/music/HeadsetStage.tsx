@@ -14,6 +14,7 @@ let source: MediaElementAudioSourceNode | null = null;
 /** Fetch the three.js scene ahead of time so the intro starts on the click. */
 export function preloadHeadset() {
   import("./headset3d").catch(() => {});
+  import("./particles3d").catch(() => {});
 }
 
 export function audioGraphReady() {
@@ -39,8 +40,10 @@ export function ensureGraph(a: HTMLAudioElement) {
   return analyser;
 }
 
-type Mode = "vinyl" | "liquid";
-const MODE_KEY = "davimax.stage.mode";
+type Mode = "portrait" | "vinyl" | "liquid";
+const MODE_KEY = "davimax.stage.mode2";
+/** Particle portraits by artist gender. Add "/music/portrait-f.png" here when the lady portrait arrives. */
+const PORTRAITS: Partial<Record<"male" | "female", string>> = { male: "/music/portrait-m.png" };
 const CLASSICAL = /classical|baroque|piano|orchestra|opera|choral|romantic|chamber/i;
 
 type Levels = { current: [number, number, number] };
@@ -68,14 +71,16 @@ export function HeadsetStage() {
   const playingRef = useRef(m.playing);
   playingRef.current = m.playing;
 
-  const auto: Mode = t && t.genres.some((g) => CLASSICAL.test(g)) ? "vinyl" : "liquid";
+  const portrait = t?.gender ? PORTRAITS[t.gender] : undefined;
+  const auto: Mode = portrait ? "portrait" : t && t.genres.some((g) => CLASSICAL.test(g)) ? "vinyl" : "liquid";
+  const modes: Mode[] = portrait ? ["portrait", "vinyl", "liquid"] : ["vinyl", "liquid"];
   const [mode, setMode] = useState<Mode>(auto);
   useEffect(() => {
     try {
       const saved = localStorage.getItem(`${MODE_KEY}.${auto}`);
-      if (saved === "vinyl" || saved === "liquid") setMode(saved);
+      if (saved === "vinyl" || saved === "liquid" || (saved === "portrait" && portrait)) setMode(saved);
     } catch {}
-  }, [auto]);
+  }, [auto, portrait]);
   const pick = (next: Mode) => {
     setMode(next);
     try {
@@ -145,20 +150,26 @@ export function HeadsetStage() {
       role="dialog"
       aria-modal="true"
       aria-label={`Now playing: ${t.title} by ${t.artistName}`}
-      className={`headset-stage fixed inset-0 z-[70] overflow-hidden ${mode === "vinyl" ? "is-vinyl" : "is-liquid"}`}
+      className={`headset-stage fixed inset-0 z-[70] overflow-hidden ${mode === "liquid" ? "is-liquid" : "is-vinyl"}`}
     >
-      {mode === "liquid" ? <LiquidScene levels={levels} /> : <VinylScene levels={levels} spectrum={spectrum} />}
+      {mode === "liquid" ? (
+        <LiquidScene levels={levels} />
+      ) : mode === "portrait" && portrait ? (
+        <PortraitScene levels={levels} src={portrait} />
+      ) : (
+        <VinylScene levels={levels} spectrum={spectrum} />
+      )}
 
       <div className="absolute top-5 left-5 z-10">
         <div role="radiogroup" aria-label="Scene" className="liquid flex gap-1 rounded-full p-1 text-xs">
-          {(["vinyl", "liquid"] as const).map((k) => (
+          {modes.map((k) => (
             <button
               key={k}
               role="radio"
               aria-checked={mode === k}
               onClick={() => pick(k)}
               className={`rounded-full px-3 py-1.5 font-medium capitalize transition ${
-                mode === k ? "bg-sand-50/90 text-sand-900" : mode === "vinyl" ? "text-sand-100" : "text-sand-900"
+                mode === k ? "bg-sand-50/90 text-sand-900" : mode !== "liquid" ? "text-sand-100" : "text-sand-900"
               }`}
             >
               {k}
@@ -170,7 +181,7 @@ export function HeadsetStage() {
         <button
           ref={closeBtn}
           onClick={m.closeStage}
-          className={`btn liquid rounded-full px-4 py-2 text-xs font-medium ${mode === "vinyl" ? "text-sand-50" : "text-sand-900"}`}
+          className={`btn liquid rounded-full px-4 py-2 text-xs font-medium ${mode !== "liquid" ? "text-sand-50" : "text-sand-900"}`}
         >
           Minimise
         </button>
@@ -241,6 +252,50 @@ function LiquidScene({ levels }: { levels: Levels }) {
         <p className="text-sm text-sand-800">{t.artistName}</p>
         <div className="mt-3">
           <PlayButton />
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ---------------- Portrait scene (particle face) ---------------- */
+
+function PortraitScene({ levels, src }: { levels: Levels; src: string }) {
+  const m = useMusic();
+  const t = m.current!;
+  const gl = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let dead = false;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    import("./particles3d")
+      .then(({ mountParticles }) => {
+        if (dead || !gl.current) return;
+        try {
+          stop = mountParticles(gl.current, src, () => levels.current, { reduce });
+        } catch {
+          setFailed(true);
+        }
+      })
+      .catch(() => setFailed(true));
+    return () => {
+      dead = true;
+      stop?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src]);
+
+  return (
+    <>
+      <canvas ref={gl} aria-hidden className={`absolute inset-0 h-full w-full ${failed ? "hidden" : ""}`} />
+      <div className="hs-caption pointer-events-none absolute inset-x-0 bottom-[max(6.5rem,9vh)] flex flex-col items-center gap-1 px-6 text-center md:bottom-[7vh]">
+        <p className="font-mono text-[10px] tracking-[0.3em] text-sand-300/80 uppercase">Now playing</p>
+        <h2 className="font-display text-4xl leading-tight text-sand-50 [text-shadow:0_2px_24px_rgb(0_0_0/0.8)] sm:text-5xl">{t.title}</h2>
+        <p className="text-sm text-sand-200">{t.artistName}</p>
+        <div className="pointer-events-auto mt-3">
+          <PlayButton dark />
         </div>
       </div>
     </>
