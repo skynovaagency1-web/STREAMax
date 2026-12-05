@@ -36,7 +36,7 @@ export function KaraokeStage({
     const x = c.getContext("2d")!;
     x.drawImage(cutout, 0, 0);
     x.globalCompositeOperation = "source-atop";
-    x.fillStyle = "rgba(138,119,101,0.22)";
+    x.fillStyle = "rgba(138,119,101,0.12)";
     x.fillRect(0, 0, c.width, c.height);
     // Rim light on the side facing the mic.
     const g = x.createLinearGradient(0, 0, c.width * 0.5, 0);

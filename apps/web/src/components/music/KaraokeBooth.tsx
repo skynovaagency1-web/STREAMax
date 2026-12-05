@@ -249,7 +249,8 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
     setError(null);
     try {
       setCutout(await cutOut(await loadImage(file)));
-    } catch {
+    } catch (e) {
+      console.error("Cut-out failed", e);
       setError("We couldn't find a person in that photo. Try a photo where you're clearly visible.");
     }
     setPhotoBusy(false);
