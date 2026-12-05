@@ -28,7 +28,7 @@ export async function GET(req: Request) {
       headers: {
         "User-Agent":
           "DavimaxImageRelay/1.0 (+https://streamax.skynovaagency.workers.dev)",
-        Accept: "image/*",
+        Accept: "image/*,audio/*",
       },
       redirect: "follow",
       // Cloudflare edge cache for the subrequest (ignored outside Workers).
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
   const finalHost = new URL(upstream.url || target.href).hostname;
   if (
     !upstream.ok ||
-    !type.startsWith("image/") ||
+    !(type.startsWith("image/") || type.startsWith("audio/")) ||
     !allowedImageHost(finalHost)
   ) {
     return new NextResponse("Image unavailable", {

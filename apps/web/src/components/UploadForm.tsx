@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { takeDraft } from "@/lib/draftStore";
 import Link from "next/link";
 import { AGE_RATINGS, validateUpload, type AgeRating, type UploadDeclaration } from "@davimax/core/compliance";
 
@@ -23,6 +24,21 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
   const [iswc, setIswc] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const music = kind === "track";
+  const [fromBooth, setFromBooth] = useState(false);
+
+  // A take sent from the karaoke booth (/music/karaoke) arrives through IndexedDB.
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("draft") !== "karaoke") return;
+    takeDraft("karaoke")
+      .then((d) => {
+        if (!d) return;
+        setFile(new File([d.blob], d.name, { type: d.blob.type }));
+        setKind("track");
+        setTitle(d.title);
+        setFromBooth(true);
+      })
+      .catch(() => {});
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -73,6 +89,11 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
         </div>
       ) : (
         <form onSubmit={submit} className="mt-5 space-y-4 text-sm">
+          {fromBooth && (
+            <p className="rounded-2xl bg-white/5 px-4 py-3 text-xs text-mist">
+              Your take from the karaoke booth is attached. Only publish it if the backing track is free to use or yours, and the lyrics are your own.
+            </p>
+          )}
           <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-white/15 p-6 text-center transition hover:border-violet">
             <input type="file" accept={music ? "audio/*" : "video/*"} className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             <p className="font-semibold">{file ? file.name : music ? "Drop your track or click to choose" : "Drop your video or click to choose"}</p>
