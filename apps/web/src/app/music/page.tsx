@@ -7,6 +7,8 @@ import { PlayButton } from "@/components/music/PlayButton";
 import { TrackList } from "@/components/music/TrackList";
 import { FollowButton } from "@/components/music/FollowButton";
 import { StackedCards } from "@/components/music/StackedCards";
+import { RingShowcase } from "@/components/music/RingShowcase";
+import { TRENDING, UPCOMING } from "@/lib/spotlight";
 
 export default async function MusicHome() {
   const e = await getEntitlements();
@@ -50,6 +52,8 @@ export default async function MusicHome() {
         </div>
       </section>
 
+      <RingShowcase title="Trending" accent="artists" lead="Turn the ring. The artist who stops in front of you is the one you hear next." items={TRENDING} />
+
       <section>
         <h2 className="font-display text-2xl font-semibold">Playlists</h2>
         <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -61,6 +65,8 @@ export default async function MusicHome() {
           ))}
         </div>
       </section>
+
+      <RingShowcase title="Up" accent="coming" lead="Artists arriving on Davimax soon. Follow them to hear first when their music lands." items={UPCOMING} />
 
       <section>
         <h2 className="font-display text-2xl font-semibold">Albums</h2>

@@ -10,7 +10,7 @@ import { TrackList } from "@/components/music/TrackList";
 import { FollowButton } from "@/components/music/FollowButton";
 import { TipButton } from "@/components/music/TipButton";
 import { ReportButton } from "@/components/ReportButton";
-import { ArcHero } from "@/components/music/ArcHero";
+import { ArtistStage } from "@/components/music/ArtistStage";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const a = getArtist((await params).slug);
@@ -31,7 +31,7 @@ export default async function ArtistPage({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 pt-10 sm:px-8">
-      <ArcHero
+      <ArtistStage
         artistId={artist.id}
         name={artist.name}
         verified={artist.verified}
@@ -39,21 +39,8 @@ export default async function ArtistPage({
         image={artist.image}
         from={artist.from}
         to={artist.to}
-        trackCount={tracks.length}
-        albumCount={albumsByArtist(artist.id).length}
         tracks={tracks}
-        bio={artist.bio}
-        credit={artist.credit}
       />
-      <section className="relative overflow-hidden rounded-card md:hidden">
-        <Cover from={artist.from} to={artist.to} image={artist.image} className="h-[420px] w-full opacity-80" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-6 md:p-10">
-          {artist.verified && <p className="label">Verified artist</p>}
-          <h1 className="font-display mt-1 text-5xl font-semibold sm:text-7xl">{artist.name}</h1>
-          <p className="mt-2 text-sm text-mist">{artist.genres.join(" · ")}</p>
-        </div>
-      </section>
 
       <div id="support" className="flex scroll-mt-28 flex-wrap items-center gap-3">
         <span className="contents md:hidden">
