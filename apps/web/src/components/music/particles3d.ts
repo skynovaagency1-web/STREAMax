@@ -17,7 +17,7 @@ export function mountParticles(
 ) {
   const small = Math.min(innerWidth, innerHeight) < 700;
   const dance = portraitUrl === "couple"; // animated dancers on a piano instead of a still portrait
-  const SIZE = dance ? (small ? 150 : 240) : small ? 160 : 384; // SIZE² particles
+  const SIZE = dance ? (small ? 170 : 300) : small ? 160 : 384; // SIZE² particles
   const N = SIZE * SIZE;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
@@ -266,8 +266,8 @@ export function mountParticles(
     camera.aspect = w / h;
     const tan = Math.tan((camera.fov * Math.PI) / 360);
     // Face 3.4 tall, 2.3 wide (piano + dancers 3.4 tall, 3.3 wide): fill most of the height, keep room for the caption.
-    base.z = Math.max(4.6 / (2 * tan), (dance ? 3.7 : 2.6) / (2 * tan * camera.aspect));
-    base.y = -0.55;
+    base.z = Math.max((dance ? 5.4 : 4.6) / (2 * tan), (dance ? 3.7 : 2.6) / (2 * tan * camera.aspect));
+    base.y = dance ? -0.2 : -0.55;
     camera.updateProjectionMatrix();
     su.aspect.value = camera.aspect;
   };
