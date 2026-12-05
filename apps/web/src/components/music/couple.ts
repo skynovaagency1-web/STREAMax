@@ -4,9 +4,16 @@
  * Everything is built from simple capsules so it stays light enough to animate on the CPU.
  */
 type V = [number, number, number];
-type Cap = { a: V; b: V; r0: number; r1: number; lum: number; swirl?: boolean };
+/** A body part: a tube from a to b whose radius follows a profile; or a sphere when `ball` is set. */
+type Cap = {
+  a: V; b: V; r0: number; r1: number; lum: number;
+  prof?: [number, number][]; // [u, radius] knots, overrides r0/r1
+  depth?: number; // front-to-back squash of the cross-section
+  gown?: boolean; ball?: boolean; elong?: number;
+};
 
-const TILT = 0.2; // tip the world toward the camera so the piano top reads
+const TILT = 0.2;
+const SC = 1.22; // dancer scale // tip the world toward the camera so the piano top reads
 
 function polyContains(poly: [number, number][], x: number, z: number) {
   let inside = false;
@@ -19,7 +26,7 @@ function polyContains(poly: [number, number][], x: number, z: number) {
 }
 
 export function makeCouple(N: number) {
-  const TOP = -0.2; // piano lid height (dancers' floor)
+  const TOP = -0.32; // piano lid height (dancers' floor)
   const FLOOR = -1.25;
   // Grand piano lid seen from above: keyboard edge on the left, bentside curving to the tail.
   const outline: [number, number][] = [
@@ -88,48 +95,86 @@ export function makeCouple(N: number) {
 
   // ---- Dancers: capsules rebuilt every frame ----
   const add = (o: V, x: number, y: number, z: number): V => [o[0] + x, o[1] + y, o[2] + z];
+  const ball = (c: V, r: number, lum: number, elong = 1): Cap => ({ a: c, b: c, r0: r, r1: r, lum, ball: true, elong });
+  const tube = (a: V, b: V, r0: number, r1: number, lum: number, more: Partial<Cap> = {}): Cap => ({ a, b, r0, r1, lum, ...more });
+  /** Two-bone limb with a bent middle joint. */
+  const limb = (caps: Cap[], a: V, mid: V, b: V, r: [number, number, number], lum: number, hand?: number) => {
+    caps.push(tube(a, mid, r[0], r[1], lum), tube(mid, b, r[1], r[2], lum));
+    if (hand) caps.push(ball(b, hand, Math.min(1, lum + 0.15), 1.2));
+  };
+
   const pose = (t: number, bass: number): Cap[] => {
+    // Slow waltz: 66 bpm, 3 beats a bar, rise and fall on each bar.
     const beat = t * (66 / 60);
     const bar = (beat % 3) / 3;
     const rise = 0.035 * Math.sin(Math.PI * bar);
     const s = Math.sin(2 * Math.PI * bar);
+    const k2 = 0.5 + 0.5 * Math.cos(2 * Math.PI * bar); // knee bend
     const o: V = [0, rise, 0];
-    const J = add(o, 0.0, 1.5, 0.42);
+    const J = add(o, 0.0, 1.47, 0.4); // joined hands, raised to the side
     const caps: Cap[] = [];
-    // Man (left, facing +x)
-    const mP = add(o, -0.16, 0.95, 0), mN = add(o, -0.15, 1.5, 0);
-    caps.push({ a: mP, b: mN, r0: 0.13, r1: 0.16, lum: 0.75 });
-    caps.push({ a: add(o, -0.13, 1.66, 0), b: add(o, -0.13, 1.67, 0), r0: 0.105, r1: 0.105, lum: 1 });
+
+    // ---- Man: tailored jacket, trousers, faces +x ----
+    const mHip = add(o, -0.16, 0.92, 0), mSh = add(o, -0.155, 1.47, 0);
+    caps.push(tube(mHip, mSh, 0, 0, 0.62, { prof: [[0, 0.16], [0.2, 0.15], [0.55, 0.16], [0.86, 0.205], [1, 0.13]], depth: 0.6 }));
+    caps.push(tube(add(o, -0.155, 1.48, 0), add(o, -0.15, 1.57, 0), 0.052, 0.048, 0.8)); // neck
+    caps.push(ball(add(o, -0.14, 1.67, -0.03), 0.098, 0.95, 1.2)); // head, looking over her shoulder
+    caps.push(ball(add(o, -0.155, 1.72, -0.035), 0.09, 0.35, 0.9)); // hair
     for (const side of [1, -1]) {
-      const hip = add(o, -0.16, 0.95, 0.09 * side);
-      const foot: V = [-0.16 + 0.13 * s * side, 0, 0.1 * side];
-      const knee: V = [(hip[0] + foot[0]) / 2 + 0.04, 0.5 + rise * 0.5, 0.095 * side];
-      caps.push({ a: hip, b: knee, r0: 0.075, r1: 0.065, lum: 0.7 });
-      caps.push({ a: knee, b: foot, r0: 0.062, r1: 0.05, lum: 0.7 });
+      const hip = add(o, -0.16, 0.9, 0.085 * side);
+      const fwd = 0.14 * s * side;
+      const foot: V = [-0.16 + fwd, 0.04, 0.1 * side];
+      const knee: V = [(hip[0] + foot[0]) / 2 + 0.03 + 0.04 * k2, 0.48 + rise * 0.6 - 0.02 * k2, 0.095 * side];
+      limb(caps, hip, knee, foot, [0.085, 0.062, 0.048], 0.58);
+      caps.push(tube(foot, [foot[0] + 0.11, 0.025, foot[2]], 0.04, 0.035, 0.75)); // polished shoe
     }
-    const mls = add(o, -0.15, 1.42, 0.17), mrs = add(o, -0.15, 1.42, -0.17);
-    const mle = add(o, -0.08, 1.36, 0.36);
-    caps.push({ a: mls, b: mle, r0: 0.05, r1: 0.045, lum: 0.75 }, { a: mle, b: J, r0: 0.045, r1: 0.035, lum: 0.8 });
-    const mre = add(o, 0.02, 1.3, -0.22), back = add(o, 0.22, 1.22, -0.1);
-    caps.push({ a: mrs, b: mre, r0: 0.05, r1: 0.045, lum: 0.75 }, { a: mre, b: back, r0: 0.045, r1: 0.035, lum: 0.8 });
-    // Lady (right, facing -x)
-    const lP = add(o, 0.16, 0.95, 0), lN = add(o, 0.15, 1.44, 0);
-    caps.push({ a: lP, b: lN, r0: 0.1, r1: 0.12, lum: 0.85 });
-    caps.push({ a: add(o, 0.13, 1.6, 0), b: add(o, 0.13, 1.61, 0), r0: 0.095, r1: 0.095, lum: 1 });
-    caps.push({ a: add(o, 0.21, 1.67, 0), b: add(o, 0.21, 1.68, 0), r0: 0.06, r1: 0.06, lum: 0.9 });
-    // Dress flares with the turn and the bass.
-    caps.push({ a: add(o, 0.16, 0.95, 0), b: [0.13, 0.03, 0], r0: 0.11, r1: 0.42 + bass * 0.06, lum: 0.9, swirl: true });
-    const lrs = add(o, 0.15, 1.36, 0.14), lls = add(o, 0.15, 1.36, -0.14);
-    const lre = add(o, 0.08, 1.42, 0.34), lle = add(o, 0.04, 1.38, -0.2);
-    caps.push({ a: lrs, b: lre, r0: 0.04, r1: 0.035, lum: 0.9 }, { a: lre, b: J, r0: 0.035, r1: 0.03, lum: 0.95 });
-    caps.push({ a: lls, b: lle, r0: 0.04, r1: 0.035, lum: 0.9 }, { a: lle, b: add(o, -0.12, 1.43, -0.15), r0: 0.035, r1: 0.03, lum: 0.95 });
+    const mls = add(o, -0.15, 1.43, 0.19), mrs = add(o, -0.15, 1.43, -0.19);
+    limb(caps, mls, add(o, -0.1, 1.3, 0.36), J, [0.058, 0.048, 0.04], 0.62, 0.04);
+    limb(caps, mrs, add(o, 0.0, 1.27, -0.24), add(o, 0.22, 1.2, -0.08), [0.058, 0.048, 0.04], 0.62, 0.04);
+
+    // ---- Lady: fitted bodice, bare arms, flowing gown, faces -x ----
+    const lWaist = add(o, 0.16, 0.95, 0), lSh = add(o, 0.155, 1.41, 0);
+    caps.push(tube(lWaist, lSh, 0, 0, 0.85, { prof: [[0, 0.1], [0.25, 0.085], [0.65, 0.115], [0.88, 0.125], [1, 0.085]], depth: 0.66 }));
+    caps.push(tube(add(o, 0.155, 1.41, 0), add(o, 0.16, 1.5, 0.01), 0.038, 0.034, 1)); // neck
+    caps.push(ball(add(o, 0.17, 1.6, 0.05), 0.086, 1, 1.22)); // head turned away, to her left
+    caps.push(ball(add(o, 0.24, 1.66, 0.04), 0.058, 0.55)); // chignon
+    // Gown: wide skirt with folds, swinging out on the turn and with the bass.
+    caps.push(
+      tube(lWaist, [0.1, 0.02, 0], 0, 0, 0.92, {
+        prof: [[0, 0.1], [0.12, 0.17], [0.45, 0.27], [0.8, 0.38], [1, 0.47 + bass * 0.05]],
+        gown: true,
+      }),
+    );
+    const lrs = add(o, 0.15, 1.37, 0.15), lls = add(o, 0.15, 1.37, -0.15);
+    limb(caps, lrs, add(o, 0.09, 1.3, 0.33), J, [0.04, 0.032, 0.026], 1, 0.03);
+    limb(caps, lls, add(o, 0.03, 1.33, -0.2), add(o, -0.12, 1.42, -0.17), [0.04, 0.032, 0.026], 1, 0.03);
     return caps;
   };
 
-  // Fixed share of particles per capsule (by surface area), and fixed random coordinates per particle.
+  const radiusAt = (cp: Cap, u: number) => {
+    if (!cp.prof) return cp.r0 + (cp.r1 - cp.r0) * Math.min(1, Math.max(0, u));
+    const p = cp.prof;
+    const v = Math.min(1, Math.max(0, u));
+    for (let k = 1; k < p.length; k++) {
+      if (v <= p[k][0]) {
+        const f = (v - p[k - 1][0]) / (p[k][0] - p[k - 1][0]);
+        const e = f * f * (3 - 2 * f);
+        return p[k - 1][1] + (p[k][1] - p[k - 1][1]) * e;
+      }
+    }
+    return p[p.length - 1][1];
+  };
+
+  // Fixed share of particles per part (by surface area), and fixed random coordinates per particle.
   const first = pose(0, 0);
-  const area = first.map((c) => Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1], c.b[2] - c.a[2]) * (c.r0 + c.r1) + (c.r0 + c.r1) * 0.15);
-  const total = area.reduce((s, a) => s + a, 0);
+  const area = first.map((cp) => {
+    if (cp.ball) return 4 * cp.r0 * cp.r0 * (cp.elong ?? 1) * 3.2;
+    const len = Math.hypot(cp.b[0] - cp.a[0], cp.b[1] - cp.a[1], cp.b[2] - cp.a[2]);
+    let r = 0;
+    for (let k = 0; k <= 8; k++) r += radiusAt(cp, k / 8) / 9;
+    return 2 * Math.PI * r * len * (cp.gown ? 1.15 : 1);
+  });
+  const total = area.reduce((a, b) => a + b, 0);
   const owner = new Uint16Array(nDancers);
   let i0 = 0;
   first.forEach((_, ci) => {
@@ -138,9 +183,10 @@ export function makeCouple(N: number) {
   });
   const U = new Float32Array(nDancers), PH = new Float32Array(nDancers), RR = new Float32Array(nDancers);
   for (let i = 0; i < nDancers; i++) {
-    U[i] = rnd() * 1.1 - 0.05;
+    U[i] = rnd();
     PH[i] = rnd() * Math.PI * 2;
-    RR[i] = 0.82 + 0.18 * Math.sqrt(rnd());
+    // mostly on the surface, a few inside, so forms read solid
+    RR[i] = rnd() < 0.85 ? 0.94 + 0.06 * rnd() : Math.sqrt(rnd());
   }
   const dust = new Float32Array(nDust * 4);
   for (let i = 0; i < nDust; i++) {
@@ -157,18 +203,23 @@ export function makeCouple(N: number) {
     out[j * 4 + 2] = y * sn + z * c;
     out[j * 4 + 3] = L;
   };
+  // Key light from the upper left, in front; a rim light outlines the silhouettes.
+  const LX = -0.45, LY = 0.65, LZ = 0.6;
+  const shade = (base: number, nx: number, ny: number, nz: number) => {
+    const d = Math.max(0, nx * LX + ny * LY + nz * LZ);
+    const rim = Math.pow(1 - Math.abs(nz), 2.5) * 0.45;
+    return Math.min(1, base * (0.18 + 0.82 * d) + rim * (0.4 + base * 0.6));
+  };
 
   /** Write every particle's target for time t (seconds) into out (RGBA float texture data). */
   const update = (t: number, bass: number, out: Float32Array) => {
     let j = 0;
     for (let i = 0; i < nPiano; i++, j++) put(out, j, piano[i * 4], piano[i * 4 + 1], piano[i * 4 + 2], piano[i * 4 + 3]);
     const caps = pose(t, bass);
-    // Orthonormal ring basis per capsule so arms are tubes, not discs.
     const basis = caps.map((cp) => {
       let dx = cp.b[0] - cp.a[0], dy = cp.b[1] - cp.a[1], dz = cp.b[2] - cp.a[2];
       const l = Math.hypot(dx, dy, dz) || 1;
       dx /= l; dy /= l; dz /= l;
-      // helper axis: x for near-vertical limbs, y otherwise
       const [hx, hy, hz] = Math.abs(dy) > 0.8 ? [1, 0, 0] : [0, 1, 0];
       let n1x = dy * hz - dz * hy, n1y = dz * hx - dx * hz, n1z = dx * hy - dy * hx;
       const m = Math.hypot(n1x, n1y, n1z) || 1;
@@ -179,39 +230,50 @@ export function makeCouple(N: number) {
     const th = t * 0.5;
     const ct = Math.cos(th), st = Math.sin(th);
     const cx = Math.sin(t * 0.22) * 0.55, cz0 = Math.cos(t * 0.22) * 0.12;
-    const spin = 0.12 + bass * 0.1;
+    const spin = 0.1 + bass * 0.08;
     for (let i = 0; i < nDancers; i++, j++) {
       const cp = caps[owner[i]];
       const u = U[i];
-      const ax = cp.a[0] + (cp.b[0] - cp.a[0]) * u;
-      const ay = cp.a[1] + (cp.b[1] - cp.a[1]) * u;
-      const az = cp.a[2] + (cp.b[2] - cp.a[2]) * u;
-      let r = (cp.r0 + (cp.r1 - cp.r0) * Math.min(1, Math.max(0, u))) * RR[i];
       const ph = PH[i];
-      if (cp.swirl) r *= 1 + Math.pow(Math.max(0, u), 2) * (Math.sin(ph * 3 + t * 2.2) * 0.12 + spin);
-      if (Math.abs(cp.b[1] - cp.a[1]) < 0.05 && Math.abs(cp.b[0] - cp.a[0]) < 0.05) {
-        // heads and the bun: a sphere
-        const cz = Math.min(1, Math.max(-1, u * 2 - 1));
+      let x: number, y: number, z: number, nx: number, ny: number, nz: number;
+      if (cp.ball) {
+        const cz = u * 2 - 1;
         const sz = Math.sqrt(1 - cz * cz);
-        let hx = cp.a[0] + Math.cos(ph) * sz * r;
-        let hz = cp.a[2] + Math.sin(ph) * sz * r;
-        const hy = cp.a[1] + cz * r * 1.15;
-        const rx = hx * ct - hz * st;
-        hz = hx * st + hz * ct;
-        hx = rx;
-        put(out, j, hx + cx, hy + TOP, hz + cz0, cp.lum);
-        continue;
+        nx = Math.cos(ph) * sz; nz = Math.sin(ph) * sz; ny = cz;
+        const r = cp.r0 * RR[i];
+        x = cp.a[0] + nx * r;
+        y = cp.a[1] + ny * r * (cp.elong ?? 1);
+        z = cp.a[2] + nz * r;
+      } else {
+        let r = radiusAt(cp, u) * RR[i];
+        if (cp.gown) {
+          // folds that deepen toward the hem, and a hem that swings with the turn
+          r *= 1 + u * u * (0.07 * Math.sin(ph * 9 + u * 3) + 0.1 * Math.sin(ph * 2 + t * 2.2) + spin);
+        }
+        const B = basis[owner[i]];
+        const dep = cp.depth ?? 1;
+        const cph = Math.cos(ph), sph = Math.sin(ph);
+        const ax = cp.a[0] + (cp.b[0] - cp.a[0]) * u;
+        const ay = cp.a[1] + (cp.b[1] - cp.a[1]) * u;
+        const az = cp.a[2] + (cp.b[2] - cp.a[2]) * u;
+        nx = B[0] * cph + B[3] * sph * dep;
+        ny = B[1] * cph + B[4] * sph * dep;
+        nz = B[2] * cph + B[5] * sph * dep;
+        x = ax + nx * r;
+        y = ay + ny * r;
+        z = az + nz * r;
+        if (cp.gown) x -= u * u * 0.08; // the train trails behind the turn
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
       }
-      const B = basis[owner[i]];
-      const cph = Math.cos(ph) * r, sph = Math.sin(ph) * r;
-      let x = ax + B[0] * cph + B[3] * sph;
-      const y = ay + B[1] * cph + B[4] * sph;
-      let z = az + B[2] * cph + B[5] * sph;
-      if (cp.swirl) x -= Math.pow(Math.max(0, u), 2) * 0.06; // hem trails the turn
+      x *= SC; y *= SC; z *= SC; // dancers drawn larger than life against the piano
       const rx = x * ct - z * st;
       z = x * st + z * ct;
       x = rx;
-      put(out, j, x + cx, y + TOP, z + cz0, cp.lum * (0.85 + 0.15 * Math.cos(ph)));
+      const rnx = nx * ct - nz * st;
+      nz = nx * st + nz * ct;
+      nx = rnx;
+      put(out, j, x + cx, y + TOP, z + cz0, shade(cp.lum, nx, ny, nz));
     }
     for (let i = 0; i < nDust; i++, j++) put(out, j, dust[i * 4], dust[i * 4 + 1], dust[i * 4 + 2], dust[i * 4 + 3]);
   };
