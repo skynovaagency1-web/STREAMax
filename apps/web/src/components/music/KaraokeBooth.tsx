@@ -256,10 +256,21 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
     setPhotoBusy(false);
   }
 
+  // The karaoke host can load a song into the booth ("Sing it").
+  useEffect(() => {
+    const pick = (e: Event) => {
+      const id = (e as CustomEvent<{ id: string }>).detail?.id;
+      const t = tracks.find((x) => x.id === id);
+      if (t && phaseRef.current === "setup") setBacking({ kind: "track", track: t });
+    };
+    window.addEventListener("davimax:karaoke-pick", pick);
+    return () => window.removeEventListener("davimax:karaoke-pick", pick);
+  }, [tracks]);
+
   const pill = "liquid-press rounded-full px-4 py-2 text-sm transition";
 
   return (
-    <div className="mx-auto grid max-w-[1300px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-4 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div id="booth" className="mx-auto grid max-w-[1300px] scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-4 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1fr)_420px]">
       {/* Stage */}
       <section className="glass relative overflow-hidden rounded-[32px] lg:sticky lg:top-24 lg:self-start">
         <div className="aspect-[4/5] sm:aspect-[16/11]">
