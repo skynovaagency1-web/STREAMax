@@ -44,7 +44,7 @@ const lesVampires: Title = {
     from: "#7f1d1d",
     to: "#09090b",
     poster: commons("Lesvampiresposter.jpg", 500),
-    backdrop: commons("Les Vampires - Irma Vep (Musidora).jpg", 1600),
+    backdrop: commons("Les Vampires - Irma Vep (Musidora).jpg", 1280),
   },
   seasons: [
     {
@@ -86,7 +86,7 @@ const caminandes: Title = {
     from: "#ca8a04",
     to: "#1e3a8a",
     poster: commons("Blender Foundation - Caminandes - Episode 3 - Llamigos - Cover thumbnail.png", 500),
-    backdrop: commons("Blender Foundation - Caminandes - Episode 2 - Gran Dillama - Cover thumbnail.png", 1600),
+    backdrop: commons("Blender Foundation - Caminandes - Episode 2 - Gran Dillama - Cover thumbnail.png", 1280),
   },
   seasons: [
     {

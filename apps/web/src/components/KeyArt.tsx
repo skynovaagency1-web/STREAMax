@@ -28,7 +28,7 @@ export function KeyArt({
       style={{
         // Real artwork sits on top of the generated gradient, which shows if the image fails to load.
         backgroundImage: [
-          img ? `url(${img})` : null,
+          img ? `url(${JSON.stringify(img)})` : null,
           `radial-gradient(circle at ${orbX}% ${orbY}%, ${to}cc 0%, transparent 45%)`,
           `linear-gradient(${angle}deg, ${from} 0%, #07060d 85%)`,
         ]
