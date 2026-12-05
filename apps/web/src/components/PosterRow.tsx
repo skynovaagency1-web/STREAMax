@@ -40,7 +40,7 @@ export function PosterRow({
           </button>
         </div>
       </div>
-      <div ref={ref} className="no-scrollbar -mx-1 flex snap-x gap-4 overflow-x-auto px-1 pt-2 pb-4">
+      <div ref={ref} className="film-strip no-scrollbar -mx-1 flex snap-x gap-4 overflow-x-auto px-3 pt-2 pb-4">
         {titles.map((t, i) => (
           <PosterCard key={t.id} title={t} rank={ranked ? i + 1 : undefined} />
         ))}

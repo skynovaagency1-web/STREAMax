@@ -1,6 +1,7 @@
 import { ROWS, TITLES, publicTitle, ratingAllowed, rowTitles, type Title } from "@davimax/core";
 import { getParental } from "@/lib/parental";
-import { Hero } from "@/components/Hero";
+import { CinemaHero } from "@/components/CinemaHero";
+import { FilmRing } from "@/components/FilmRing";
 import { PosterRow } from "@/components/PosterRow";
 import { CreatorBanner } from "@/components/CreatorBanner";
 
@@ -14,8 +15,8 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10">
-      <Hero titles={featured.map(publicTitle)} />
-      <PosterRow label={trending.label} titles={ok(rowTitles(trending)).map(publicTitle)} ranked />
+      <CinemaHero titles={featured.map(publicTitle)} />
+      <FilmRing label={trending.label} titles={ok(rowTitles(trending)).map(publicTitle)} />
       <PosterRow label={shorts.label} titles={ok(rowTitles(shorts)).map(publicTitle)} href={hrefFor.shorts} />
       <PosterRow label={classics.label} titles={ok(rowTitles(classics)).map(publicTitle)} href={hrefFor.classics} />
       {rest.slice(0, 2).map((row) => (
