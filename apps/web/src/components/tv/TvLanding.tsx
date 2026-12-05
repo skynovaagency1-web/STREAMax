@@ -48,6 +48,9 @@ export function TvLanding({ stills, count }: { stills: string[]; count: number }
       <div className="relative mx-auto max-w-[1400px] px-3 pt-3 sm:px-6">
         <div className="relative h-[min(86svh,820px)] min-h-[620px] overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#d9c8b5_0%,#e3d3c1_42%,#efe3d4_62%,#cdb69e_100%)] text-[#221b17]">
           <canvas ref={hero} className="landing-canvas absolute inset-0 h-full w-full" aria-hidden />
+          {/* still frame of the scene: shown while three.js loads, and kept where WebGL is unavailable */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/tv/landing-poster.webp" alt="" aria-hidden className="landing-poster pointer-events-none absolute inset-0 h-full w-full object-cover object-[65%_50%]" />
           {/* grain + soft vignette so the 3D reads like a photograph */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_45%,transparent_55%,rgba(34,27,23,0.28))]" />
 

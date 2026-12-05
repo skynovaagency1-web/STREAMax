@@ -769,3 +769,5 @@ html[data-dark-hero] [data-theme="music"] header .shine-link.on-light > span {
 /* TV landing: canvas fades in once the 3D scene is ready */
 .landing-canvas { opacity: 0; transition: opacity 1.2s ease; }
 .landing-canvas[data-ready="1"] { opacity: 1; }
+.landing-poster { transition: opacity 1.2s ease; }
+.landing-canvas[data-ready="1"] + .landing-poster { opacity: 0; }
