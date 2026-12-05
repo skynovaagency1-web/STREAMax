@@ -427,10 +427,45 @@ body {
   animation: hs-fade 450ms ease-out both;
 }
 .hs-caption { animation: hs-rise 700ms 1700ms cubic-bezier(.2,.8,.2,1) both; }
+.headset-stage.is-liquid { background: #e3d3c1; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.headset-stage.is-vinyl {
+  background:
+    radial-gradient(70% 50% at 50% 30%, rgb(83 65 51 / 0.45), transparent 70%),
+    radial-gradient(140% 100% at 50% 0%, #1d1613 0%, #120d0b 70%);
+}
+.vinyl-side { writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); }
+.vinyl-disc { animation: vinyl-rise 900ms 150ms cubic-bezier(.2,.9,.25,1) both; filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.55)); }
+@keyframes vinyl-rise { from { opacity: 0; transform: translateY(38%) scale(.92); } to { opacity: 1; transform: none; } }
+.vinyl-spin {
+  --spin: 0deg; --glow: 0.15;
+  transform: rotate(var(--spin));
+  background:
+    radial-gradient(circle at 50% 50%, transparent 31%, rgb(255 255 255 / 0.04) 31.5%, transparent 33%),
+    repeating-radial-gradient(circle at 50% 50%, #161210 0 1.1px, #1f1916 1.1px 2.2px, #14100e 2.2px 3px),
+    #151110;
+  box-shadow: inset 0 0 0 2px #2a221d, inset 0 0 40px rgb(0 0 0 / 0.7), 0 0 calc(var(--glow) * 90px) rgb(205 182 158 / calc(var(--glow) * 0.6));
+}
+.vinyl-label {
+  background: radial-gradient(circle at 35% 30%, #e3d3c1, #cdb69e 55%, #9a8875);
+  box-shadow: inset 0 0 0 3px rgb(34 27 23 / 0.25), inset 0 0 0 10px rgb(242 230 216 / 0.18);
+}
+.vinyl-sheen {
+  background:
+    conic-gradient(from 200deg, transparent 0deg, rgb(242 230 216 / 0.16) 22deg, transparent 50deg, transparent 180deg, rgb(242 230 216 / 0.1) 205deg, transparent 235deg);
+  mix-blend-mode: screen;
+}
+.vinyl-panel {
+  background:
+    repeating-linear-gradient(90deg, rgb(242 230 216 / 0.025) 0 1px, transparent 1px 64px),
+    linear-gradient(180deg, #2a211c, #1b1512);
+  border: 1px solid rgb(205 182 158 / 0.14);
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(242 230 216 / 0.06);
+  animation: hs-rise 700ms 250ms cubic-bezier(.2,.8,.2,1) both;
+}
 @keyframes hs-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hs-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .headset-stage, .hs-caption { animation-duration: 1ms; animation-delay: 0ms; }
+  .headset-stage, .hs-caption, .vinyl-disc, .vinyl-panel { animation-duration: 1ms; animation-delay: 0ms; }
 }
 
 /* Artist stage (components/music/ArtistStage.tsx): mix of the user's music-poster references */

@@ -15,6 +15,8 @@ export interface PlayableTrack {
   from: string;
   to: string;
   image?: string;
+  /** Artist genres, used to pick the "Now playing" scene. */
+  genres: string[];
 }
 
 export function toPlayable(tracks: Track[], e: Entitlements): PlayableTrack[] {
@@ -34,6 +36,7 @@ export function toPlayable(tracks: Track[], e: Entitlements): PlayableTrack[] {
       from: album.from,
       to: album.to,
       image: artist.image,
+      genres: artist.genres,
     };
   });
 }
