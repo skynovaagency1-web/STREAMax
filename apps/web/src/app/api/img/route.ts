@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ALLOWED_IMAGE_HOSTS } from "@/lib/img";
+import { allowedImageHost } from "@/lib/img";
 
 /**
  * Image relay for film and artist artwork hosted on Wikimedia Commons and the Internet Archive.
@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   }
   if (
     target.protocol !== "https:" ||
-    !ALLOWED_IMAGE_HOSTS.includes(target.hostname)
+    !allowedImageHost(target.hostname)
   ) {
     return new NextResponse("Host not allowed", { status: 403 });
   }
@@ -43,7 +43,7 @@ export async function GET(req: Request) {
   if (
     !upstream.ok ||
     !type.startsWith("image/") ||
-    !ALLOWED_IMAGE_HOSTS.includes(finalHost)
+    !allowedImageHost(finalHost)
   ) {
     return new NextResponse("Image unavailable", {
       status: 502,
