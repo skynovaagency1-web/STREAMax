@@ -1,4 +1,5 @@
 import type { Title } from "@davimax/core";
+import { img as relay } from "@/lib/img";
 
 /**
  * Generated key art used until real posters are uploaded. Each title gets a
@@ -16,7 +17,7 @@ export function KeyArt({
   className?: string;
 }) {
   const { from, to, poster, backdrop } = title.artwork;
-  const img = variant === "poster" ? poster : backdrop;
+  const img = relay(variant === "poster" ? poster : backdrop);
   const seed = [...title.id].reduce((s, c) => s + c.charCodeAt(0), 0);
   const angle = (seed * 37) % 360;
   const orbX = 20 + ((seed * 13) % 60);

@@ -1,5 +1,6 @@
 "use client";
 
+import { img as relayImg } from "@/lib/img";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { adSchedule, type AdBreak } from "@davimax/core/ads";
@@ -150,7 +151,7 @@ export function Player({
         playsInline
         autoPlay={!ad}
         onTimeUpdate={onTimeUpdate}
-        poster={title.artwork.backdrop}
+        poster={relayImg(title.artwork.backdrop)}
       />
         {ad && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-ink-800 to-ink-950 p-6 text-center">

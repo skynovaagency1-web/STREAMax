@@ -1,3 +1,4 @@
+import { img } from "@/lib/img";
 /** Album/artist artwork: a real image when there is one, else a soft gradient. */
 export function Cover({
   from,
@@ -19,7 +20,7 @@ export function Cover({
     >
       {image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+        <img src={img(image)} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
       )}
       {label && (
         <>
