@@ -58,7 +58,7 @@ export function mountHeadsetStory(
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
   scene.environment = env;
-  scene.environmentIntensity = 0.75;
+  scene.environmentIntensity = 1.0;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   scene.add(new THREE.HemisphereLight(0xfff4e6, 0x221b17, 0.5));
@@ -70,12 +70,9 @@ export function mountHeadsetStory(
   scene.add(rim);
 
   const tex = textures();
-  const { headset, cups, bear } = buildHeadset(tex);
+  const { headset, cups, bear, charm } = buildHeadset(tex);
   bear.visible = false; // clean product silhouette for the story
-  headset.children.forEach((c) => {
-    // hide the charm chain and tag too (small meshes on the left fork)
-    if (c instanceof THREE.Mesh && c.position.x < -1.9 && c.position.y < -0.1 && c.position.z > 0.3) c.visible = false;
-  });
+  charm.visible = false;
   headset.position.y = 0.75;
   const pivot = new THREE.Group();
   pivot.add(headset);
