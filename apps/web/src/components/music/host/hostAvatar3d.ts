@@ -87,11 +87,16 @@ void main() {
   vec2 q = P / 300.0;
   float s = fbm(q + vec2(t * 0.035, -t * 0.05) + fbm(q * 1.7 - t * 0.02));
   float puff = smoothstep(0.45, 0.95, s);
-  c.rgb += bg * puff * vec3(0.55, 0.12, 0.18) * (0.55 + speak * 0.35 + mouth * 0.25);
+  // grade the red photo into the Davimax sand palette (warm black -> taupe -> sand)
+  float lum = clamp(dot(c.rgb, vec3(0.62, 0.3, 0.08)) * 1.05, 0.0, 1.0);
+  vec3 sand = mix(vec3(0.133, 0.106, 0.09), vec3(0.541, 0.467, 0.396), smoothstep(0.0, 0.45, lum));
+  sand = mix(sand, vec3(0.89, 0.827, 0.757), smoothstep(0.45, 0.95, lum));
+  c.rgb = sand;
+  c.rgb += bg * puff * vec3(0.32, 0.28, 0.24) * (0.55 + speak * 0.35 + mouth * 0.25);
 
-  // neon edge light: purple while listening, pink pulse while speaking
+  // soft sand edge light while listening / speaking
   float edge = smoothstep(0.55, 1.05, length((vUv - 0.5) * vec2(1.0, 1.1)));
-  c.rgb += edge * (listen * vec3(0.35, 0.12, 0.6) * (0.7 + 0.3 * sin(t * 4.0)) + speak * vec3(0.5, 0.08, 0.3) * (0.4 + mouth * 0.6));
+  c.rgb += edge * (listen * vec3(0.32, 0.28, 0.24) * (0.7 + 0.3 * sin(t * 4.0)) + speak * vec3(0.22, 0.19, 0.16) * (0.4 + mouth * 0.6));
   // soft vignette
   c.rgb *= 1.0 - 0.35 * smoothstep(0.45, 1.0, length(vUv - 0.5) * 1.4);
   gl_FragColor = vec4(c.rgb, 1.0);

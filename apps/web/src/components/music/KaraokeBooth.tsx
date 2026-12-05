@@ -1,12 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { relay } from "@/lib/img";
 import { DEFAULT_MIX, fmt, renderMix, toWav, wireMix, type MixSettings } from "@/lib/karaoke";
-import { cutOut, loadImage } from "@/lib/cutout";
 import { putDraft } from "@/lib/draftStore";
-import { KaraokeStage } from "./KaraokeStage";
 
 export interface BackingTrack {
   id: string;
@@ -40,8 +38,6 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [mix, setMix] = useState<MixSettings>(DEFAULT_MIX);
   const [playing, setPlaying] = useState(false);
-  const [cutout, setCutout] = useState<HTMLCanvasElement | null>(null);
-  const [photoBusy, setPhotoBusy] = useState(false);
 
   const ctxRef = useRef<AudioContext | null>(null);
   const musicBuf = useRef<AudioBuffer | null>(null);
@@ -51,7 +47,6 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
   const liveSrc = useRef<AudioBufferSourceNode[]>([]);
   const level = useRef(0);
   const startAt = useRef(0);
-  const stageCanvas = useRef<HTMLCanvasElement | null>(null);
   const phaseRef = useRef<Phase>("setup");
 
   const lines = lyrics.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -122,7 +117,7 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
     }
     setBusy(null);
     const c = ctx();
-    // Live level meter for the stage.
+    // Live mic level meter.
     const an = c.createAnalyser();
     an.fftSize = 512;
     c.createMediaStreamSource(micRef.current!).connect(an);
@@ -238,22 +233,8 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
   async function sendToStudio() {
     const wav = await exportWav();
     if (!wav) return;
-    const cover = await new Promise<Blob | null>((r) => stageCanvas.current?.toBlob(r, "image/jpeg", 0.9) ?? r(null));
-    await putDraft("karaoke", { blob: wav, name: fileName, title: songTitle, cover: cover ?? undefined });
+    await putDraft("karaoke", { blob: wav, name: fileName, title: songTitle });
     router.push("/music/studio?draft=karaoke#upload");
-  }
-
-  async function onPhoto(file: File | undefined) {
-    if (!file) return;
-    setPhotoBusy(true);
-    setError(null);
-    try {
-      setCutout(await cutOut(await loadImage(file)));
-    } catch (e) {
-      console.error("Cut-out failed", e);
-      setError("We couldn't find a person in that photo. Try a photo where you're clearly visible.");
-    }
-    setPhotoBusy(false);
   }
 
   // The karaoke host can load a song into the booth ("Sing it").
@@ -270,44 +251,9 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
   const pill = "liquid-press rounded-full px-4 py-2 text-sm transition";
 
   return (
-    <div id="booth" className="mx-auto grid max-w-[1300px] scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-4 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1fr)_420px]">
-      {/* Stage */}
-      <section className="glass relative overflow-hidden rounded-[32px] lg:sticky lg:top-24 lg:self-start">
-        <div className="aspect-[4/5] sm:aspect-[16/11]">
-          <KaraokeStage cutout={cutout} level={level} name={phase === "recording" || phase === "countdown" ? "" : name} canvasRef={stageCanvas} />
-        </div>
-
-        {/* Lyrics overlay */}
-        {(phase === "recording" || phase === "countdown") && (
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center px-6 pt-8 text-center">
-            {phase === "countdown" ? (
-              <span className="font-display text-8xl text-sand-50 drop-shadow">{count}</span>
-            ) : lines.length ? (
-              <div className="space-y-2">
-                <p className="font-display text-3xl text-sand-50 drop-shadow sm:text-4xl">{lines[line]}</p>
-                {lines[line + 1] && <p className="text-lg text-sand-100/70">{lines[line + 1]}</p>}
-              </div>
-            ) : null}
-          </div>
-        )}
-        {phase === "recording" && (
-          <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/60 to-transparent px-6 pt-10 pb-5">
-            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-400" />
-            <span className="font-mono text-xs text-sand-50">REC {fmt(elapsed)}{duration ? ` / ${fmt(duration)}` : ""}</span>
-            {lines.length > 1 && (
-              <button onClick={() => setLine((l) => Math.min(lines.length - 1, l + 1))} className={`${pill} glass pointer-events-auto ml-auto`}>
-                Next line
-              </button>
-            )}
-            <button onClick={stop} className={`${pill} liquid pointer-events-auto ${lines.length > 1 ? "" : "ml-auto"}`}>
-              Stop
-            </button>
-          </div>
-        )}
-      </section>
-
+    <div id="booth" className="mx-auto max-w-[760px] scroll-mt-24 px-4 pt-4 pb-28 sm:px-8">
       {/* Controls */}
-      <aside className="min-w-0 space-y-4">
+      <div className="min-w-0 space-y-4">
         <header className="px-1">
           <p className="font-mono text-[10px] tracking-[0.25em] text-mist uppercase">Davimax Music</p>
           <h1 className="font-display text-4xl leading-tight">Karaoke booth</h1>
@@ -316,6 +262,40 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
 
         {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-100">{error}</p>}
         {busy && <p className="rounded-2xl bg-white/5 px-4 py-3 text-sm text-mist">{busy}</p>}
+
+        {(phase === "recording" || phase === "countdown") && (
+          <section className="glass relative overflow-hidden rounded-[28px] p-6 text-center">
+            {phase === "countdown" ? (
+              <span className="font-display block py-6 text-8xl text-sand-50">{count}</span>
+            ) : (
+              <div className="min-h-[7rem] space-y-2 py-4">
+                {lines.length ? (
+                  <>
+                    <p className="font-display text-3xl sm:text-4xl">{lines[line]}</p>
+                    {lines[line + 1] && <p className="text-lg text-mist">{lines[line + 1]}</p>}
+                  </>
+                ) : (
+                  <p className="font-display text-3xl text-mist">Sing it your way…</p>
+                )}
+              </div>
+            )}
+            <LevelBar level={level} />
+            {phase === "recording" && (
+              <div className="mt-4 flex items-center gap-3">
+                <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-400" />
+                <span className="font-mono text-xs">REC {fmt(elapsed)}{duration ? ` / ${fmt(duration)}` : ""}</span>
+                {lines.length > 1 && (
+                  <button onClick={() => setLine((l) => Math.min(lines.length - 1, l + 1))} className={`${pill} glass ml-auto`}>
+                    Next line
+                  </button>
+                )}
+                <button onClick={stop} className={`${pill} liquid ${lines.length > 1 ? "" : "ml-auto"}`}>
+                  Stop
+                </button>
+              </div>
+            )}
+          </section>
+        )}
 
         {phase === "review" ? (
           <section className="glass space-y-4 rounded-[28px] p-5">
@@ -363,15 +343,9 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
         ) : (
           <>
             <section className="glass rounded-[28px] p-5">
-              <h2 className="font-mono text-[10px] tracking-[0.25em] text-mist uppercase">1 · Your stage</h2>
-              <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your stage name" maxLength={40} className="rounded-2xl bg-white/5 px-4 py-2.5 text-sm outline-none ring-1 ring-white/10 focus:ring-white/30" />
-                <label className={`${pill} glass cursor-pointer`}>
-                  {photoBusy ? "Cutting out…" : cutout ? "Change photo" : "Add photo"}
-                  <input type="file" accept="image/*" capture="user" className="sr-only" onChange={(e) => onPhoto(e.target.files?.[0])} disabled={photoBusy} />
-                </label>
-              </div>
-              <p className="mt-2 text-xs text-mist">Your photo is cut out on your device and never uploaded unless you publish.</p>
+              <h2 className="font-mono text-[10px] tracking-[0.25em] text-mist uppercase">1 · Your name</h2>
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your stage name" maxLength={40} className="mt-3 w-full rounded-2xl bg-white/5 px-4 py-2.5 text-sm outline-none ring-1 ring-white/10 focus:ring-white/30" />
+              <p className="mt-2 text-xs text-mist">Used to name your recording.</p>
             </section>
 
             <section className="glass rounded-[28px] p-5">
@@ -425,7 +399,26 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
             </button>
           </>
         )}
-      </aside>
+      </div>
     </div>
+  );
+}
+
+/** Thin mic level bar that follows the live meter without re-rendering React. */
+function LevelBar({ level }: { level: MutableRefObject<number> }) {
+  const bar = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      if (bar.current) bar.current.style.transform = `scaleX(${0.04 + level.current * 0.96})`;
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, [level]);
+  return (
+    <span className="mt-2 block h-1 overflow-hidden rounded-full bg-white/10">
+      <span ref={bar} className="block h-full origin-left rounded-full bg-[#cdb69e] transition-transform duration-75" />
+    </span>
   );
 }
