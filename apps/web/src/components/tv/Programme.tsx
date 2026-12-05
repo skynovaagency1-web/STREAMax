@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Title } from "@davimax/core";
 import { credits } from "./credits";
+import { img } from "@/lib/img";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -39,7 +40,7 @@ export function Programme({ titles, n }: { titles: Title[]; n: number }) {
               >
                 <span className="font-mono text-[11px] text-mist">{pad(k + 1)}</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.artwork.poster} alt="" loading="lazy" className="aspect-[2/3] w-full bg-sand-900 object-cover grayscale-[35%] transition group-hover:grayscale-0" />
+                <img src={img(t.artwork.poster)} alt="" loading="lazy" className="aspect-[2/3] w-full bg-sand-900 object-cover grayscale-[35%] transition group-hover:grayscale-0" />
                 <span className="min-w-0">
                   <span className="font-display block truncate text-xl text-white/90 group-hover:text-white sm:text-2xl">{t.name}</span>
                   <span className="block truncate text-xs text-mist sm:hidden">
@@ -76,7 +77,7 @@ export function Collections({
             <div className="aspect-[4/5] overflow-hidden bg-sand-900">
               {it.image && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={it.image} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
+                <img src={img(it.image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
               )}
             </div>
             <p className="mt-3 font-mono text-[9px] tracking-[0.2em] text-mist uppercase">
@@ -102,7 +103,7 @@ export function Shelf({ titles, n, title, note, href }: { titles: Title[]; n: nu
           <Link key={t.id} href={`/title/${t.slug}`} className="group w-[40vw] shrink-0 snap-start sm:w-[190px]">
             <div className="aspect-[2/3] overflow-hidden bg-sand-900">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={t.artwork.poster} alt={t.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+              <img src={img(t.artwork.poster)} alt={t.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
             </div>
             <p className="font-display mt-2 truncate text-lg leading-tight text-white/90 group-hover:text-white">{t.name}</p>
             <p className="truncate text-xs text-mist">

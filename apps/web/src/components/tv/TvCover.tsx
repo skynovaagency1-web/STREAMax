@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Title } from "@davimax/core";
 import { credits } from "./credits";
+import { img } from "@/lib/img";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -36,7 +37,7 @@ export function TvCover({ titles, date }: { titles: Title[]; date: string }) {
         <figure className="lg:order-2 lg:col-span-7">
           <Link href={`/title/${t.slug}`} className="group relative block aspect-[4/3] overflow-hidden bg-sand-900 lg:aspect-[16/11]">
             {titles.map((x, k) => {
-              const src = x.artwork.backdrop ?? x.artwork.poster;
+              const src = img(x.artwork.backdrop ?? x.artwork.poster);
               return src ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
