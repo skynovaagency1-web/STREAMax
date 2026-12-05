@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMusic } from "./MusicProvider";
 
-/** Length of the headset intro (slide in + 360° turn). The track fades in when it ends. */
+/** Length of the stage intro. The track fades in when it ends. */
 export const INTRO_MS = 1900;
 
 // One audio graph per page: an <audio> element can only be wired to Web Audio once.
@@ -11,7 +11,7 @@ let actx: AudioContext | null = null;
 let analyser: AnalyserNode | null = null;
 let source: MediaElementAudioSourceNode | null = null;
 
-/** Fetch the three.js headset ahead of time so the intro starts on the click. */
+/** Fetch the three.js scene ahead of time so the intro starts on the click. */
 export function preloadHeadset() {
   import("./headset3d").catch(() => {});
 }
@@ -21,7 +21,7 @@ export function audioGraphReady() {
 }
 
 /** Wire the player to an analyser, only once the track has loaded with CORS (else Web Audio would mute it). */
-function ensureGraph(a: HTMLAudioElement) {
+export function ensureGraph(a: HTMLAudioElement) {
   if (analyser) return analyser;
   if (a.getAttribute("crossorigin") === null || a.readyState < 2) return null;
   try {
@@ -29,7 +29,7 @@ function ensureGraph(a: HTMLAudioElement) {
     source = actx.createMediaElementSource(a);
     analyser = actx.createAnalyser();
     analyser.fftSize = 1024;
-    analyser.smoothingTimeConstant = 0.72;
+    analyser.smoothingTimeConstant = 0.7;
     source.connect(analyser);
     analyser.connect(actx.destination);
     actx.resume().catch(() => {});
@@ -39,24 +39,49 @@ function ensureGraph(a: HTMLAudioElement) {
   return analyser;
 }
 
-const RINGS = 9;
+type Mode = "vinyl" | "liquid";
+const MODE_KEY = "davimax.stage.mode";
+const CLASSICAL = /classical|baroque|piano|orchestra|opera|choral|romantic|chamber/i;
+
+type Levels = { current: [number, number, number] };
+type Spectrum = { current: Uint8Array | null };
+
+function fmt(s: number) {
+  if (!Number.isFinite(s) || s < 0) s = 0;
+  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+}
 
 /**
- * "Now playing" stage: a three.js headset slides in, turns 360°, then floats while concentric
- * embossed rings pulse with the bass. Layout ideas from the user's references
- * (sand 3D room with a floating headset; red concentric rings), recoloured to Davimax sand.
- * The wobbling glow rim is adapted from 21st.dev "Glow Ring" (Caliper UI), driven by audio instead of the pointer.
+ * "Now playing" stage, two scenes:
+ *  - Vinyl (classical, piano...): a record rises above a dark studio panel with a wave of thin
+ *    vertical lines that moves with the music (after the user's recording-studio reference).
+ *  - Liquid (other music): a large realistic three.js headset among liquid-glass and frosted
+ *    blobs that swell with the bass, ripple with the highs (after the user's glass-drop and
+ *    gradient-blob references). Shapes only, Davimax sand palette.
  */
 export function HeadsetStage() {
   const m = useMusic();
   const t = m.current;
-  const root = useRef<HTMLDivElement>(null);
-  const cv = useRef<HTMLCanvasElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
-  const gl = useRef<HTMLCanvasElement>(null);
-  const bassRef = useRef(0);
+  const levels: Levels = useRef<[number, number, number]>([0, 0, 0]);
+  const spectrum: Spectrum = useRef<Uint8Array | null>(null);
   const playingRef = useRef(m.playing);
   playingRef.current = m.playing;
+
+  const auto: Mode = t && t.genres.some((g) => CLASSICAL.test(g)) ? "vinyl" : "liquid";
+  const [mode, setMode] = useState<Mode>(auto);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`${MODE_KEY}.${auto}`);
+      if (saved === "vinyl" || saved === "liquid") setMode(saved);
+    } catch {}
+  }, [auto]);
+  const pick = (next: Mode) => {
+    setMode(next);
+    try {
+      localStorage.setItem(`${MODE_KEY}.${auto}`, next);
+    } catch {}
+  };
 
   useEffect(() => {
     closeBtn.current?.focus({ preventScroll: true });
@@ -71,28 +96,172 @@ export function HeadsetStage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // three.js headset, loaded only when the stage opens.
+  // Shared analyser loop: bass / mid / high levels (0..1, auto-gained) plus the raw spectrum.
+  useEffect(() => {
+    const start = performance.now();
+    let data: Uint8Array<ArrayBuffer> | null = null;
+    const peak = [0.2, 0.15, 0.1];
+    const lv: [number, number, number] = [0, 0, 0];
+    let raf = 0;
+    const band = (d: Uint8Array, a: number, b: number) => {
+      let s = 0;
+      for (let i = a; i <= b; i++) s += d[i];
+      return s / (b - a + 1) / 255;
+    };
+    const loop = (now: number) => {
+      const a = m.audioRef.current;
+      let target: [number, number, number] = [0, 0, 0];
+      if (a && playingRef.current && now - start > INTRO_MS * 0.8) {
+        const an = ensureGraph(a);
+        if (an) {
+          if (!data) data = new Uint8Array(an.frequencyBinCount);
+          an.getByteFrequencyData(data);
+          spectrum.current = data;
+          const raw = [band(data, 1, 8), band(data, 9, 60), band(data, 61, 200)];
+          target = raw.map((r, i) => {
+            peak[i] = Math.max(peak[i] * 0.995, r, 0.06);
+            return Math.min(1, r / peak[i]);
+          }) as [number, number, number];
+        } else {
+          // No audio data from this host: a soft synthetic pulse keeps the scene alive.
+          spectrum.current = null;
+          const s = now / 1000;
+          const beat = Math.pow(Math.max(0, Math.sin(s * Math.PI * 2 * 1.05)), 6);
+          target = [0.3 + 0.55 * beat, 0.4 + 0.25 * Math.sin(s * 1.7) ** 2, 0.25 + 0.2 * Math.sin(s * 5.1) ** 2];
+        }
+      }
+      for (let i = 0; i < 3; i++) lv[i] += (target[i] - lv[i]) * (target[i] > lv[i] ? 0.45 : 0.1);
+      levels.current = [lv[0], lv[1], lv[2]];
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!t) return null;
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Now playing: ${t.title} by ${t.artistName}`}
+      className={`headset-stage fixed inset-0 z-[70] overflow-hidden ${mode === "vinyl" ? "is-vinyl" : "is-liquid"}`}
+    >
+      {mode === "liquid" ? <LiquidScene levels={levels} /> : <VinylScene levels={levels} spectrum={spectrum} />}
+
+      <div className="absolute top-5 left-5 z-10">
+        <div role="radiogroup" aria-label="Scene" className="liquid flex gap-1 rounded-full p-1 text-xs">
+          {(["vinyl", "liquid"] as const).map((k) => (
+            <button
+              key={k}
+              role="radio"
+              aria-checked={mode === k}
+              onClick={() => pick(k)}
+              className={`rounded-full px-3 py-1.5 font-medium capitalize transition ${
+                mode === k ? "bg-sand-50/90 text-sand-900" : mode === "vinyl" ? "text-sand-100" : "text-sand-900"
+              }`}
+            >
+              {k}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="absolute top-5 right-5 z-10">
+        <button
+          ref={closeBtn}
+          onClick={m.closeStage}
+          className={`btn liquid rounded-full px-4 py-2 text-xs font-medium ${mode === "vinyl" ? "text-sand-50" : "text-sand-900"}`}
+        >
+          Minimise
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PlayButton({ dark }: { dark?: boolean }) {
+  const m = useMusic();
+  return (
+    <button
+      onClick={m.toggle}
+      aria-label={m.playing ? "Pause" : "Play"}
+      className={`btn liquid grid h-14 w-14 place-items-center rounded-full ${dark ? "text-sand-50" : "text-sand-900"}`}
+    >
+      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden>
+        <path d={m.playing ? "M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" : "M8.5 5.5v13l10-6.5z"} />
+      </svg>
+    </button>
+  );
+}
+
+/* ---------------- Liquid scene (three.js) ---------------- */
+
+function LiquidScene({ levels }: { levels: Levels }) {
+  const m = useMusic();
+  const t = m.current!;
+  const gl = useRef<HTMLCanvasElement>(null);
+  const rainCv = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     let stop: (() => void) | undefined;
     let dead = false;
     const openedAt = performance.now();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    import("./headset3d")
-      .then(({ mountHeadset }) => {
-        if (dead || !gl.current) return;
-        stop = mountHeadset(gl.current, () => bassRef.current, { introMs: INTRO_MS, reduce, startAt: openedAt });
+    Promise.all([import("./headset3d"), import("./rain")])
+      .then(([{ mountHeadset }, { mountRain }]) => {
+        if (dead || !gl.current || !rainCv.current) return;
+        try {
+          // Rain samples the 3D frame right after it is rendered, so its drops refract the scene.
+          const rain = mountRain(rainCv.current, gl.current, () => levels.current, { reduce, startAt: openedAt });
+          const s3 = mountHeadset(gl.current, () => levels.current, { introMs: INTRO_MS, reduce, startAt: openedAt, afterRender: rain.draw });
+          stop = () => {
+            s3();
+            rain.stop();
+          };
+        } catch {
+          setFailed(true);
+        }
       })
-      .catch(() => {});
+      .catch(() => setFailed(true));
     return () => {
       dead = true;
       stop?.();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  return (
+    <>
+      <canvas ref={gl} aria-hidden className={`absolute inset-0 h-full w-full ${failed ? "hidden" : ""}`} />
+      <canvas ref={rainCv} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
+      <div className="hs-caption absolute inset-x-0 bottom-[max(6.5rem,9vh)] flex flex-col items-center gap-1 px-6 text-center md:bottom-[7vh]">
+        <p className="font-mono text-[10px] tracking-[0.3em] text-sand-800/80 uppercase">Now playing</p>
+        <h2 className="font-display text-4xl leading-tight text-sand-900 sm:text-5xl">{t.title}</h2>
+        <p className="text-sm text-sand-800">{t.artistName}</p>
+        <div className="mt-3">
+          <PlayButton />
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ---------------- Vinyl scene (classical) ---------------- */
+
+function VinylScene({ levels, spectrum }: { levels: Levels; spectrum: Spectrum }) {
+  const m = useMusic();
+  const t = m.current!;
+  const spin = useRef<HTMLDivElement>(null);
+  const wave = useRef<HTMLCanvasElement>(null);
+  const pos = useRef({ p: 0, d: 0 });
+  pos.current = { p: m.position, d: m.duration || t.durationSec };
+  const playingRef = useRef(m.playing);
+  playingRef.current = m.playing;
+
   useEffect(() => {
-    const el = root.current;
-    const c = cv.current;
-    if (!el || !c) return;
+    const c = wave.current;
+    if (!c) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -100,156 +269,153 @@ export function HeadsetStage() {
     let w = 0;
     let h = 0;
     const fit = () => {
-      w = el.clientWidth;
-      h = el.clientHeight;
+      w = c.clientWidth;
+      h = c.clientHeight;
       c.width = w * dpr;
       c.height = h * dpr;
     };
     fit();
-    window.addEventListener("resize", fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(c);
 
     const start = performance.now();
-    const hist = new Array<number>(64).fill(0);
-    let data: Uint8Array<ArrayBuffer> | null = null;
-    let peak = 0.2;
-    let lv = 0;
+    let angle = 0;
+    let rpm = 0;
+    let last = start;
     let raf = 0;
-
-    const level = (now: number) => {
-      const a = m.audioRef.current;
-      if (!a || !playingRef.current || now - start < INTRO_MS) return 0;
-      const an = ensureGraph(a);
-      if (an) {
-        if (!data) data = new Uint8Array(an.frequencyBinCount);
-        an.getByteFrequencyData(data);
-        let bass = 0;
-        for (let i = 1; i <= 10; i++) bass += data[i];
-        let mid = 0;
-        for (let i = 11; i <= 60; i++) mid += data[i];
-        const raw = (0.7 * bass) / 10 / 255 + (0.3 * mid) / 50 / 255;
-        peak = Math.max(peak * 0.996, raw, 0.12);
-        return Math.min(1, raw / peak);
-      }
-      // No audio data available from this host: a soft synthetic pulse keeps the stage alive.
-      const s = now / 1000;
-      return 0.35 + 0.45 * Math.pow(Math.max(0, Math.sin(s * Math.PI * 2 * 1.1)), 6) + 0.1 * Math.sin(s * 7.3);
-    };
+    let env: Float32Array | null = null;
 
     const draw = (now: number) => {
-      const target = level(now);
-      lv += (target - lv) * (target > lv ? 0.45 : 0.12);
-      hist.unshift(lv);
-      hist.pop();
-      bassRef.current = lv;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const [bass, mid, high] = levels.current;
 
+      // Record: rises (CSS), then spins up to 33⅓ rpm; slows down to a stop when paused.
+      const targetRpm = playingRef.current && now - start > 500 ? 33.333 : 0;
+      rpm += (targetRpm - rpm) * Math.min(1, dt * (targetRpm ? 1.6 : 1.1));
+      if (!reduce) angle = (angle + (rpm / 60) * 360 * dt) % 360;
+      spin.current?.style.setProperty("--spin", `${angle}deg`);
+      spin.current?.style.setProperty("--glow", (0.15 + bass * 0.5).toFixed(3));
+
+      // Line wave
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const cx = w / 2;
-      const cy = h * 0.4;
-      const unit = Math.min(w, h * 1.1);
-      const r0 = unit * 0.11;
-      const step = unit * 0.052;
-      const amp = reduce ? 0.02 : 0.07;
-
-      // Embossed concentric rings, outermost first; the beat ripples outward through `hist`.
-      for (let i = RINGS - 1; i >= 0; i--) {
-        const k = i / (RINGS - 1);
-        const beat = hist[Math.min(hist.length - 1, i * 3)];
-        const R = (r0 + i * step) * (1 + beat * amp * (1 - k * 0.5));
-        const g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
-        const light = 150 - (1 - k) * 60 + beat * 18;
-        g.addColorStop(0, `rgb(${light + 40} ${light + 26} ${light + 10})`);
-        g.addColorStop(1, `rgb(${light - 8} ${light - 22} ${light - 36})`);
-        ctx.save();
-        ctx.shadowColor = "rgba(34,27,23,0.38)";
-        ctx.shadowBlur = 22;
-        ctx.shadowOffsetY = 6;
-        ctx.beginPath();
-        ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.restore();
-        // Raised lip catching the light.
-        ctx.beginPath();
-        ctx.arc(cx, cy, R - 0.8, Math.PI * 0.95, Math.PI * 1.85);
-        ctx.strokeStyle = `rgba(244,235,225,${0.22 + beat * 0.3})`;
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-      }
-
-      // Glow rim that wobbles with the music.
-      const t2 = reduce ? 3 : now / 1000;
-      const R = r0 + step * 4.4;
-      for (let layer = 0; layer < 3; layer++) {
-        ctx.beginPath();
-        for (let i = 0; i <= 180; i++) {
-          const a = (i / 180) * Math.PI * 2;
-          const wv = Math.sin(a * 3 + t2 * (0.9 + layer * 0.3) + layer) * 0.5 + Math.sin(a * 5 - t2 * (1.3 + layer * 0.2)) * 0.3;
-          const r = R * (1 + wv * 0.05 * lv) + layer * 2.5 + lv * step * 0.6;
-          const x = cx + Math.cos(a) * r;
-          const y = cy + Math.sin(a) * r;
-          if (i) ctx.lineTo(x, y);
-          else ctx.moveTo(x, y);
+      const n = Math.max(60, Math.min(160, Math.round(w / 7)));
+      if (!env || env.length !== n) env = new Float32Array(n);
+      const gap = w / n;
+      const mid0 = h * 0.5;
+      const s = reduce ? 2 : (now - start) / 1000;
+      const spec = spectrum.current;
+      const { p, d } = pos.current;
+      const prog = d > 0 ? Math.min(1, p / d) : 0;
+      for (let i = 0; i < n; i++) {
+        const x = i / (n - 1);
+        // Travelling swell (the "wave" shape of the reference), then the live spectrum on top.
+        const swell =
+          0.5 * Math.pow(Math.sin(Math.PI * x), 1.4) * (0.55 + 0.45 * Math.sin(x * 5.2 - s * 1.3)) +
+          0.18 * Math.sin(x * 13 + s * 2.1) * Math.sin(x * 3 - s * 0.7);
+        let sp = 0;
+        if (spec) {
+          // Mirror the low half of the spectrum around the centre so it reads as one wave.
+          const k = Math.abs(x - 0.5) * 2;
+          sp = spec[Math.min(spec.length - 1, 2 + Math.floor(k * 150))] / 255;
         }
-        ctx.closePath();
-        const cg = ctx.createConicGradient(t2 * 0.4 + layer, cx, cy);
-        ["244,235,225", "205,182,158", "138,119,101", "244,235,225"].forEach((c3, n) => cg.addColorStop(n / 3, `rgba(${c3},${0.35 + lv * 0.55})`));
-        ctx.strokeStyle = cg;
-        ctx.lineWidth = layer === 0 ? 2.5 : 1.2;
-        ctx.shadowColor = "rgba(244,235,225,0.8)";
-        ctx.shadowBlur = unit * (0.01 + lv * 0.04);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
+        const target = Math.max(0.03, Math.abs(swell) * (0.35 + mid * 0.9) + sp * 0.55 + bass * 0.12 * Math.sin(Math.PI * x));
+        env[i] += (target - env[i]) * 0.25;
+        const amp = Math.min(0.48, env[i] * 0.48) * h;
+        const xx = i * gap + gap / 2;
+        const played = x <= prog;
+        const g = ctx.createLinearGradient(0, mid0 - amp, 0, mid0 + amp);
+        const a = played ? 0.95 : 0.4 + high * 0.25;
+        g.addColorStop(0, `rgba(205,182,158,0)`);
+        g.addColorStop(0.5, played ? `rgba(244,235,225,${a})` : `rgba(186,176,167,${a})`);
+        g.addColorStop(1, `rgba(205,182,158,0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(xx - 0.6, mid0 - amp, 1.2, amp * 2);
       }
+      // Playhead
+      const px = prog * w;
+      ctx.fillStyle = "rgba(205,182,158,0.95)";
+      ctx.fillRect(px - 0.75, 0, 1.5, h);
+      ctx.beginPath();
+      ctx.arc(px, mid0, 4 + bass * 3, 0, Math.PI * 2);
+      ctx.shadowColor = "rgba(244,235,225,0.9)";
+      ctx.shadowBlur = 10 + bass * 18;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", fit);
+      ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!t) return null;
+  const d = m.duration || t.durationSec;
+  const prog = d > 0 ? Math.min(1, m.position / d) : 0;
+  const seg = Math.min(4, Math.floor(prog * 5));
+
   return (
-    <div
-      ref={root}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Now playing: ${t.title} by ${t.artistName}`}
-      className="headset-stage fixed inset-0 z-[70] overflow-hidden"
-      onClick={(e) => e.target === e.currentTarget && m.closeStage()}
-    >
-      <canvas ref={cv} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
-
-      <canvas
-        ref={gl}
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[40%] mx-auto h-[min(80vw,460px)] w-[min(96vw,620px)] -translate-y-1/2 [filter:drop-shadow(0_36px_32px_rgb(34_27_23/0.45))]"
-      />
-
-      <div className="hs-caption absolute inset-x-0 bottom-[max(8rem,11vh)] flex flex-col items-center gap-1 px-6 text-center md:bottom-[9vh]">
-        <p className="font-mono text-[10px] tracking-[0.3em] text-sand-100/80 uppercase">Now playing</p>
-        <h2 className="font-display text-4xl leading-tight text-sand-50 sm:text-5xl">{t.title}</h2>
-        <p className="text-sm text-sand-100/85">{t.artistName}</p>
-        <div className="mt-4 flex items-center gap-3">
-          <button
-            onClick={m.toggle}
-            aria-label={m.playing ? "Pause" : "Play"}
-            className="btn liquid grid h-14 w-14 place-items-center rounded-full text-sand-50"
-          >
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden>
-              <path d={m.playing ? "M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" : "M8.5 5.5v13l10-6.5z"} />
-            </svg>
-          </button>
+    <div className="absolute inset-0 overflow-y-auto">
+      <p aria-hidden className="vinyl-side absolute top-1/2 left-3 hidden font-mono text-[10px] tracking-[0.5em] text-sand-300/50 uppercase md:block">
+        Davimax music
+      </p>
+      <div className="relative mx-auto w-[min(94vw,880px)] pt-[clamp(4.5rem,9vh,6rem)] pb-28">
+        <div className="vinyl-disc relative z-[1] mx-auto aspect-square w-[min(66%,440px)]">
+          <div ref={spin} className="vinyl-spin absolute inset-0 rounded-full">
+            <div className="vinyl-label absolute inset-[33%] grid place-items-center rounded-full">
+              <span className="font-display text-[clamp(0.7rem,2vw,1.1rem)] text-sand-900">Davimax</span>
+              <span className="absolute h-[9%] w-[9%] rounded-full bg-[#120d0b]" />
+            </div>
+          </div>
+          <div aria-hidden className="vinyl-sheen pointer-events-none absolute inset-0 rounded-full" />
         </div>
-      </div>
 
-      <div className="absolute top-5 right-5">
-        <button ref={closeBtn} onClick={m.closeStage} className="btn liquid rounded-full px-4 py-2 text-xs font-medium text-sand-50">
-          Minimise
-        </button>
+        <section className="vinyl-panel relative mt-[calc(min(66%,440px)/-2)] rounded-[28px] px-5 pt-[calc(min(66%,440px)/2+1.25rem)] pb-6 sm:px-8">
+          <header className="absolute inset-x-5 top-4 hidden sm:flex items-start justify-between font-mono text-[10px] tracking-[0.25em] text-sand-300/70 uppercase sm:inset-x-8">
+            <span>Classical room</span>
+            <span>
+              {fmt(m.position)} / {fmt(d)}
+            </span>
+          </header>
+          <div className="mb-2 flex items-center gap-2 text-xs text-sand-300/80">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#cdb69e] shadow-[0_0_12px_#cdb69e]" />
+            <span className="truncate">
+              {t.albumTitle} · {t.artistName}
+            </span>
+          </div>
+          <canvas
+            ref={wave}
+            aria-hidden
+            className="h-[clamp(110px,22vh,200px)] w-full cursor-pointer"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              m.seek(((e.clientX - r.left) / r.width) * d);
+            }}
+          />
+          <div className="mt-5 grid grid-cols-[1fr_auto] items-end gap-4 sm:grid-cols-[1fr_auto_1fr]">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] tracking-[0.3em] text-sand-300/70 uppercase">Now playing</p>
+              <h2 className="font-display mt-1 truncate text-3xl leading-tight text-sand-50 sm:text-4xl">{t.title}</h2>
+              <div className="mt-3 flex gap-1.5" aria-hidden>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <span key={i} className={`h-1 w-8 rounded-full ${i <= seg ? "bg-[#cdb69e]" : "bg-sand-50/15"}`} />
+                ))}
+              </div>
+            </div>
+            <PlayButton dark />
+            <div className="col-span-2 sm:col-span-1 sm:text-right">
+              <p className="font-mono text-[10px] tracking-[0.3em] text-sand-300/70 uppercase">Artist</p>
+              <p className="mt-1 text-sm text-sand-100">{t.artistName}</p>
+              <div className="mt-3 h-[3px] w-full overflow-hidden rounded-full bg-sand-50/15 sm:ml-auto sm:w-40">
+                <div className="h-full bg-[#cdb69e]" style={{ width: `${prog * 100}%` }} />
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
