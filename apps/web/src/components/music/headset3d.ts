@@ -4,8 +4,8 @@ import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
 
 /**
  * "Liquid" Now-playing scene (three.js), for non-classical music.
- * A large, physically shaded headset hangs around a ferrofluid speaker: black liquid in a glass
- * window that climbs, splashes and spikes with the music (after the user's ferrofluid-speaker video)
+ * A large, physically shaded headset hangs around a floating ball of ferrofluid: black liquid
+ * that swells, splashes and spikes with the music (after the user's ferrofluid-speaker video)
  * (after the user's gradient-blob poster). Shapes only, Davimax sand palette, no text.
  * Timeline: slide in (0-700 ms), full 360° turn (700 ms-introMs), then float; the ferrofluid dances with bass, mids and highs.
  */
@@ -47,7 +47,7 @@ export function mountHeadset(
 
   // ---------- Headset ----------
   const tex = textures();
-  const { headset, metal } = buildHeadset(tex);
+  const { headset } = buildHeadset(tex);
   headset.position.y = 1.0;
   const pivot = new THREE.Group();
   pivot.add(headset);
@@ -61,50 +61,14 @@ export function mountHeadset(
   shadow.position.set(0, -3.55, 0);
   scene.add(shadow);
 
-  // ---------- Ferrofluid speaker (after the user's ferrofluid-speaker video) ----------
-  // A glazed ceramic sphere on three legs with a tilted glass window. Inside, black ferrofluid
-  // pools at the bottom, climbs toward the magnet with the bass, throws droplets on the mids and
-  // grows spikes on the highs. The headset hangs around it.
+  // ---------- Ferrofluid (after the user's ferrofluid video: only the liquid, no speaker body) ----------
+  // A free-floating ball of black ferrofluid held by an invisible magnet between the cups. It
+  // swells and stretches with the bass, wobbles with the mids, grows needle spikes on the highs
+  // and throws droplets on bass hits that the magnet pulls back in.
   const R = 1.85;
   const speaker = new THREE.Group();
-  speaker.position.y = -0.75;
+  speaker.position.y = -0.95;
   scene.add(speaker);
-  const ceramic = new THREE.MeshPhysicalMaterial({ color: 0xf2e6d8, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12, sheen: 0.3, sheenColor: new THREE.Color(0xffffff) });
-  const inner = new THREE.MeshPhysicalMaterial({ color: 0xe3d3c1, roughness: 0.18, metalness: 0.35, side: THREE.BackSide });
-  const tilt = Math.PI / 2 - 0.42; // window faces the viewer, tipped up
-  const OPEN = 1.02;
-  const shellGeo = new THREE.SphereGeometry(R, 96, 64, 0, Math.PI * 2, OPEN, Math.PI - OPEN);
-  shellGeo.rotateX(tilt);
-  speaker.add(new THREE.Mesh(shellGeo, ceramic));
-  const innerGeo = new THREE.SphereGeometry(R * 0.985, 96, 64, 0, Math.PI * 2, OPEN, Math.PI - OPEN);
-  innerGeo.rotateX(tilt);
-  speaker.add(new THREE.Mesh(innerGeo, inner));
-  // Polished rim where the glass meets the ceramic.
-  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(R * Math.sin(OPEN), 0.045, 20, 160), metal);
-  rimRing.position.set(0, 0, R * Math.cos(OPEN));
-  const rimHolder = new THREE.Group();
-  rimHolder.add(rimRing);
-  rimHolder.rotation.x = tilt - Math.PI / 2;
-  speaker.add(rimHolder);
-  // Glass dome
-  const glassGeo = new THREE.SphereGeometry(R * 1.004, 96, 48, 0, Math.PI * 2, 0, OPEN);
-  glassGeo.rotateX(tilt);
-  const glass = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, transmission: 1, thickness: 0.25, roughness: 0.02, ior: 1.5,
-    clearcoat: 1, clearcoatRoughness: 0.02, iridescence: 0.25, iridescenceIOR: 1.3, envMapIntensity: 1.5,
-    transparent: true,
-  });
-  speaker.add(new THREE.Mesh(glassGeo, glass));
-  // Legs
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
-    const leg = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.35, 32), ceramic);
-    leg.rotation.x = Math.PI;
-    leg.position.set(Math.cos(a) * R * 0.55, -R * 0.98, Math.sin(a) * R * 0.55);
-    leg.rotation.z = Math.cos(a) * 0.35;
-    leg.rotation.x = Math.PI - Math.sin(a) * 0.35;
-    speaker.add(leg);
-  }
   // Ferrofluid (marching cubes metaballs inside the sphere)
   const ink = new THREE.MeshPhysicalMaterial({ color: 0x050403, roughness: 0.07, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.8 });
   const res = small ? 30 : 42;
@@ -123,7 +87,7 @@ export function mountHeadset(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const tan = Math.tan((camera.fov * Math.PI) / 360);
-    // Speaker + headset ~7.4 units tall, ~6.6 wide: keep it in the upper part, clear of the caption.
+    // Ferrofluid + headset ~7.4 units tall, ~6.6 wide: keep it in the upper part, clear of the caption.
     camera.position.z = Math.max(11.6 / (2 * tan), 7.4 / (2 * tan * (w / h)));
     camera.position.y = w / h < 0.8 ? -1.7 : -1.5;
     camera.updateProjectionMatrix();
@@ -172,39 +136,38 @@ export function mountHeadset(
     // Ferrofluid: pool + bass column + droplets + high-frequency spikes.
     const live = !opts.reduce && t > opts.introMs * 0.6;
     rise += ((live ? Math.min(1, bass * 1.15) : 0.08) - rise) * (bass > rise ? 0.35 : 0.06);
-    spikeLv += ((live ? high : 0) - spikeLv) * 0.3;
+    spikeLv += ((live ? 0.3 + high * 1.2 : 0.2) - spikeLv) * 0.3; // a resting field keeps soft spikes
     fluid.reset();
-    const sw = Math.sin(s * 0.7) * 0.03;
-    // Pool on the floor of the sphere (cube y ~0.2)
-    // A wide, flat, slowly breathing puddle: two rings of balls at the same height.
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + s * 0.18;
-      const spread = (i % 2 ? 0.17 : 0.1) * (1 - rise * 0.35) * (1 + 0.15 * Math.sin(s * 1.1 + i * 1.7));
-      fluid.addBall(0.5 + Math.cos(a) * spread + sw, 0.17, 0.52 + Math.sin(a) * spread * 0.8, rad(0.075 - rise * 0.012), 12);
+    const C = 0.5; // magnet at the centre of the field
+    // Core: a slowly breathing cluster that swells with the bass and stretches upward toward the pull.
+    const core = 0.15 + rise * 0.04;
+    fluid.addBall(C, C, C, rad(core), 12);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + s * 0.35;
+      const e = Math.sin(s * 0.8 + i * 1.3) * 0.5;
+      const d = core * (0.55 + 0.2 * Math.sin(s * 1.7 + i * 2.1)) * (1 + mid * 0.6);
+      fluid.addBall(C + Math.cos(a) * Math.cos(e) * d, C + Math.sin(e) * d * (1 + rise * 0.6), C + Math.sin(a) * Math.cos(e) * d, rad(core * 0.62), 12);
     }
-    // Column climbing toward the magnet (centre of the sphere), mushroom cap on top.
-    const top = 0.22 + rise * 0.34;
-    const n = 5;
-    for (let i = 1; i <= n; i++) {
-      const k = i / n;
-      const wob = (Math.sin(s * 2.3 + k * 5) * 0.025 + Math.sin(s * 5.1 - k * 3) * 0.01) * (0.5 + mid);
-      fluid.addBall(0.5 + wob + sw * (1 - k), 0.2 + (top - 0.2) * k, 0.52 + wob * 0.6, rad(0.05 + rise * 0.02 - k * 0.012), 12);
+    // Bass pulls a column up and down out of the core.
+    for (const dir of [1, -1]) {
+      for (let i = 1; i <= 3; i++) {
+        const k = i / 3;
+        const wob = Math.sin(s * 2.3 + k * 5 + dir) * 0.02 * (0.5 + mid);
+        fluid.addBall(C + wob, C + dir * (core * 0.6 + rise * 0.12 * k), C + wob * 0.6, rad(core * (0.55 - k * 0.18)), 12);
+      }
     }
-    const cap = 0.06 + rise * 0.07;
-    // Irregular cap: a main lobe and two smaller ones that orbit it.
-    fluid.addBall(0.5 + sw * 0.3, top + 0.02, 0.52, rad(cap), 12);
-    for (let i = 0; i < 2; i++) {
-      const a = s * (0.9 + i * 0.4) + i * 2.6;
-      fluid.addBall(0.5 + Math.cos(a) * cap * 0.8, top + 0.01 - i * 0.02, 0.52 + Math.sin(a) * cap * 0.6, rad(cap * 0.62), 12);
-    }
-    // Spikes around the cap (the needles real ferrofluid grows in a strong field).
-    if (spikeLv > 0.08) {
-      const m = 10;
+    const top = C + core * 0.6 + rise * 0.12;
+    // Needle spikes all around the ball on the highs, like ferrofluid in a strong field.
+    if (spikeLv > 0.06) {
+      const m = 26;
       for (let i = 0; i < m; i++) {
-        const a = (i / m) * Math.PI * 2 + s * 0.6;
-        const el = 0.35 + 0.5 * Math.sin(i * 2.3);
-        const d = cap + 0.02 + spikeLv * 0.05 * (0.6 + 0.4 * Math.sin(s * 9 + i));
-        fluid.addBall(0.5 + Math.cos(a) * Math.cos(el) * d, top + 0.02 + Math.sin(el) * d, 0.52 + Math.sin(a) * Math.cos(el) * d, rad(0.022 + spikeLv * 0.012), 12);
+        const a = i * 2.39996 + s * 0.4; // golden-angle spread over the sphere
+        const yv = 1 - (2 * (i + 0.5)) / m;
+        const rr = Math.sqrt(1 - yv * yv);
+        for (let j = 1; j <= 3; j++) {
+          const d = core * (0.9 + j * 0.2) + spikeLv * 0.045 * j * (0.6 + 0.4 * Math.sin(s * 9 + i));
+          fluid.addBall(C + Math.cos(a) * rr * d, C + yv * d, C + Math.sin(a) * rr * d, rad((0.034 - j * 0.008) * (0.7 + spikeLv * 0.5)), 12);
+        }
       }
     }
     // Droplets: thrown off the cap on a bass hit, fall back and merge into the pool.
@@ -212,9 +175,9 @@ export function mountHeadset(
     prevB = bass;
     for (const d of drops) {
       if (!d.free) {
-        d.x = 0.5;
+        d.x = C;
         d.y = top;
-        d.z = 0.52;
+        d.z = C;
         if (hit && Math.random() < 0.5) {
           d.free = true;
           const a = Math.random() * Math.PI * 2;
@@ -226,14 +189,15 @@ export function mountHeadset(
         continue;
       }
       const dt = 1 / 60;
-      d.vy -= 1.6 * dt;
-      // Magnet pulls droplets back toward the column.
-      d.vx += (0.5 - d.x) * 2.2 * dt;
-      d.vz += (0.52 - d.z) * 2.2 * dt;
+      // Gravity plus the magnet pulling droplets back into the ball.
+      d.vy -= 0.6 * dt;
+      d.vx += (C - d.x) * 3 * dt;
+      d.vy += (C - d.y) * 3 * dt;
+      d.vz += (C - d.z) * 3 * dt;
       d.x += d.vx * dt;
       d.y += d.vy * dt;
       d.z += d.vz * dt;
-      // Stay inside the sphere.
+      // Stay inside the field.
       const dx = d.x - 0.5, dy = d.y - 0.5, dz = d.z - 0.5;
       const L = Math.hypot(dx, dy, dz);
       if (L > 0.4) {
@@ -244,7 +208,7 @@ export function mountHeadset(
         d.vy *= -0.3;
         d.vz *= -0.3;
       }
-      if (d.y < 0.22 && d.vy < 0) d.free = false;
+      if (Math.hypot(d.x - C, d.y - C, d.z - C) < core * 0.9) d.free = false;
       fluid.addBall(d.x, d.y, d.z, rad(d.r), 12);
     }
     fluid.update();
@@ -343,7 +307,7 @@ export type CupParts = {
   cup: THREE.Mesh; capRing: THREE.Mesh; capDisc: THREE.Mesh; cush: THREE.Mesh; grill: THREE.Mesh; fork: THREE.Mesh;
 };
 
-/** The Davimax headset model (band, canopy, cups, sliders, charm and bear), shared by the stage and the scroll story. */
+/** The Davimax headset model (band, canopy, cups, sliders and charm), shared by the stage and the scroll story. */
 export function buildHeadset(tex: ReturnType<typeof textures>) {
   const cups: CupParts[] = [];
   // Polished stainless steel for the frame, sliders and yokes.
@@ -371,8 +335,6 @@ export function buildHeadset(tex: ReturnType<typeof textures>) {
   const fabric = new THREE.MeshStandardMaterial({ color: 0x3c2a21, roughness: 0.95, map: tex.mesh });
   const dark = new THREE.MeshStandardMaterial({ color: 0x1c1512, roughness: 0.6, metalness: 0.2 });
   const rubber = new THREE.MeshStandardMaterial({ color: 0x2a211c, roughness: 0.85 });
-  const plush = new THREE.MeshStandardMaterial({ color: 0x534133, roughness: 1, bumpMap: tex.knit, bumpScale: 0.4 });
-  const muzzle = new THREE.MeshStandardMaterial({ color: 0x9a8875, roughness: 1 });
 
   const headset = new THREE.Group();
   const arc = (r: number, a0 = 0, a1 = Math.PI) =>
@@ -473,7 +435,7 @@ export function buildHeadset(tex: ReturnType<typeof textures>) {
     headset.add(sleeve);
   }
 
-  // Charm and bear (as in the user's reference), grouped so a scene can hide them.
+  // Charm (as in the user's reference), grouped so a scene can hide them.
   const charm = new THREE.Group();
   for (let i = 0; i < 6; i++) {
     const link = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 10, 20), metal);
@@ -490,24 +452,8 @@ export function buildHeadset(tex: ReturnType<typeof textures>) {
   tag.position.set(-2.0, -0.92, 0.36);
   charm.add(tag);
   headset.add(charm);
-  const bear = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 24), plush);
-  body.scale.set(1, 1.1, 0.9);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 24), plush);
-  head.position.y = 0.33;
-  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), muzzle);
-  snout.position.set(0, 0.3, 0.17);
-  bear.add(body, head, snout);
-  for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), plush);
-    ear.position.set(s * 0.15, 0.5, 0);
-    bear.add(ear);
-  }
-  bear.position.set(0.95, 1.74, 0.05);
-  bear.rotation.z = -0.4;
-  headset.add(bear);
 
-  return { headset, cups, metal, bear, charm };
+  return { headset, cups, metal, charm };
 }
 
 export function textures() {

@@ -70,8 +70,7 @@ export function mountHeadsetStory(
   scene.add(rim);
 
   const tex = textures();
-  const { headset, cups, bear, charm } = buildHeadset(tex);
-  bear.visible = false; // clean product silhouette for the story
+  const { headset, cups, charm } = buildHeadset(tex);
   charm.visible = false;
   headset.position.y = 0.75;
   const pivot = new THREE.Group();
