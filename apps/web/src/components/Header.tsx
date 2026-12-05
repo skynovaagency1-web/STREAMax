@@ -11,7 +11,11 @@ const NAV = [
   { href: "/browse/series", label: "Series" },
   { href: "/browse/movies", label: "Movies" },
   { href: "/browse/free", label: "Free" },
+];
+/** Highlighted with the mirror flash so creators and the team find them. */
+const SHINE = [
   { href: "/studio", label: "Creator Studio" },
+  { href: "/admin", label: "Admin" },
 ];
 
 export function Header({ switcher }: { switcher?: React.ReactNode }) {
@@ -39,6 +43,11 @@ export function Header({ switcher }: { switcher?: React.ReactNode }) {
               </Link>
             );
           })}
+          {SHINE.map((item) => (
+            <Link key={item.href} href={item.href} className="shine-link ml-1 rounded-xl px-3 py-1.5 text-sm whitespace-nowrap">
+              <span>{item.label}</span>
+            </Link>
+          ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
           {switcher}
@@ -78,6 +87,11 @@ export function Header({ switcher }: { switcher?: React.ReactNode }) {
         {NAV.map((item) => (
           <Link key={item.href} href={item.href} className="glass rounded-xl px-3 py-1.5 text-xs whitespace-nowrap">
             {item.label}
+          </Link>
+        ))}
+        {SHINE.map((item) => (
+          <Link key={item.href} href={item.href} className="shine-link rounded-xl px-3 py-1.5 text-xs whitespace-nowrap">
+            <span>{item.label}</span>
           </Link>
         ))}
       </nav>
