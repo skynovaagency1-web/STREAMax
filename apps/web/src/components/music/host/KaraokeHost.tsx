@@ -73,7 +73,7 @@ function SoundWave({ level, active }: { level: { current: number }; active: bool
   return (
     <div ref={ref} className="flex h-8 items-center gap-[3px]" aria-hidden>
       {Array.from({ length: 18 }, (_, i) => (
-        <span key={i} className="h-full w-[3px] origin-center rounded-full bg-gradient-to-t from-[#ff2d55] via-[#ff4fa3] to-[#a855f7] transition-transform duration-75" />
+        <span key={i} className="h-full w-[3px] origin-center rounded-full bg-gradient-to-t from-[#cdb69e] via-[#e3d3c1] to-[#8a7765] transition-transform duration-75" />
       ))}
     </div>
   );
@@ -316,8 +316,8 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
 
   return (
     <section className="host-stage relative mx-auto max-w-[1300px] px-4 pt-4 sm:px-8" aria-label="Karaoke host">
-      <div className="relative overflow-hidden rounded-[32px] bg-[#0b0608] text-[#fff] ring-1 ring-[#fff]/10">
-        {/* neon smoke backdrop */}
+      <div className="relative overflow-hidden rounded-[32px] bg-[#221b17] text-[#f2e6d8] ring-1 ring-[#fff]/10">
+        {/* sand smoke backdrop */}
         <div className="host-smoke pointer-events-none absolute inset-0" aria-hidden />
 
         <div className="relative grid gap-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
@@ -325,18 +325,18 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
           <div className="relative">
             <div className="relative aspect-[1312/1199] w-full overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/music/host.jpg" alt="Davi, the Davimax karaoke host" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`} />
+              <img src="/music/host.jpg" alt="Davi, the Davimax karaoke host" className={`absolute inset-0 h-full w-full object-cover [filter:grayscale(1)_sepia(0.45)_brightness(0.85)] transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`} />
               <canvas ref={canvas} className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`} aria-hidden />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b0608] to-transparent lg:hidden" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#221b17] to-transparent lg:hidden" />
             </div>
             {/* name + state */}
             <div className="absolute top-4 left-4 flex items-center gap-2">
               <span className="rounded-full border border-[#fff]/15 bg-black/40 px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] uppercase backdrop-blur-md">Davi · {ui.title}</span>
               <span
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs backdrop-blur-md ${listening ? "bg-[#a855f7]/30 text-[#fff] ring-1 ring-[#a855f7]/60" : speaking ? "bg-[#ff2d55]/30 ring-1 ring-[#ff4fa3]/60" : "bg-black/40 ring-1 ring-[#fff]/15"}`}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs backdrop-blur-md ${listening ? "bg-[#8a7765]/30 text-[#f2e6d8] ring-1 ring-[#8a7765]/60" : speaking ? "bg-[#cdb69e]/30 ring-1 ring-[#e3d3c1]/60" : "bg-black/40 ring-1 ring-[#fff]/15"}`}
                 aria-live="polite"
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${listening ? "animate-pulse bg-[#c084fc]" : speaking ? "animate-pulse bg-[#ff4fa3]" : mode === "thinking" ? "animate-ping bg-[#fff]" : "bg-emerald-400"}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${listening ? "animate-pulse bg-[#bab0a7]" : speaking ? "animate-pulse bg-[#e3d3c1]" : mode === "thinking" ? "animate-ping bg-[#fff]" : "bg-[#9a8875]"}`} />
                 {ui.states[mode]}
               </span>
             </div>
@@ -363,17 +363,17 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex rounded-full border border-[#fff]/15 bg-[#fff]/5 p-1 text-xs" role="group" aria-label="Language">
                 {(["en", "fr"] as const).map((l) => (
-                  <button key={l} data-host-control onClick={() => switchLang(l)} aria-pressed={lang === l} className={`rounded-full px-3 py-1.5 transition ${lang === l ? "bg-gradient-to-r from-[#ff2d55] to-[#a855f7] text-[#fff]" : "text-[#fff]/70 hover:text-[#fff]"}`}>
+                  <button key={l} data-host-control onClick={() => switchLang(l)} aria-pressed={lang === l} className={`rounded-full px-3 py-1.5 transition ${lang === l ? "bg-[#cdb69e] text-[#221b17]" : "text-[#f2e6d8]/70 hover:text-[#f2e6d8]"}`}>
                     {l === "en" ? "English" : "Français"}
                   </button>
                 ))}
               </div>
               <div className="flex items-center gap-1.5 text-xs">
-                {source && <span className="hidden rounded-full bg-[#fff]/5 px-2.5 py-1 whitespace-nowrap text-[#fff]/50 sm:inline">{source === "claude" ? ui.ai : ui.basic}</span>}
-                <button data-host-control onClick={toggleVoice} className="whitespace-nowrap rounded-full border border-[#fff]/15 px-3 py-1.5 text-[#fff]/80 hover:bg-[#fff]/10" aria-pressed={voiceOn}>
+                {source && <span className="hidden rounded-full bg-[#fff]/5 px-2.5 py-1 whitespace-nowrap text-[#f2e6d8]/50 sm:inline">{source === "claude" ? ui.ai : ui.basic}</span>}
+                <button data-host-control onClick={toggleVoice} className="whitespace-nowrap rounded-full border border-[#fff]/15 px-3 py-1.5 text-[#f2e6d8]/80 hover:bg-[#fff]/10" aria-pressed={voiceOn}>
                   {voiceOn ? "🔊 " + ui.voiceOn : "🔇 " + ui.voiceOff}
                 </button>
-                <button data-host-control onClick={restart} className="whitespace-nowrap rounded-full border border-[#fff]/15 px-3 py-1.5 text-[#fff]/80 hover:bg-[#fff]/10">
+                <button data-host-control onClick={restart} className="whitespace-nowrap rounded-full border border-[#fff]/15 px-3 py-1.5 text-[#f2e6d8]/80 hover:bg-[#fff]/10">
                   ↺ {ui.restart}
                 </button>
               </div>
@@ -382,7 +382,7 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
             <div ref={scroller} className="no-scrollbar mt-4 max-h-[440px] min-h-0 flex-1 space-y-3 overflow-y-auto pr-1 lg:max-h-none" aria-live="polite">
               {msgs.map((m, i) => (
                 <div key={i} className={m.role === "user" ? "flex justify-end" : ""}>
-                  <div className={`max-w-[88%] rounded-3xl px-4 py-3 text-sm leading-relaxed ${m.role === "user" ? "rounded-br-md bg-gradient-to-br from-[#ff2d55] to-[#c0267a] text-[#fff]" : "rounded-bl-md border border-[#fff]/10 bg-[#fff]/[0.06] backdrop-blur-md"}`}>
+                  <div className={`max-w-[88%] rounded-3xl px-4 py-3 text-sm leading-relaxed ${m.role === "user" ? "rounded-br-md bg-gradient-to-br from-[#e3d3c1] to-[#cdb69e] text-[#221b17]" : "rounded-bl-md border border-[#fff]/10 bg-[#fff]/[0.06] backdrop-blur-md"}`}>
                     {m.content}
                     {m.songs && m.songs.length > 0 && (
                       <ul className="mt-3 space-y-1.5">
@@ -390,10 +390,10 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
                           const ok = playable.includes(s.id);
                           return (
                             <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-[#fff]/10 bg-black/30 px-3 py-2">
-                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#ff2d55] to-[#a855f7] text-xs">♪</span>
+                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#cdb69e] to-[#6c5d50] text-xs text-[#221b17]">♪</span>
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-[13px]">{s.title}</span>
-                                <span className="block truncate text-[11px] text-[#fff]/55">
+                                <span className="block truncate text-[11px] text-[#f2e6d8]/55">
                                   {s.artist} · {fmt(s.durationSec)}
                                 </span>
                               </span>
@@ -402,7 +402,7 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
                                   🎤 {ui.sing}
                                 </button>
                               ) : (
-                                <Link href="/music/premium" className="shrink-0 rounded-full border border-[#fff]/20 px-3 py-1.5 text-xs text-[#fff]/80">
+                                <Link href="/music/premium" className="shrink-0 rounded-full border border-[#fff]/20 px-3 py-1.5 text-xs text-[#f2e6d8]/80">
                                   {ui.premium}
                                 </Link>
                               )}
@@ -414,7 +414,7 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
                     {m.links && m.links.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {m.links.map((l) => (
-                          <Link key={l.href} href={l.href} className="rounded-full border border-[#ff4fa3]/40 px-3 py-1 text-xs text-[#ffc2dc] hover:bg-[#ff4fa3]/10">
+                          <Link key={l.href} href={l.href} className="rounded-full border border-[#e3d3c1]/40 px-3 py-1 text-xs text-[#e3d3c1] hover:bg-[#e3d3c1]/10">
                             {l.label} →
                           </Link>
                         ))}
@@ -425,13 +425,13 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
               ))}
               {interim && (
                 <div className="flex justify-end">
-                  <div className="max-w-[88%] rounded-3xl rounded-br-md border border-dashed border-[#c084fc]/60 px-4 py-3 text-sm text-[#fff]/80 italic">{interim}</div>
+                  <div className="max-w-[88%] rounded-3xl rounded-br-md border border-dashed border-[#bab0a7]/60 px-4 py-3 text-sm text-[#f2e6d8]/80 italic">{interim}</div>
                 </div>
               )}
               {mode === "thinking" && (
                 <div className="flex gap-1 px-2 py-2" aria-hidden>
                   {[0, 1, 2].map((k) => (
-                    <span key={k} className="h-2 w-2 animate-bounce rounded-full bg-[#ff4fa3]" style={{ animationDelay: `${k * 120}ms` }} />
+                    <span key={k} className="h-2 w-2 animate-bounce rounded-full bg-[#e3d3c1]" style={{ animationDelay: `${k * 120}ms` }} />
                   ))}
                 </div>
               )}
@@ -439,13 +439,13 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
 
             <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
               {ui.chips.map((c) => (
-                <button key={c} data-host-control onClick={() => void send(c)} className="shrink-0 rounded-full border border-[#fff]/15 bg-[#fff]/5 px-3 py-1.5 text-xs text-[#fff]/85 hover:border-[#ff4fa3]/60 hover:bg-[#ff4fa3]/10">
+                <button key={c} data-host-control onClick={() => void send(c)} className="shrink-0 rounded-full border border-[#fff]/15 bg-[#fff]/5 px-3 py-1.5 text-xs text-[#f2e6d8]/85 hover:border-[#e3d3c1]/60 hover:bg-[#e3d3c1]/10">
                   {c}
                 </button>
               ))}
             </div>
 
-            {notice && <p className="mt-2 rounded-2xl bg-[#ff2d55]/15 px-3 py-2 text-xs text-[#ffc2cf]">{notice}</p>}
+            {notice && <p className="mt-2 rounded-2xl bg-[#cdb69e]/15 px-3 py-2 text-xs text-[#f2e6d8]">{notice}</p>}
 
             <form
               className="mt-3 flex items-center gap-2"
@@ -458,7 +458,7 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
                 type="button"
                 data-host-control
                 onClick={speaking ? interrupt : talk}
-                className={`host-mic relative grid h-14 w-14 shrink-0 place-items-center rounded-full text-[#fff] ${listening ? "is-listening" : ""}`}
+                className={`host-mic relative grid h-14 w-14 shrink-0 place-items-center rounded-full text-[#f2e6d8] ${listening ? "is-listening" : ""}`}
                 aria-label={speaking ? ui.stop : listening ? ui.stop : ui.talk}
                 title={speaking ? ui.stop : ui.talk}
               >
@@ -477,7 +477,7 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={ui.placeholder}
-                className="min-w-0 flex-1 rounded-full border border-[#fff]/15 bg-[#fff]/[0.06] px-5 py-3.5 text-sm text-[#fff] outline-none placeholder:text-[#fff]/40 focus:border-[#ff4fa3]/70"
+                className="min-w-0 flex-1 rounded-full border border-[#fff]/15 bg-[#fff]/[0.06] px-5 py-3.5 text-sm text-[#f2e6d8] outline-none placeholder:text-[#f2e6d8]/40 focus:border-[#e3d3c1]/70"
                 aria-label={ui.placeholder}
                 maxLength={500}
               />
