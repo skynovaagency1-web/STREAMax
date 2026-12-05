@@ -1,6 +1,7 @@
 "use client";
 
 import type { HostLang } from "./types";
+import { IDLE, REST, mix, timeline, type Key, type Shape } from "./visemes";
 
 /* Voice in and out, using the browser's own speech engines (free, no keys).
  * Speech-to-text: Web Speech API (Chrome, Edge, Safari). Text-to-speech: speechSynthesis.
@@ -40,25 +41,49 @@ export const canSpeak = () => typeof window !== "undefined" && "speechSynthesis"
 export const canListen = () =>
   typeof window !== "undefined" && Boolean((window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition);
 
-/** Speaks text. `mouth.current` gets a 0..1 openness value every frame until the speech ends. */
-export function speak(text: string, lang: HostLang, mouth: { current: number }, voice: SpeechSynthesisVoice | null, onEnd: () => void) {
+/**
+ * Speaks text. `mouth.current` gets a 0..1 level and `shape.current` the lip shape every frame,
+ * following a letter-by-letter viseme timeline that re-aligns on each spoken word.
+ */
+export function speak(
+  text: string,
+  lang: HostLang,
+  mouth: { current: number },
+  voice: SpeechSynthesisVoice | null,
+  onEnd: () => void,
+  shape?: { current: Shape },
+) {
   const s = window.speechSynthesis;
   s.cancel();
   // Speak sentence by sentence: long utterances get cut off in some browsers.
   const parts = text.match(/[^.!?…]+[.!?…]*\s*/g) ?? [text];
+  const rate = lang === "fr" ? 1.04 : 1.02;
   let stopped = false;
-  let wordAt = 0;
-  let speaking = false;
   let raf = 0;
-  const t0 = performance.now();
+  let keys: Key[] = [];
+  let startAt = 0; // timeline origin (ms, performance.now)
+  let speaking = false;
+  let gotBoundary = false;
+  let cur: Shape = { ...IDLE };
+
   const tick = () => {
-    const t = (performance.now() - t0) / 1000;
-    if (speaking) {
-      // syllables at about 5.5 per second, louder just after a word starts
-      const syll = Math.abs(Math.sin(t * Math.PI * 5.5));
-      const accent = Math.max(0, 1 - (performance.now() - wordAt) / 260);
-      mouth.current = Math.min(1, 0.2 + syll * 0.55 + accent * 0.35);
-    } else mouth.current *= 0.8;
+    let target: Shape = speaking ? REST : IDLE;
+    if (speaking && keys.length) {
+      const el = performance.now() - startAt;
+      let k = 0;
+      while (k < keys.length - 1 && keys[k + 1].t <= el) k++;
+      const a = keys[k];
+      const b = keys[Math.min(k + 1, keys.length - 1)];
+      const span = Math.max(1, b.t - a.t);
+      const f = Math.min(1, Math.max(0, (el - a.t) / span));
+      // hold each shape, then blend into the next over the last 40% (coarticulation)
+      target = mix(a.s, b.s, Math.max(0, (f - 0.6) / 0.4));
+      if (!gotBoundary && el > keys[keys.length - 1].t) target = REST; // voice slower than estimate
+    }
+    // lips move fast but not instantly (~50 ms)
+    cur = mix(cur, target, 0.42);
+    if (shape) shape.current = cur;
+    mouth.current = Math.min(1, cur.open * 0.9 + cur.round * 0.3 + (speaking ? 0.1 : 0));
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
@@ -66,22 +91,32 @@ export function speak(text: string, lang: HostLang, mouth: { current: number }, 
   const finish = () => {
     cancelAnimationFrame(raf);
     mouth.current = 0;
+    if (shape) shape.current = { ...IDLE };
     onEnd();
   };
   let i = 0;
   const next = () => {
     if (stopped) return;
     if (i >= parts.length) return finish();
-    const u = new SpeechSynthesisUtterance(parts[i++].trim());
+    const part = parts[i++].trim();
+    const u = new SpeechSynthesisUtterance(part);
     u.lang = voice?.lang ?? LOCALE[lang];
     if (voice) u.voice = voice;
-    u.rate = lang === "fr" ? 1.04 : 1.02;
+    u.rate = rate;
     u.pitch = 0.92;
     u.onstart = () => {
+      keys = timeline(part, rate);
+      startAt = performance.now();
       speaking = true;
-      wordAt = performance.now();
+      gotBoundary = false;
     };
-    u.onboundary = () => (wordAt = performance.now());
+    // Re-align: jump the timeline to the word the voice has just started.
+    u.onboundary = (e) => {
+      if (e.name && e.name !== "word") return;
+      gotBoundary = true;
+      const key = keys.find((k) => k.char >= e.charIndex);
+      if (key) startAt = performance.now() - key.t;
+    };
     u.onend = () => {
       speaking = false;
       next();
@@ -97,6 +132,38 @@ export function speak(text: string, lang: HostLang, mouth: { current: number }, 
     stopped = true;
     s.cancel();
     cancelAnimationFrame(raf);
+    mouth.current = 0;
+    if (shape) shape.current = { ...IDLE };
+  };
+}
+
+/** Lip-syncs text without sound (voice off): same timeline, estimated timing. */
+export function mime(text: string, mouth: { current: number }, shape: { current: Shape }, onEnd: () => void) {
+  const keys = timeline(text, 1.05);
+  const start = performance.now();
+  let raf = 0;
+  let cur: Shape = { ...IDLE };
+  const tick = () => {
+    const el = performance.now() - start;
+    if (el > keys[keys.length - 1].t + 150) {
+      shape.current = { ...IDLE };
+      mouth.current = 0;
+      return onEnd();
+    }
+    let k = 0;
+    while (k < keys.length - 1 && keys[k + 1].t <= el) k++;
+    const a = keys[k];
+    const b = keys[Math.min(k + 1, keys.length - 1)];
+    const f = Math.min(1, Math.max(0, (el - a.t) / Math.max(1, b.t - a.t)));
+    cur = mix(cur, mix(a.s, b.s, Math.max(0, (f - 0.6) / 0.4)), 0.42);
+    shape.current = cur;
+    mouth.current = Math.min(1, cur.open * 0.9 + cur.round * 0.3 + 0.1);
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => {
+    cancelAnimationFrame(raf);
+    shape.current = { ...IDLE };
     mouth.current = 0;
   };
 }

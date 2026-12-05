@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WELCOME, localReply } from "@/lib/host/brain";
 import type { HostLang, HostLink, HostReply, HostSong } from "@/lib/host/types";
-import { canListen, canSpeak, listen, pickVoice, speak } from "@/lib/host/voice";
+import { canListen, canSpeak, listen, mime, pickVoice, speak } from "@/lib/host/voice";
+import { IDLE, type Shape } from "@/lib/host/visemes";
 import type { HostMode } from "./hostAvatar3d";
 
 type Msg = { role: "user" | "assistant"; content: string; songs?: HostSong[]; links?: HostLink[] };
@@ -99,6 +100,7 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const mouth = useRef(0);
+  const shape = useRef<Shape>({ ...IDLE });
   const micLevel = useRef(0);
   const modeRef = useRef<HostMode>("welcome");
   const stopSpeech = useRef<(() => void) | null>(null);
@@ -143,7 +145,7 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
       .then((m) => {
         if (off) return;
         try {
-          dispose = m.mountHost(el, "/music/host.jpg", { mouth, mode: modeRef }, { reduce, onReady: () => setReady(true) });
+          dispose = m.mountHost(el, "/music/host.jpg", { mouth, shape, mode: modeRef }, { reduce, onReady: () => setReady(true) });
         } catch {
           /* no WebGL: the still photo below stays */
         }
@@ -163,33 +165,28 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
     (text: string, l: HostLang) => {
       stopSpeech.current?.();
       if (!voiceOn || !canSpeak()) {
-        // no voice: still animate the mouth briefly so the host feels alive
+        // voice off: lip-sync the text silently so the host still "talks"
         setMode("speaking");
-        const words = text.split(/\s+/).length;
-        let t = 0;
-        const iv = setInterval(() => {
-          t += 0.05;
-          mouth.current = 0.25 + Math.abs(Math.sin(t * 17)) * 0.5;
-        }, 50);
-        const end = setTimeout(() => {
-          clearInterval(iv);
-          mouth.current = 0;
-          setMode("idle");
-        }, Math.min(6000, words * 280));
-        stopSpeech.current = () => {
-          clearInterval(iv);
-          clearTimeout(end);
-          mouth.current = 0;
-        };
+        stopSpeech.current = mime(text, mouth, shape, () => {
+          stopSpeech.current = null;
+          if (modeRef.current === "speaking") setMode("idle");
+        });
         return;
       }
       setMode("speaking");
       void pickVoice(l).then((v) => {
         voice.current = v;
-        stopSpeech.current = speak(text, l, mouth, v, () => {
-          stopSpeech.current = null;
-          if (modeRef.current === "speaking") setMode("idle");
-        });
+        stopSpeech.current = speak(
+          text,
+          l,
+          mouth,
+          v,
+          () => {
+            stopSpeech.current = null;
+            if (modeRef.current === "speaking") setMode("idle");
+          },
+          shape,
+        );
       });
     },
     [voiceOn],
