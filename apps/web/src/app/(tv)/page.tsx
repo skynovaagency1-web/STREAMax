@@ -1,6 +1,8 @@
 import { ROWS, TITLES, publicTitle, ratingAllowed, rowTitles, type Title } from "@davimax/core";
 import { getParental } from "@/lib/parental";
 import { TvCover } from "@/components/tv/TvCover";
+import { TvLanding } from "@/components/tv/TvLanding";
+import { img } from "@/lib/img";
 import { Collections, Programme, Shelf } from "@/components/tv/Programme";
 import { CreatorBanner } from "@/components/CreatorBanner";
 
@@ -21,8 +23,17 @@ export default async function HomePage() {
   const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date());
   const still = (list: Title[], k = 0) => list[k]?.artwork.backdrop ?? list[k]?.artwork.poster;
 
+  const stills = unique([...classics, ...shorts, ...cover])
+    .map((t) => t.artwork.backdrop ?? t.artwork.poster)
+    .filter((u): u is string => Boolean(u))
+    .map((u) => img(u)!)
+    .filter((u) => u.startsWith("/")) // same-origin only, so the 3D film strip can draw them
+    .slice(0, 8);
+  const count = ok(TITLES).length;
+
   return (
     <div className="space-y-20 pb-10 sm:space-y-28">
+      <TvLanding stills={stills} count={count} />
       <TvCover titles={cover} date={date} />
       <Programme n={1} titles={programme} />
       <Collections
