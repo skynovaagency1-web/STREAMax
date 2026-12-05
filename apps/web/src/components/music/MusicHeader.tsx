@@ -10,6 +10,7 @@ const NAV = [
   { href: "/music", label: "For you", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" },
   { href: "/music/search", label: "Search", icon: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm9 16-4-4" },
   { href: "/music/library", label: "Library", icon: "M5 4v16M9 4v16M13 5l5 15" },
+  { href: "/music/karaoke", label: "Karaoke", icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-6 8a6 6 0 0 0 12 0M12 17v4" },
   { href: "/music/me", label: "Me", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" },
   { href: "/music/premium", label: "Premium", icon: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7Z" },
 ];
@@ -37,7 +38,7 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
             <Logo product="Music" />
           </Link>
           <LensNav label="Music" activeKey={here} className="glass no-scrollbar mx-auto hidden items-center gap-1 rounded-full p-1.5 md:flex">
-            {NAV.slice(0, 3).map((n) => {
+            {NAV.slice(0, 4).map((n) => {
               const active = isActive(here, n.href);
               return (
                 <Link
@@ -76,7 +77,7 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
         activeKey={here}
         className="glass fixed! inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-t-[40px] rounded-b-[24px] px-2 pt-3 pb-2 md:hidden"
       >
-        {NAV.map((n) => {
+        {NAV.filter((n) => n.href !== "/music/premium").map((n) => {
           const active = isActive(here, n.href);
           return (
             <Link

@@ -22,3 +22,6 @@ export function img(url: string | undefined): string | undefined {
   }
   return url;
 }
+
+/** Same relay, for audio we need to decode in the browser (karaoke backing tracks). */
+export const relay = img;
