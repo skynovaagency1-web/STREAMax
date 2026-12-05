@@ -791,3 +791,18 @@ html[data-dark-hero] [data-theme="music"] header .shine-link.on-light > span {
 .host-mic.is-listening::after { animation: host-ring 1.2s ease-out infinite; }
 @keyframes host-ring { from { border-color: rgba(227,211,193,0.9); transform: scale(0.95); } to { border-color: rgba(227,211,193,0); transform: scale(1.35); } }
 @media (prefers-reduced-motion: reduce) { .host-smoke, .host-mic.is-listening::after { animation: none; } }
+
+/* TV home: Trending curved wall over still water (sand palette) */
+.trend-room { background: radial-gradient(90% 70% at 50% 0%, #3a2f28 0%, #221b17 55%, #130f0d 100%); }
+.trend-moon { background: radial-gradient(circle at 45% 60%, #e3d3c1 0%, #9a8875 32%, #534133 58%, transparent 72%); opacity: .55; filter: blur(1px); }
+.trend-panel { box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
+.trend-reflect { transform: scaleY(-1); opacity: .45; filter: url(#trend-ripple) blur(.6px) saturate(.7);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 75%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 75%); }
+.trend-water { background:
+  linear-gradient(to bottom, transparent, rgba(19,15,13,.35) 35%, rgba(19,15,13,.85)),
+  repeating-linear-gradient(178deg, rgba(227,211,193,.05) 0 2px, transparent 2px 14px);
+  animation: trend-shimmer 7s ease-in-out infinite alternate; }
+@keyframes trend-shimmer { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 0 28px; } }
+.trend-orb { background: radial-gradient(circle at 40% 35%, #f2e6d8, #cdb69e 45%, rgba(205,182,158,0) 72%); box-shadow: 0 0 24px 6px rgba(227,211,193,.35); animation: trend-bob 6s ease-in-out infinite; }
+@keyframes trend-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .trend-water, .trend-orb { animation: none; } }

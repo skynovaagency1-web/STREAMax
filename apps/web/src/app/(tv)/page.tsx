@@ -1,9 +1,10 @@
 import { ROWS, TITLES, publicTitle, ratingAllowed, rowTitles, type Title } from "@davimax/core";
 import { getParental } from "@/lib/parental";
-import { TvCover } from "@/components/tv/TvCover";
 import { TvLanding } from "@/components/tv/TvLanding";
 import { img } from "@/lib/img";
-import { Collections, Programme, Shelf } from "@/components/tv/Programme";
+import { TvLane } from "@/components/tv/TvLane";
+import { TV_TABS } from "@/components/tv/tabs";
+import { TrendingWall } from "@/components/tv/TrendingWall";
 import { CreatorBanner } from "@/components/CreatorBanner";
 
 /** Only titles with real artwork are shown on the home page (no generated placeholder posters). */
@@ -19,9 +20,7 @@ export default async function HomePage() {
   const classics = row("classics");
   const shorts = row("shorts");
   const series = row("series");
-  const programme = unique([...row("trending"), ...classics, ...shorts]).filter((t) => !cover.slice(0, 1).some((c) => c.id === t.id)).slice(0, 10);
-  const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date());
-  const still = (list: Title[], k = 0) => list[k]?.artwork.backdrop ?? list[k]?.artwork.poster;
+  const lane = unique([...cover, ...row("trending"), ...classics, ...series, ...shorts]);
 
   const stills = unique([...classics, ...shorts, ...cover])
     .map((t) => t.artwork.backdrop ?? t.artwork.poster)
@@ -34,18 +33,16 @@ export default async function HomePage() {
   return (
     <div className="space-y-20 pb-10 sm:space-y-28">
       <TvLanding stills={stills} count={count} />
-      <TvCover titles={cover} date={date} />
-      <Programme n={1} titles={programme} />
-      <Collections
-        n={2}
-        items={[
-          { label: "The silent era", line: "Méliès to Murnau, 1902 to 1927. Restored prints, no subscription.", href: "/browse/classics", image: still(classics, 1), count: classics.length },
-          { label: "Open movies", line: "Short films from the Blender Studio, released under Creative Commons.", href: "/browse/shorts", image: still(shorts, 2), count: shorts.length },
-          { label: "Series", line: "Feuillade's serial and other episodes to watch in order.", href: "/browse/series", image: still(series), count: series.length },
-        ]}
+      <TvLane
+        label="Your video"
+        eyebrow="Davimax TV · Tonight"
+        heading="h2"
+        titles={lane}
+        tabs={[{ href: "/", label: "For you", icon: "you" }, ...TV_TABS]}
+        current=""
+        verticalWheel={false}
       />
-      <Shelf n={3} title="Silent classics" note="Public-domain films, free with ads." titles={classics} href="/browse/classics" />
-      <Shelf n={4} title="Animated & sci-fi shorts" titles={shorts} href="/browse/shorts" />
+      <TrendingWall titles={unique([...row("trending"), ...classics, ...shorts])} />
       <CreatorBanner />
     </div>
   );

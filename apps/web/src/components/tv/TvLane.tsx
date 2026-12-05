@@ -6,7 +6,8 @@ import { formatPrice, ratingInfo, type Title } from "@davimax/core";
 import { KeyArt } from "@/components/KeyArt";
 import { credits } from "./credits";
 
-export type LaneTab = { href: string; label: string; icon: "you" | "new" | "film" | "series" | "free" | "classic" };
+import type { LaneTab } from "./tabs";
+export type { LaneTab };
 
 const ICONS: Record<LaneTab["icon"], React.ReactNode> = {
   you: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />,
@@ -44,7 +45,25 @@ function access(t: Title) {
  * with a play overlay, and the rest of the row receding into the distance on the right.
  * Arrow keys, wheel, swipe or a click move the focus.
  */
-export function TvLane({ label, titles, tabs, current }: { label: string; titles: Title[]; tabs: LaneTab[]; current: string }) {
+
+export function TvLane({
+  label,
+  titles,
+  tabs,
+  current,
+  eyebrow = "Davimax TV · Browse",
+  heading: H = "h1",
+  verticalWheel = true,
+}: {
+  label: string;
+  titles: Title[];
+  tabs: LaneTab[];
+  current: string;
+  eyebrow?: string;
+  heading?: "h1" | "h2";
+  /** false on pages that scroll on: only horizontal / shift-wheel moves the row. */
+  verticalWheel?: boolean;
+}) {
   const [q, setQ] = useState("");
   const [i, setI] = useState(0);
   const list = useMemo(() => {
@@ -75,7 +94,8 @@ export function TvLane({ label, titles, tabs, current }: { label: string; titles
     let acc = 0, last = 0, sx = 0;
     const wheel = (e: WheelEvent) => {
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.shiftKey && Math.abs(e.deltaY) < 4) return;
+      const vertical = Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.shiftKey;
+      if (vertical && (!verticalWheel || Math.abs(e.deltaY) < 4)) return;
       e.preventDefault();
       acc += d;
       const now = performance.now();
@@ -98,7 +118,7 @@ export function TvLane({ label, titles, tabs, current }: { label: string; titles
       el.removeEventListener("touchstart", down);
       el.removeEventListener("touchend", up);
     };
-  }, [go]);
+  }, [go, verticalWheel]);
 
   const c = t ? credits(t) : null;
   const keywords = t ? [...t.genres, ...(t.director ? [t.director] : []), String(t.year)] : [];
@@ -109,8 +129,8 @@ export function TvLane({ label, titles, tabs, current }: { label: string; titles
         {/* top bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 px-6 pt-6 sm:px-10 sm:pt-8">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.25em] text-[#bab0a7] uppercase">Davimax TV · Browse</p>
-            <h1 className="mt-1 font-display text-4xl leading-none text-[#f2e6d8] sm:text-5xl">{label}</h1>
+            <p className="font-mono text-[10px] tracking-[0.25em] text-[#bab0a7] uppercase">{eyebrow}</p>
+            <H className="mt-1 font-display text-4xl leading-none text-[#f2e6d8] sm:text-5xl">{label}</H>
           </div>
           <label className="flex w-full items-center gap-2 rounded-full border border-[#cdb69e]/25 bg-[#f2e6d8]/[0.04] px-4 py-2.5 text-sm text-[#e3d3c1] sm:w-72">
             <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 opacity-70" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
