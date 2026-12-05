@@ -49,7 +49,7 @@ function openMovie(t: {
       from: colors[0],
       to: colors[1],
       poster: img(archiveId, poster, 500),
-      backdrop: img(archiveId, backdrop ?? poster, 1600),
+      backdrop: img(archiveId, backdrop ?? poster, 1280),
     },
   };
 }

@@ -38,7 +38,7 @@ function classic(
       from: colors[0],
       to: colors[1],
       poster: still(stillFile, 500),
-      backdrop: still(stillFile, 1600),
+      backdrop: still(stillFile, 1280),
     },
   };
 }
