@@ -18,7 +18,7 @@ const FRAG = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D map;
-uniform float t, mouth, blink, nod, gesture, breathe, listen, speak;
+uniform float t, mouth, blink, nod, gesture, breathe, listen, speak, mOpen, mClose, mRound, mWide;
 const vec2 IMG = vec2(1312.0, 1199.0);
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -46,13 +46,28 @@ void main() {
   float headM = (1.0 - smoothstep(0.82, 1.0, ell(P, vec2(605.0, 265.0), vec2(250.0, 275.0)))) * keep;
   src = mix(src, rot(src, vec2(650.0, 540.0), -nod), headM);
 
-  // jaw drop: lower lip, teeth and beard slide down, the gap between the teeth stretches
-  float jx = smoothstep(512.0, 545.0, P.x) * (1.0 - smoothstep(700.0, 750.0, P.x));
-  float jy = smoothstep(334.0, 354.0, P.y) * (1.0 - smoothstep(455.0, 525.0, P.y));
-  src.y -= mouth * 14.0 * jx * jy * keep;
-  // corners widen slightly when the mouth opens
-  float cm = (1.0 - smoothstep(0.6, 1.0, ell(P, vec2(590.0, 338.0), vec2(80.0, 26.0)))) * keep;
-  src.x += (src.x - 590.0) * -0.06 * mouth * cm;
+  // ---- lips, in a frame aligned with the tilted mouth (x along the lips, y down across them)
+  vec2 MC = vec2(590.0, 329.0);
+  float MA = 0.255; // the mouth line rises 15 degrees to the right
+  vec2 m = rot(src, MC, MA) - MC;
+  vec2 sm = m;
+  float wx = 1.0 - smoothstep(50.0, 74.0, abs(m.x));
+  float lipZone = wx * (1.0 - smoothstep(42.0, 62.0, abs(m.y))) * keep;
+  // closed lips (m, b, p): the upper lip slides down and the lower lip up over the teeth
+  float up = 1.0 - smoothstep(0.0, 46.0, -m.y);
+  float dn = 1.0 - smoothstep(0.0, 50.0, m.y);
+  float closeAmt = clamp(mClose + mRound * 0.35, 0.0, 1.0);
+  sm.y += m.y < 0.0 ? -closeAmt * 16.0 * up : closeAmt * 14.0 * dn;
+  // rounded lips (o, u, w): narrower mouth, pushed forward; spread lips (i, e): wider
+  sm.x *= 1.0 + mRound * 0.4 - mWide * 0.1;
+  sm.y *= 1.0 + mRound * 0.15;
+  sm = mix(m, sm, lipZone);
+  src = rot(sm + MC, MC, -MA);
+
+  // jaw drop (a, o): lower lip, teeth and beard slide down; the dark gap between the teeth opens
+  float jx = smoothstep(505.0, 540.0, P.x) * (1.0 - smoothstep(705.0, 760.0, P.x));
+  float jy = smoothstep(5.0, 12.0, m.y) * (1.0 - smoothstep(470.0, 540.0, P.y));
+  src.y -= mOpen * 18.0 * jx * jy * keep;
 
   // blinks: pull the upper eyelid skin down over each eye
   float e1 = 1.0 - smoothstep(0.55, 1.0, ell(P, vec2(495.0, 246.0), vec2(36.0, 17.0)));
@@ -83,7 +98,10 @@ void main() {
 }
 `;
 
-export function mountHost(canvas: HTMLCanvasElement, src: string, live: { mouth: { current: number }; mode: { current: HostMode } }, opts: { reduce: boolean; onReady: () => void }) {
+export function mountHost(
+  canvas: HTMLCanvasElement,
+  src: string,
+  live: { mouth: { current: number }; shape: { current: { open: number; close: number; round: number; wide: number } }; mode: { current: HostMode } }, opts: { reduce: boolean; onReady: () => void }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const scene = new THREE.Scene();
@@ -98,6 +116,10 @@ export function mountHost(canvas: HTMLCanvasElement, src: string, live: { mouth:
     breathe: { value: 0 },
     listen: { value: 0 },
     speak: { value: 0 },
+    mOpen: { value: 0 },
+    mClose: { value: 0 },
+    mRound: { value: 0 },
+    mWide: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
@@ -171,6 +193,11 @@ export function mountHost(canvas: HTMLCanvasElement, src: string, live: { mouth:
 
     uniforms.t.value = opts.reduce ? 0 : t;
     uniforms.mouth.value = mouthS;
+    const sh = live.shape.current;
+    uniforms.mOpen.value = opts.reduce ? 0 : sh.open;
+    uniforms.mClose.value = opts.reduce ? 0 : sh.close;
+    uniforms.mRound.value = opts.reduce ? 0 : sh.round;
+    uniforms.mWide.value = opts.reduce ? 0 : sh.wide;
     uniforms.blink.value = opts.reduce ? 0 : blink;
     uniforms.nod.value = nodS;
     uniforms.gesture.value = gestS;
