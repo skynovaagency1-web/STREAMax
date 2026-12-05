@@ -47,100 +47,7 @@ export function mountHeadset(
 
   // ---------- Headset ----------
   const tex = textures();
-  const metal = new THREE.MeshPhysicalMaterial({ color: 0xe8dccd, metalness: 1, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-  const shell = new THREE.MeshPhysicalMaterial({ color: 0xcdb69e, metalness: 0.15, roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.25 });
-  const knit = new THREE.MeshStandardMaterial({ color: 0xd9c8b4, roughness: 0.95, map: tex.knit, bumpMap: tex.knit, bumpScale: 0.6 });
-  const leather = new THREE.MeshPhysicalMaterial({
-    color: 0x8a7765, roughness: 0.6, normalMap: tex.leather, normalScale: new THREE.Vector2(0.35, 0.35),
-    sheen: 0.4, sheenColor: new THREE.Color(0xe3d3c1),
-  });
-  const cushion = new THREE.MeshPhysicalMaterial({
-    color: 0xe3d3c1, roughness: 0.68, normalMap: tex.leather, normalScale: new THREE.Vector2(0.25, 0.25),
-    sheen: 1, sheenColor: new THREE.Color(0xfff4e6), sheenRoughness: 0.5,
-  });
-  const fabric = new THREE.MeshStandardMaterial({ color: 0x3c2a21, roughness: 0.95, map: tex.mesh });
-  const plush = new THREE.MeshStandardMaterial({ color: 0x534133, roughness: 1, bumpMap: tex.knit, bumpScale: 0.4 });
-  const muzzle = new THREE.MeshStandardMaterial({ color: 0x9a8875, roughness: 1 });
-
-  const headset = new THREE.Group();
-  const arc = (r: number) =>
-    new THREE.CatmullRomCurve3(Array.from({ length: 33 }, (_, i) => new THREE.Vector3(Math.cos((i / 32) * Math.PI) * r, Math.sin((i / 32) * Math.PI) * r, 0)));
-  const band = new THREE.Mesh(new THREE.TubeGeometry(arc(1.78), 160, 0.17, 32), knit);
-  band.scale.z = 1.6;
-  headset.add(band);
-  const pad = new THREE.Mesh(new THREE.TubeGeometry(arc(1.58), 160, 0.11, 24), leather);
-  pad.scale.z = 1.7;
-  headset.add(pad);
-
-  // Rounded cup shell from a lathe profile.
-  const profile = [
-    [0.0, 0.3], [0.45, 0.29], [0.7, 0.24], [0.84, 0.14], [0.9, 0.02], [0.9, -0.14], [0.86, -0.2],
-  ].map(([r, y]) => new THREE.Vector2(r, y));
-  const cupGeo = new THREE.LatheGeometry(profile, 96);
-  for (const side of [-1, 1]) {
-    const g = new THREE.Group();
-    g.position.set(side * 1.98, -1.55, 0);
-    const cup = new THREE.Mesh(cupGeo, shell);
-    cup.rotation.z = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-    g.add(cup);
-    const capRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 16, 96), metal);
-    capRing.rotation.y = Math.PI / 2;
-    capRing.position.x = side * 0.27;
-    g.add(capRing);
-    const capDisc = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64), metal);
-    capDisc.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
-    capDisc.position.x = side * 0.3;
-    g.add(capDisc);
-    const cush = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.27, 48, 96), cushion);
-    cush.rotation.y = Math.PI / 2;
-    cush.scale.z = 0.8;
-    cush.position.x = side * -0.33;
-    g.add(cush);
-    const grill = new THREE.Mesh(new THREE.CircleGeometry(0.5, 64), fabric);
-    grill.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-    grill.position.x = side * -0.24;
-    g.add(grill);
-    const fork = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.055, 16, 64, Math.PI), metal);
-    fork.rotation.y = Math.PI / 2;
-    g.add(fork);
-    headset.add(g);
-    const slider = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.5, 8, 24), metal);
-    slider.position.set(side * 1.79, -0.3, 0);
-    headset.add(slider);
-  }
-
-  // Charm and bear (as in the user's reference)
-  for (let i = 0; i < 6; i++) {
-    const link = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 10, 20), metal);
-    link.position.set(-2.0, -0.2 - i * 0.1, 0.33);
-    link.rotation.y = i % 2 ? Math.PI / 2 : 0;
-    headset.add(link);
-  }
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 48), [
-    metal,
-    new THREE.MeshStandardMaterial({ map: tex.tag, roughness: 0.4 }),
-    metal,
-  ]);
-  tag.rotation.x = Math.PI / 2;
-  tag.position.set(-2.0, -0.92, 0.36);
-  headset.add(tag);
-  const bear = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 24), plush);
-  body.scale.set(1, 1.1, 0.9);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 24), plush);
-  head.position.y = 0.33;
-  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), muzzle);
-  snout.position.set(0, 0.3, 0.17);
-  bear.add(body, head, snout);
-  for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), plush);
-    ear.position.set(s * 0.15, 0.5, 0);
-    bear.add(ear);
-  }
-  bear.position.set(0.95, 1.66, 0.05);
-  bear.rotation.z = -0.4;
-  headset.add(bear);
-
+  const { headset, metal } = buildHeadset(tex);
   headset.position.y = 1.0;
   const pivot = new THREE.Group();
   pivot.add(headset);
@@ -431,7 +338,113 @@ function backdropTexture() {
   });
 }
 
-function textures() {
+export type CupParts = {
+  group: THREE.Group; side: number;
+  cup: THREE.Mesh; capRing: THREE.Mesh; capDisc: THREE.Mesh; cush: THREE.Mesh; grill: THREE.Mesh; fork: THREE.Mesh;
+};
+
+/** The Davimax headset model (band, pad, cups, sliders, charm and bear), shared by the stage and the scroll story. */
+export function buildHeadset(tex: ReturnType<typeof textures>) {
+  const cups: CupParts[] = [];
+  const metal = new THREE.MeshPhysicalMaterial({ color: 0xe8dccd, metalness: 1, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+  const shell = new THREE.MeshPhysicalMaterial({ color: 0xcdb69e, metalness: 0.15, roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.25 });
+  const knit = new THREE.MeshStandardMaterial({ color: 0xd9c8b4, roughness: 0.95, map: tex.knit, bumpMap: tex.knit, bumpScale: 0.6 });
+  const leather = new THREE.MeshPhysicalMaterial({
+    color: 0x8a7765, roughness: 0.6, normalMap: tex.leather, normalScale: new THREE.Vector2(0.35, 0.35),
+    sheen: 0.4, sheenColor: new THREE.Color(0xe3d3c1),
+  });
+  const cushion = new THREE.MeshPhysicalMaterial({
+    color: 0xe3d3c1, roughness: 0.68, normalMap: tex.leather, normalScale: new THREE.Vector2(0.25, 0.25),
+    sheen: 1, sheenColor: new THREE.Color(0xfff4e6), sheenRoughness: 0.5,
+  });
+  const fabric = new THREE.MeshStandardMaterial({ color: 0x3c2a21, roughness: 0.95, map: tex.mesh });
+  const plush = new THREE.MeshStandardMaterial({ color: 0x534133, roughness: 1, bumpMap: tex.knit, bumpScale: 0.4 });
+  const muzzle = new THREE.MeshStandardMaterial({ color: 0x9a8875, roughness: 1 });
+
+  const headset = new THREE.Group();
+  const arc = (r: number) =>
+    new THREE.CatmullRomCurve3(Array.from({ length: 33 }, (_, i) => new THREE.Vector3(Math.cos((i / 32) * Math.PI) * r, Math.sin((i / 32) * Math.PI) * r, 0)));
+  const band = new THREE.Mesh(new THREE.TubeGeometry(arc(1.78), 160, 0.17, 32), knit);
+  band.scale.z = 1.6;
+  headset.add(band);
+  const pad = new THREE.Mesh(new THREE.TubeGeometry(arc(1.58), 160, 0.11, 24), leather);
+  pad.scale.z = 1.7;
+  headset.add(pad);
+
+  // Rounded cup shell from a lathe profile.
+  const profile = [
+    [0.0, 0.3], [0.45, 0.29], [0.7, 0.24], [0.84, 0.14], [0.9, 0.02], [0.9, -0.14], [0.86, -0.2],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  const cupGeo = new THREE.LatheGeometry(profile, 96);
+  for (const side of [-1, 1]) {
+    const g = new THREE.Group();
+    g.position.set(side * 1.98, -1.55, 0);
+    const cup = new THREE.Mesh(cupGeo, shell);
+    cup.rotation.z = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    g.add(cup);
+    const capRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 16, 96), metal);
+    capRing.rotation.y = Math.PI / 2;
+    capRing.position.x = side * 0.27;
+    g.add(capRing);
+    const capDisc = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64), metal);
+    capDisc.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
+    capDisc.position.x = side * 0.3;
+    g.add(capDisc);
+    const cush = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.27, 48, 96), cushion);
+    cush.rotation.y = Math.PI / 2;
+    cush.scale.z = 0.8;
+    cush.position.x = side * -0.33;
+    g.add(cush);
+    const grill = new THREE.Mesh(new THREE.CircleGeometry(0.5, 64), fabric);
+    grill.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    grill.position.x = side * -0.24;
+    g.add(grill);
+    const fork = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.055, 16, 64, Math.PI), metal);
+    fork.rotation.y = Math.PI / 2;
+    g.add(fork);
+    headset.add(g);
+    cups.push({ group: g, side, cup, capRing, capDisc, cush, grill, fork });
+    const slider = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.5, 8, 24), metal);
+    slider.position.set(side * 1.79, -0.3, 0);
+    headset.add(slider);
+  }
+
+  // Charm and bear (as in the user's reference)
+  for (let i = 0; i < 6; i++) {
+    const link = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 10, 20), metal);
+    link.position.set(-2.0, -0.2 - i * 0.1, 0.33);
+    link.rotation.y = i % 2 ? Math.PI / 2 : 0;
+    headset.add(link);
+  }
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 48), [
+    metal,
+    new THREE.MeshStandardMaterial({ map: tex.tag, roughness: 0.4 }),
+    metal,
+  ]);
+  tag.rotation.x = Math.PI / 2;
+  tag.position.set(-2.0, -0.92, 0.36);
+  headset.add(tag);
+  const bear = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 24), plush);
+  body.scale.set(1, 1.1, 0.9);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 24), plush);
+  head.position.y = 0.33;
+  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), muzzle);
+  snout.position.set(0, 0.3, 0.17);
+  bear.add(body, head, snout);
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), plush);
+    ear.position.set(s * 0.15, 0.5, 0);
+    bear.add(ear);
+  }
+  bear.position.set(0.95, 1.66, 0.05);
+  bear.rotation.z = -0.4;
+  headset.add(bear);
+
+  return { headset, cups, metal, bear };
+}
+
+export function textures() {
   const knit = canvasTex(128, (g, s) => {
     g.fillStyle = "#d9c8b4";
     g.fillRect(0, 0, s, s);

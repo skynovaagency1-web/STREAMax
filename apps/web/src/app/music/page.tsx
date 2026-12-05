@@ -9,6 +9,7 @@ import { FollowButton } from "@/components/music/FollowButton";
 import { StackedCards } from "@/components/music/StackedCards";
 import { RingShowcase } from "@/components/music/RingShowcase";
 import { TRENDING, UPCOMING } from "@/lib/spotlight";
+import { HeadsetStory } from "@/components/music/HeadsetStory";
 
 export default async function MusicHome() {
   const e = await getEntitlements();
@@ -16,6 +17,8 @@ export default async function MusicHome() {
   const featuredTracks = toPlayable(TRACKS.filter((t) => t.artistId === featured.id), e);
 
   return (
+    <>
+    <HeadsetStory />
     <div className="mx-auto max-w-[1400px] space-y-14 px-4 pt-10 sm:px-8">
       {/* Centrepiece, after the reference photo: the artist floats on a sand plinth, with glass bubbles around. */}
       <section className="relative grid place-items-center pt-6 pb-4 text-center">
@@ -93,5 +96,6 @@ export default async function MusicHome() {
         </div>
       </section>
     </div>
+    </>
   );
 }
