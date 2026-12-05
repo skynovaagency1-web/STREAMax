@@ -771,3 +771,23 @@ html[data-dark-hero] [data-theme="music"] header .shine-link.on-light > span {
 .landing-canvas[data-ready="1"] { opacity: 1; }
 .landing-poster { transition: opacity 1.2s ease; }
 .landing-canvas[data-ready="1"] + .landing-poster { opacity: 0; }
+
+/* Karaoke host: neon red / pink / purple stage */
+.host-smoke {
+  background:
+    radial-gradient(60% 50% at 15% 20%, rgba(255, 45, 85, 0.28), transparent 70%),
+    radial-gradient(50% 45% at 85% 80%, rgba(168, 85, 247, 0.25), transparent 70%),
+    radial-gradient(40% 40% at 70% 10%, rgba(255, 79, 163, 0.18), transparent 70%);
+  animation: host-drift 16s ease-in-out infinite alternate;
+}
+@keyframes host-drift { from { transform: translate3d(-2%, 0, 0) scale(1.02); } to { transform: translate3d(2%, -2%, 0) scale(1.06); } }
+.host-btn { background: linear-gradient(135deg, #ff2d55, #ff4fa3 55%, #a855f7); color: #fff; box-shadow: 0 8px 24px -8px rgba(255, 45, 85, 0.7), inset 0 1px 0 rgba(255,255,255,0.35); transition: filter .2s, transform .2s; }
+.host-btn:hover { filter: brightness(1.1); }
+.host-btn:active { transform: scale(0.97); }
+.host-btn:disabled { opacity: 0.45; }
+.host-mic { background: radial-gradient(circle at 35% 30%, #ff6b8a, #ff2d55 45%, #8b1238); box-shadow: 0 0 0 1px rgba(255,255,255,0.15), 0 10px 30px -8px rgba(255, 45, 85, 0.9); }
+.host-mic::after { content: ""; position: absolute; inset: -6px; border-radius: 9999px; border: 2px solid rgba(192, 132, 252, 0); }
+.host-mic.is-listening { background: radial-gradient(circle at 35% 30%, #d8b4fe, #a855f7 45%, #581c87); }
+.host-mic.is-listening::after { animation: host-ring 1.2s ease-out infinite; }
+@keyframes host-ring { from { border-color: rgba(192,132,252,0.9); transform: scale(0.95); } to { border-color: rgba(192,132,252,0); transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .host-smoke, .host-mic.is-listening::after { animation: none; } }
