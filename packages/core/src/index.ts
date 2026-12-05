@@ -12,3 +12,4 @@ export * from "./music";
 export * from "./statements";
 export * from "./design";
 export * from "./compliance";
+export * from "./creators";

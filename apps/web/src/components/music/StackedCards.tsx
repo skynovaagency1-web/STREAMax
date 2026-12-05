@@ -51,7 +51,7 @@ export function StackedCards({ pick }: { pick: PlayableTrack }) {
       <div className={`${layer} z-30 -mt-6 bg-[#534133] pb-10 text-[#f4ebe1]`}>
         <p className="font-mono text-[11px] tracking-[0.14em] text-[#e3d3c1] uppercase">For artists</p>
         <p className="font-display mt-1 text-2xl font-semibold">Upload your music. Keep 70%.</p>
-        <Link href="/studio" className="mt-3 inline-flex items-center gap-2 text-sm underline underline-offset-4">
+        <Link href="/music/studio" className="mt-3 inline-flex items-center gap-2 text-sm underline underline-offset-4">
           Open Creator Studio
         </Link>
       </div>

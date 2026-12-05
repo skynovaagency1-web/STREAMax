@@ -107,7 +107,7 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
             </Link>
           );
         })}
-        <Link href="/studio" aria-label="Upload your music" title="Upload your music" className="relative z-[1] grid h-11 w-11 place-items-center rounded-full text-mist hover:text-white">
+        <Link href="/music/studio" aria-label="Upload your music" title="Upload your music" className="relative z-[1] grid h-11 w-11 place-items-center rounded-full text-mist hover:text-white">
           <Icon d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14" />
         </Link>
       </LensNav>
