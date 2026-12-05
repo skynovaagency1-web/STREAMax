@@ -160,10 +160,12 @@ export function KaraokeStage({
         ctx.drawImage(img, ix, h - ih, iw, ih);
         ctx.shadowBlur = 0;
       } else {
-        ctx.fillStyle = "rgba(242,230,216,0.55)";
-        ctx.font = `500 ${Math.round(14 * Math.max(1, s))}px Jost, sans-serif`;
+        // Stand-in singer: a sculpted clay figure facing the mic, singing with the voice level.
+        standIn(ctx, w, h, mx, my, t, L, reduce);
+        ctx.fillStyle = "rgba(242,230,216,0.6)";
+        ctx.font = `500 ${Math.round(12 * Math.max(1, s))}px Jost, sans-serif`;
         ctx.textAlign = "right";
-        ctx.fillText("Add your photo to step on stage", w - 24, h - 28);
+        ctx.fillText("Add your photo to take its place", w - 20, 28);
       }
 
       // Name plate.
@@ -181,4 +183,132 @@ export function KaraokeStage({
   }, [ref, level]);
 
   return <canvas ref={ref} className="h-full w-full" aria-label="Your karaoke stage" role="img" />;
+}
+
+/** Clay-figure singer (3/4 view, facing left towards the mic), shaded like a lit sculpture. */
+function standIn(ctx: CanvasRenderingContext2D, w: number, h: number, mx: number, my: number, t: number, L: number, still: boolean) {
+  const S = Math.min(w * 0.9, h) / 520;
+  const breathe = still ? 0 : Math.sin(t * 1.6) * 2 * S;
+  const bob = still ? 0 : Math.sin(t * 3.1) * L * 6 * S;
+  const cx = Math.min(w * 0.6, mx + 125 * S);
+  const base = h;
+  const lit = "#d9c4ad", mid = "#9a8875", dark = "#3c2a21";
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.45)";
+  ctx.shadowBlur = 40 * S;
+
+  // Shoulders and chest.
+  const sy = base - 150 * S + breathe;
+  const torso = ctx.createLinearGradient(cx - 170 * S, 0, cx + 170 * S, 0);
+  torso.addColorStop(0, lit);
+  torso.addColorStop(0.45, mid);
+  torso.addColorStop(1, dark);
+  ctx.fillStyle = torso;
+  ctx.beginPath();
+  ctx.moveTo(cx - 190 * S, base);
+  ctx.bezierCurveTo(cx - 185 * S, sy + 30 * S, cx - 120 * S, sy - 10 * S, cx - 40 * S, sy - 18 * S);
+  ctx.lineTo(cx + 50 * S, sy - 18 * S);
+  ctx.bezierCurveTo(cx + 130 * S, sy - 10 * S, cx + 190 * S, sy + 30 * S, cx + 200 * S, base);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Neck.
+  const ny = sy - 18 * S;
+  const neck = ctx.createLinearGradient(cx - 40 * S, 0, cx + 45 * S, 0);
+  neck.addColorStop(0, lit);
+  neck.addColorStop(1, "#6c5d50");
+  ctx.fillStyle = neck;
+  ctx.beginPath();
+  ctx.moveTo(cx - 34 * S, ny + 10 * S);
+  ctx.quadraticCurveTo(cx - 30 * S, ny - 30 * S, cx - 24 * S, ny - 52 * S + bob);
+  ctx.lineTo(cx + 34 * S, ny - 50 * S + bob);
+  ctx.quadraticCurveTo(cx + 40 * S, ny - 40 * S, cx + 44 * S, ny + 10 * S);
+  ctx.closePath();
+  ctx.fill();
+  // Shadow under the jaw.
+  ctx.fillStyle = "rgba(34,27,23,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(cx + 4 * S, ny - 44 * S + bob, 34 * S, 12 * S, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Head, tilted up towards the mic.
+  const hx = cx - 6 * S, hy = ny - 108 * S + bob;
+  const tilt = 0.2 + L * 0.08; // chin up towards the mic
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(tilt);
+  const head = ctx.createRadialGradient(-30 * S, -30 * S, 5 * S, 0, 0, 95 * S);
+  head.addColorStop(0, "#ecdcc8");
+  head.addColorStop(0.5, lit);
+  head.addColorStop(1, "#6c5d50");
+  ctx.fillStyle = head;
+  // skull + jaw + profile (nose, lips, chin) on the left side
+  ctx.beginPath();
+  ctx.moveTo(30 * S, -70 * S);
+  ctx.bezierCurveTo(-20 * S, -88 * S, -62 * S, -60 * S, -64 * S, -18 * S); // forehead
+  ctx.quadraticCurveTo(-80 * S, 4 * S, -66 * S, 10 * S); // nose
+  ctx.quadraticCurveTo(-64 * S, 22 * S, -62 * S, 26 * S); // upper lip
+  ctx.quadraticCurveTo(-60 * S, 44 * S, -48 * S, 56 * S); // chin
+  ctx.bezierCurveTo(-20 * S, 76 * S, 30 * S, 70 * S, 52 * S, 40 * S); // jaw
+  ctx.bezierCurveTo(78 * S, 6 * S, 76 * S, -50 * S, 30 * S, -70 * S); // back of head
+  ctx.fill();
+  // Mouth opens with the voice.
+  const open = 3 + L * 16;
+  ctx.fillStyle = "#2a201b";
+  ctx.beginPath();
+  ctx.ellipse(-56 * S, 32 * S, 7 * S, (open * S) / 2, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  // Closed eye and brow.
+  ctx.strokeStyle = "rgba(60,42,33,0.75)";
+  ctx.lineWidth = 2.4 * S;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(-38 * S, -14 * S, 10 * S, 0.15 * Math.PI, 0.75 * Math.PI);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-52 * S, -32 * S);
+  ctx.quadraticCurveTo(-38 * S, -40 * S, -24 * S, -34 * S);
+  ctx.stroke();
+  // Ear.
+  ctx.fillStyle = "#8a7765";
+  ctx.beginPath();
+  ctx.ellipse(22 * S, 2 * S, 10 * S, 17 * S, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  // Hair: a close crop, darker, catching the light on top.
+  const hair = ctx.createLinearGradient(-40 * S, -90 * S, 60 * S, 20 * S);
+  hair.addColorStop(0, "#6c5d50");
+  hair.addColorStop(0.4, dark);
+  hair.addColorStop(1, "#221b17");
+  ctx.fillStyle = hair;
+  ctx.beginPath();
+  ctx.moveTo(-58 * S, -34 * S);
+  ctx.bezierCurveTo(-60 * S, -80 * S, -10 * S, -96 * S, 34 * S, -78 * S);
+  ctx.bezierCurveTo(80 * S, -56 * S, 82 * S, -10 * S, 62 * S, 18 * S);
+  ctx.quadraticCurveTo(46 * S, -4 * S, 34 * S, -12 * S);
+  ctx.quadraticCurveTo(10 * S, -50 * S, -58 * S, -34 * S);
+  ctx.fill();
+  // Rim light along the profile, from the smoke glow.
+  ctx.strokeStyle = `rgba(242,230,216,${0.35 + L * 0.3})`;
+  ctx.lineWidth = 2 * S;
+  ctx.beginPath();
+  ctx.moveTo(-62 * S, -24 * S);
+  ctx.quadraticCurveTo(-80 * S, 4 * S, -66 * S, 10 * S);
+  ctx.quadraticCurveTo(-60 * S, 44 * S, -48 * S, 56 * S);
+  ctx.stroke();
+  ctx.restore();
+
+  // Sound rings from the mouth while singing.
+  if (L > 0.05) {
+    ctx.strokeStyle = `rgba(242,230,216,${Math.min(0.5, L)})`;
+    ctx.lineWidth = 1.5 * S;
+    for (let k = 0; k < 3; k++) {
+      const r = ((t * 40 + k * 18) % 54) * S + 8 * S;
+      ctx.beginPath();
+      ctx.arc(hx - 70 * S, hy + 18 * S, r, Math.PI * 0.8, Math.PI * 1.2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
