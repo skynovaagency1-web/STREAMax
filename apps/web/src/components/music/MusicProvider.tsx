@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { PlayableTrack } from "@/lib/music";
+import { HeadsetStage, INTRO_MS, audioGraphReady, preloadHeadset } from "./HeadsetStage";
 
 export interface UserPlaylist {
   id: string;
@@ -29,6 +30,10 @@ interface MusicState {
   seek: (sec: number) => void;
   volume: number;
   setVolume: (v: number) => void;
+  /** Headset intro stage, opened when a listener starts a new track. */
+  stageKey: number;
+  closeStage: () => void;
+  audioRef: React.RefObject<HTMLAudioElement | null>;
   // Library (one Davimax account: saved on the server when signed in, in this browser in demo mode)
   library: Library;
   isFollowing: (artistId: string) => boolean;
@@ -53,6 +58,15 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
   const [duration, setDuration] = useState(0);
   const [library, setLibrary] = useState<Library>(EMPTY);
   const [volume, setVolumeState] = useState(0.8);
+  const [stageKey, setStageKey] = useState(0);
+  const intro = useRef(false);
+  const fade = useRef<number | null>(null);
+
+  // Warm up the 3D headset once the page is idle.
+  useEffect(() => {
+    const id = window.setTimeout(preloadHeadset, 1500);
+    return () => window.clearTimeout(id);
+  }, []);
 
   // Load the library.
   useEffect(() => {
@@ -90,7 +104,23 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
     const a = audio.current;
     if (!a || !current?.src) return;
     a.src = current.src;
+    if (fade.current) window.clearInterval(fade.current);
+    // During the headset intro the track starts silent and fades in once the spin ends.
+    const withIntro = intro.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    intro.current = false;
+    const target = volume;
+    a.volume = withIntro ? 0 : target;
     a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    if (withIntro) {
+      const t0 = performance.now() + INTRO_MS;
+      fade.current = window.setInterval(() => {
+        const k = (performance.now() - t0) / 600;
+        if (k < 0) return;
+        a.volume = Math.min(1, k) * target;
+        if (k >= 1 && fade.current) window.clearInterval(fade.current);
+      }, 40);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.id, current?.src]);
 
   const playable = (list: PlayableTrack[]) => list.filter((t) => t.src);
@@ -109,6 +139,8 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
         value.toggle();
         return;
       }
+      intro.current = true;
+      setStageKey(Date.now());
       setQueue(list);
       setIndex(i);
     },
@@ -134,8 +166,12 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
     setVolume: (v) => {
       const x = Math.min(1, Math.max(0, v));
       setVolumeState(x);
+      if (fade.current) window.clearInterval(fade.current);
       if (audio.current) audio.current.volume = x;
     },
+    stageKey,
+    closeStage: () => setStageKey(0),
+    audioRef: audio,
     library,
     isFollowing: (id) => library.follows.includes(id),
     follow: (artistId, on) =>
@@ -187,9 +223,21 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
   return (
     <Ctx.Provider value={value}>
       {children}
+      {stageKey > 0 && current && <HeadsetStage key={stageKey} />}
       <audio
         ref={audio}
         preload="none"
+        crossOrigin="anonymous"
+        onError={(e) => {
+          // Host without CORS: play it plainly (the stage then animates without real audio data).
+          const a = e.currentTarget;
+          if (a.crossOrigin && !audioGraphReady()) {
+            a.removeAttribute("crossorigin");
+            const src = a.src;
+            a.src = src;
+            a.play().catch(() => {});
+          }
+        }}
         onTimeUpdate={(e) => setPosition(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onPause={() => setPlaying(false)}
