@@ -10,6 +10,7 @@ const NAV = [
   { href: "/music", label: "For you", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" },
   { href: "/music/search", label: "Search", icon: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm9 16-4-4" },
   { href: "/music/library", label: "Library", icon: "M5 4v16M9 4v16M13 5l5 15" },
+  { href: "/music/me", label: "Me", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" },
   { href: "/music/premium", label: "Premium", icon: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7Z" },
 ];
 
@@ -57,10 +58,10 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
               <span>Artist Studio</span>
             </Link>
             {switcher}
-            {mode === "live" && (
-              <Link href={signedIn ? "/account" : "/login"} className="glass liquid-press rounded-full px-4 py-2 text-sm">
-                {signedIn ? "Account" : "Sign in"}
-              </Link>
+            {mode === "live" && !signedIn ? (
+              <Link href="/login" className="glass liquid-press rounded-full px-4 py-2 text-sm">Sign in</Link>
+            ) : (
+              <Link href="/music/me" className="glass liquid-press hidden rounded-full px-4 py-2 text-sm whitespace-nowrap sm:inline-flex">My music</Link>
             )}
             <Link href="/music/premium" className={`liquid-press hidden rounded-full px-4 py-2 text-sm font-medium sm:inline-flex ${musicPremium ? "glass" : "liquid text-white"}`}>
               {musicPremium ? "Premium" : "Go Premium"}
@@ -73,7 +74,7 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
       <LensNav
         label="Music"
         activeKey={here}
-        className="glass fixed! inset-x-3 bottom-3 z-50 grid grid-cols-4 rounded-t-[40px] rounded-b-[24px] px-2 pt-3 pb-2 md:hidden"
+        className="glass fixed! inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-t-[40px] rounded-b-[24px] px-2 pt-3 pb-2 md:hidden"
       >
         {NAV.map((n) => {
           const active = isActive(here, n.href);
