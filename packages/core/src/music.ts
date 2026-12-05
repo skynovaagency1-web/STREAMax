@@ -18,6 +18,8 @@ export interface Artist {
   from: string;
   to: string;
   verified?: boolean;
+  /** Picks the particle portrait in the "Now playing" stage. */
+  gender?: "male" | "female";
   /** Creator account that receives 70% of tips and sales (Stripe Connect). Null for public-domain catalogue. */
   creatorId?: string;
   /** Credit line for public-domain or Creative Commons recordings. */
@@ -79,6 +81,7 @@ export const ARTISTS: Artist[] = [
     id: "a-chopin",
     slug: "frederic-chopin",
     name: "Frédéric Chopin",
+    gender: "male",
     bio: "Composer and pianist (1810–1849) who made Paris his home. Nocturnes, ballades and polonaises performed by Musopen artists and released into the public domain.",
     genres: ["Classical", "Piano"],
     image: "https://commons.wikimedia.org/wiki/Special:FilePath/Frederic_Chopin_photo.jpeg?width=900",
@@ -91,6 +94,7 @@ export const ARTISTS: Artist[] = [
     id: "a-bach",
     slug: "johann-sebastian-bach",
     name: "Johann Sebastian Bach",
+    gender: "male",
     bio: "Composer and organist (1685–1750) from Leipzig. The Goldberg Variations and The Art of the Fugue, played on piano by Kimiko Ishizaka and given to the public domain.",
     genres: ["Baroque", "Piano"],
     image: "https://commons.wikimedia.org/wiki/Special:FilePath/Johann_Sebastian_Bach.jpg?width=900",

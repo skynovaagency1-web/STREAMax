@@ -17,6 +17,8 @@ export interface PlayableTrack {
   image?: string;
   /** Artist genres, used to pick the "Now playing" scene. */
   genres: string[];
+  /** Artist gender, for the particle portrait. */
+  gender?: "male" | "female";
 }
 
 export function toPlayable(tracks: Track[], e: Entitlements): PlayableTrack[] {
@@ -37,6 +39,7 @@ export function toPlayable(tracks: Track[], e: Entitlements): PlayableTrack[] {
       to: album.to,
       image: artist.image,
       genres: artist.genres,
+      gender: artist.gender,
     };
   });
 }
