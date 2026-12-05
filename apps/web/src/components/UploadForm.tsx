@@ -9,11 +9,11 @@ import { AGE_RATINGS, validateUpload, type AgeRating, type UploadDeclaration } f
  * checked here and again on the server (/api/uploads), then the upload waits in the
  * moderation queue. The media file goes to Cloudflare Stream / R2 in the next step.
  */
-export function UploadForm() {
+export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "episode" | "track" } = {}) {
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [done, setDone] = useState(false);
-  const [kind, setKind] = useState<"film" | "episode" | "track">("track");
+  const [kind, setKind] = useState<"film" | "episode" | "track">(defaultKind);
   const [title, setTitle] = useState("");
   const [rating, setRating] = useState<AgeRating | "">("");
   const [rights, setRights] = useState(false);
@@ -58,11 +58,11 @@ export function UploadForm() {
     }, 150);
   }
 
-  const field = "mt-1 w-full rounded-xl border border-white/10 bg-ink-950 px-3 py-2.5 outline-none focus:border-violet";
+  const field = "mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 placeholder:text-mist/60 outline-none focus:border-violet";
 
   return (
-    <section className="rounded-card border border-white/5 bg-ink-900 p-6">
-      <h2 className="font-display text-lg font-semibold">Upload a new title</h2>
+    <section className="glass rounded-card p-6">
+      <h2 className="font-display text-lg font-semibold">{defaultKind === "track" ? "Upload new music" : "Upload a new title"}</h2>
       {done ? (
         <div className="mt-6 rounded-2xl glass p-5 text-white">
           <p className="font-semibold">Submitted for review</p>

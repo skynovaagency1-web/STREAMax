@@ -23,7 +23,7 @@ export default async function MusicLayout({ children }: { children: React.ReactN
       <main className="pb-40 lg:pl-20">{children}</main>
       <footer className="mx-auto max-w-[1400px] px-4 pb-56 text-xs text-mist sm:px-8 md:pb-32 lg:pl-28">
         © {new Date().getFullYear()} Davimax Music, a Davi Group service · Artists keep 70% of what they earn ·{" "}
-        <Link href="/studio" className="underline hover:text-white">Upload your music</Link>
+        <Link href="/music/studio" className="underline hover:text-white">Upload your music</Link>
         <LegalLinks />
       </footer>
       <PlayerBar />

@@ -28,7 +28,7 @@ export function LogoMark({ product = "tv", className = "h-8 w-8" }: { product?: 
   );
 }
 
-export function Logo({ product }: { product?: "Music" | "TV" }) {
+export function Logo({ product }: { product?: "Music" | "TV" | "Admin" }) {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark product={product === "Music" ? "music" : "tv"} />

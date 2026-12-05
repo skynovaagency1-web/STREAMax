@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { authEnabled } from "@/lib/env";
 import { isModerator, moderationQueue, type QueueItem } from "@/lib/moderation";
 
-export const metadata: Metadata = { title: "Moderation", robots: { index: false } };
+export const metadata: Metadata = { title: "Moderation" };
 
 const ACTIONS: Record<QueueItem["table"], [string, string][]> = {
   submissions: [["approved", "Approve"], ["rejected", "Reject"]],
@@ -24,7 +24,7 @@ export default async function ModerationPage() {
   }
   const items = live ? await moderationQueue() : DEMO;
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 pt-12 pb-24">
+    <div className="max-w-4xl space-y-6 pt-2">
       <div>
         <p className="label">Trust and safety</p>
         <h1 className="font-display mt-1 text-4xl font-semibold">Moderation queue</h1>
