@@ -432,3 +432,82 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .headset-stage, .hs-caption { animation-duration: 1ms; animation-delay: 0ms; }
 }
+
+/* Artist stage (components/music/ArtistStage.tsx): mix of the user's music-poster references */
+.artist-stage {
+  --mx: 0; --my: 0;
+  --card-step: 118px;
+  height: 760px;
+  color: #f4ebe1;
+  background:
+    radial-gradient(55% 45% at 50% 8%, rgb(244 235 225 / 0.32), transparent 70%),
+    radial-gradient(70% 40% at 62% 100%, rgb(205 182 158 / 0.35), transparent 70%),
+    linear-gradient(180deg, #8a7765 0%, #6c5d50 46%, #534133 78%, #3c2a21 100%);
+  box-shadow: 0 50px 80px -40px rgb(34 27 23 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+@media (min-width: 768px) { .artist-stage { --card-step: 196px; height: 880px; } }
+.artist-stage .depth-1, .artist-stage .depth-2, .artist-stage .depth-3 { transition: translate 500ms cubic-bezier(.2,.8,.2,1); }
+.artist-stage .depth-1 { translate: calc(var(--mx) * -10px) calc(var(--my) * -6px); }
+.artist-stage .depth-2 { translate: calc(var(--mx) * 6px) calc(var(--my) * 4px); }
+.artist-stage .depth-3 { translate: calc(var(--mx) * 18px) calc(var(--my) * 8px); }
+.stage-card {
+  transition: transform 750ms cubic-bezier(.2,.8,.2,1), opacity 500ms, filter 500ms;
+  background: rgb(60 42 33 / 0.55);
+  border: 1.5px solid rgb(205 182 158 / 0.55);
+  box-shadow: 0 30px 50px -24px rgb(34 27 23 / 0.8), inset 0 1px 0 rgb(244 235 225 / 0.25);
+  backdrop-filter: blur(10px);
+}
+.stage-card[aria-selected="true"] { border-color: rgb(242 230 216 / 0.95); box-shadow: 0 40px 70px -26px rgb(34 27 23 / 0.9), 0 0 0 4px rgb(205 182 158 / 0.18); }
+.stage-wave i { display: block; width: 3px; height: 30%; border-radius: 2px; background: #f2e6d8; opacity: 0.85; }
+.stage-wave.is-on i { animation: stage-bar 900ms ease-in-out infinite alternate; }
+@keyframes stage-bar { 0% { height: 18%; } 50% { height: 100%; } 100% { height: 40%; } }
+.stage-floor { background: radial-gradient(60% 70% at 62% 100%, rgb(244 235 225 / 0.18), transparent 70%); }
+.stage-rings i {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid rgb(242 230 216 / 0.35);
+  box-shadow: 0 0 24px rgb(242 230 216 / 0.15);
+  opacity: 0.4;
+}
+.stage-rings i:nth-child(2) { inset: 14px 50px; }
+.stage-rings i:nth-child(3) { inset: 28px 100px; }
+.artist-stage[data-playing] .stage-rings i { animation: stage-ring 1.6s ease-out infinite; }
+.artist-stage[data-playing] .stage-rings i:nth-child(2) { animation-delay: 0.25s; }
+.artist-stage[data-playing] .stage-rings i:nth-child(3) { animation-delay: 0.5s; }
+@keyframes stage-ring { 0% { transform: scale(0.85); opacity: 0.8; } 100% { transform: scale(1.25); opacity: 0; } }
+.stage-feather {
+  filter: sepia(0.35) saturate(0.8) contrast(1.05) drop-shadow(0 30px 40px rgb(34 27 23 / 0.6));
+  mask-image: radial-gradient(48% 58% at 50% 46%, #000 62%, transparent 100%);
+  -webkit-mask-image: radial-gradient(48% 58% at 50% 46%, #000 62%, transparent 100%);
+}
+
+/* Ring showcase (components/music/RingShowcase.tsx), after the user's davinova.com Fashion Show */
+.ring-stage {
+  background: #6c5d50;
+  border: 1px solid rgb(244 235 225 / 0.35);
+  box-shadow: 0 50px 80px -40px rgb(34 27 23 / 0.6);
+  touch-action: pan-y;
+}
+.ring-blur { filter: blur(38px) saturate(0.6) sepia(0.4); transform: scale(1.25); opacity: 0; transition: opacity 700ms ease; }
+.ring-blur[data-on] { opacity: 1; }
+.ring-tint { background: linear-gradient(180deg, rgb(138 119 101 / 0.55), rgb(83 65 51 / 0.55)); }
+.ring-figure {
+  filter: sepia(0.3) saturate(0.85) drop-shadow(0 30px 40px rgb(34 27 23 / 0.55));
+  mask-image: radial-gradient(50% 62% at 50% 48%, #000 60%, transparent 100%);
+  -webkit-mask-image: radial-gradient(50% 62% at 50% 48%, #000 60%, transparent 100%);
+  animation: ring-in 650ms cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes ring-in { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: none; } }
+.ring-card {
+  transition: transform 750ms cubic-bezier(.2,.8,.2,1), opacity 400ms;
+  border: 1px solid rgb(244 235 225 / 0.35);
+  background: rgb(244 235 225 / 0.12);
+  box-shadow: 0 24px 40px -24px rgb(34 27 23 / 0.8);
+  opacity: 0.78;
+}
+.ring-card img { opacity: 0.85; }
+.ring-card[data-on] { opacity: 1; border: 2px solid #f4ebe1; box-shadow: 0 0 0 4px rgb(244 235 225 / 0.18), 0 30px 50px -24px rgb(34 27 23 / 0.9); }
+.ring-card[data-on] img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .stage-card, .ring-card, .ring-blur, .artist-stage .depth-1, .artist-stage .depth-2, .artist-stage .depth-3 { transition: none; }
+  .ring-figure, .stage-wave.is-on i, .artist-stage[data-playing] .stage-rings i { animation: none; }
+}
