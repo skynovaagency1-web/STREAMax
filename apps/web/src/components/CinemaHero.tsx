@@ -67,7 +67,7 @@ export function CinemaHero({ titles }: { titles: Title[] }) {
       bl = { x: x0, y: y0 + r.height };
       br = { x: x0 + r.width, y: y0 + r.height };
       // The booth window: behind and above the audience, i.e. low in the frame, centred.
-      src = { x: w / 2, y: h * 0.985 };
+      src = { x: w / 2, y: h - 110 /* projector booth sits in the seat row, above the fade */ };
       beam.current?.style.setProperty(
         "clip-path",
         `polygon(${src.x - 3}px ${src.y}px, ${bl.x}px ${bl.y}px, ${br.x}px ${br.y}px, ${src.x + 3}px ${src.y}px)`,
