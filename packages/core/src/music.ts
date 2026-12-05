@@ -1,7 +1,8 @@
 /**
  * Davimax Music catalogue.
  *
- * Independent artists upload music they own. Until the first artists join, the demo catalogue is
+ * Independent artists upload music they own. Until the first artists join, the catalogue is
+ * openly licensed music (Kevin MacLeod CC BY 4.0, Komiku CC0) plus
  * public-domain Chopin recorded by Musopen and released under CC0 (no rights reserved), streamed
  * from the Internet Archive item "musopen-chopin".
  */
@@ -71,6 +72,13 @@ const file = (name: string) => ARCHIVE + encodeURIComponent(name);
 // Kimiko Ishizaka's crowdfunded Bach recordings, released under CC0 (archive.org items below).
 const GOLDBERG = "https://archive.org/download/OpenGoldbergVariations/";
 const FUGUE = "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/";
+// Kevin MacLeod (incompetech.com), CC BY: jazz, funk and contemporary samplers on archive.org.
+const KM_JAZZ = "https://archive.org/download/Jazz_Sampler-9619/";
+const KM_FUNK = "https://archive.org/download/Funk_Sampler-9613/";
+const KM_CONTEMPORARY = "https://archive.org/download/Contemporary_Sampler-9616/";
+// Komiku, released by the artist under CC0.
+const KOMIKU_HELICE = "https://archive.org/download/Komiku-HeliceAwesomeDanceAdventure/";
+const KOMIKU_TALE = "https://archive.org/download/Komiku-TaleOnTheLate/";
 const mmss = (s: string) => {
   const [m, sec] = s.split(":").map(Number);
   return m * 60 + sec;
@@ -103,6 +111,29 @@ export const ARTISTS: Artist[] = [
     verified: true,
     credit: "Performed by Kimiko Ishizaka · Open Goldberg & Art of the Fugue · CC0 public domain",
   },
+  {
+    id: "a-kevin-macleod",
+    slug: "kevin-macleod",
+    name: "Kevin MacLeod",
+    bio: "American composer behind incompetech.com, one of the most-played libraries of free music: jazz, funk, lounge and film-style scores, all released under Creative Commons.",
+    genres: ["Jazz", "Funk", "Lounge"],
+    image: KM_JAZZ + "Jazz_Sampler-9619.jpg",
+    from: "#3c2a21",
+    to: "#CDB69E",
+    verified: true,
+    credit: "Kevin MacLeod (incompetech.com) · Licensed under Creative Commons: By Attribution 4.0",
+  },
+  {
+    id: "a-komiku",
+    slug: "komiku",
+    name: "Komiku",
+    bio: "French independent composer of bright electronic and chiptune soundtracks for games and videos, who gives every release to the public domain.",
+    genres: ["Electronic", "Chiptune", "Lo-fi"],
+    from: "#534133",
+    to: "#E3D3C1",
+    verified: true,
+    credit: "Komiku · CC0 public domain",
+  },
 ];
 
 export const ALBUMS: Album[] = [
@@ -111,6 +142,11 @@ export const ALBUMS: Album[] = [
   { id: "al-dances", slug: "polonaises-and-waltzes", title: "Polonaises, Waltzes & Mazurkas", artistId: "a-chopin", year: 1843, from: "#6C5D50", to: "#BAB0A7" },
   { id: "al-goldberg", slug: "goldberg-variations", title: "Goldberg Variations", artistId: "a-bach", year: 1741, from: "#221B17", to: "#CDB69E" },
   { id: "al-fugue", slug: "the-art-of-the-fugue", title: "The Art of the Fugue", artistId: "a-bach", year: 1750, from: "#3c2a21", to: "#8A7765" },
+  { id: "al-km-jazz", slug: "jazz-sampler", title: "Jazz Sampler", artistId: "a-kevin-macleod", year: 2011, from: "#221B17", to: "#CDB69E" },
+  { id: "al-km-funk", slug: "funk-sampler", title: "Funk Sampler", artistId: "a-kevin-macleod", year: 2011, from: "#534133", to: "#E3D3C1" },
+  { id: "al-km-contemporary", slug: "contemporary-sampler", title: "Contemporary Sampler", artistId: "a-kevin-macleod", year: 2011, from: "#3c2a21", to: "#9A8875" },
+  { id: "al-komiku-helice", slug: "helice-awesome-dance-adventure", title: "Hélice Awesome Dance Adventure", artistId: "a-komiku", year: 2018, from: "#534133", to: "#F2E6D8" },
+  { id: "al-komiku-tale", slug: "tale-on-the-late", title: "Tale on the Late", artistId: "a-komiku", year: 2018, from: "#221B17", to: "#BAB0A7" },
 ];
 
 const T = (
@@ -169,9 +205,63 @@ export const TRACKS: Track[] = [
   T("fugue-contrapunctus-9", "Contrapunctus 9 · at the twelfth", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 09 Contrapunctus 9 a 4 Alla Duodecima.mp3", "02:36", false, "a-bach", FUGUE),
   T("fugue-canon-octave", "Canon at the octave", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 17 Canon Alla Ottava.mp3", "02:19", false, "a-bach", FUGUE),
   T("fugue-three-subjects", "Fugue on three subjects", "al-fugue", "Kimiko Ishizaka - J.S. Bach- The Art of the Fugue (Kunst der Fuge), BWV 1080 - 20 Fuga a3 Soggetti (completion by Pianist).mp3", "09:04", true, "a-bach", FUGUE),
+  // Kevin MacLeod · CC BY 4.0
+  T("km-acid-jazz", "Acid Jazz", "al-km-jazz", "Kevin_MacLeod_-_AcidJazz.mp3", "03:32", false, "a-kevin-macleod", KM_JAZZ),
+  T("km-as-i-figure", "As I Figure", "al-km-jazz", "Kevin_MacLeod_-_As_I_Figure.mp3", "03:40", false, "a-kevin-macleod", KM_JAZZ),
+  T("km-backed-vibes", "Backed Vibes", "al-km-jazz", "Kevin_MacLeod_-_Backed_Vibes_Clean.mp3", "03:52", false, "a-kevin-macleod", KM_JAZZ),
+  T("km-night-on-the-docks", "Night on the Docks (Sax)", "al-km-jazz", "Kevin_MacLeod_-_Night_on_the_Docks_-_Sax.mp3", "02:54", false, "a-kevin-macleod", KM_JAZZ),
+  T("km-i-knew-a-guy", "I Knew a Guy", "al-km-jazz", "Kevin_MacLeod_-_I_Knew_a_Guy.mp3", "02:47", false, "a-kevin-macleod", KM_JAZZ),
+  T("km-dances-and-dames", "Dances and Dames", "al-km-jazz", "Kevin_MacLeod_-_Dances_and_Dames.mp3", "02:29", false, "a-kevin-macleod", KM_JAZZ),
+  T("km-faster-does-it", "Faster Does It", "al-km-jazz", "Kevin_MacLeod_-_Faster_Does_It.mp3", "03:02", false, "a-kevin-macleod", KM_JAZZ),
+  T("km-off-to-osaka", "Off to Osaka", "al-km-jazz", "Kevin_MacLeod_-_Off_to_Osaka.mp3", "01:50", false, "a-kevin-macleod", KM_JAZZ),
+  T("km-aces-high", "Aces High", "al-km-funk", "Kevin_MacLeod_-_01_-_Aces_High.mp3", "03:13", false, "a-kevin-macleod", KM_FUNK),
+  T("km-presenterator", "Presenterator", "al-km-funk", "Kevin_MacLeod_-_04_-_Presenterator.mp3", "04:16", false, "a-kevin-macleod", KM_FUNK),
+  T("km-private-eye", "Private Eye", "al-km-funk", "Kevin_MacLeod_-_02_-_Private_Eye.mp3", "01:16", false, "a-kevin-macleod", KM_FUNK),
+  T("km-soporific", "Soporific", "al-km-contemporary", "Kevin_MacLeod_-_Soporific.mp3", "04:53", false, "a-kevin-macleod", KM_CONTEMPORARY),
+  T("km-enchanted-journey", "Enchanted Journey", "al-km-contemporary", "Kevin_MacLeod_-_Enchanted_Journey.mp3", "04:30", false, "a-kevin-macleod", KM_CONTEMPORARY),
+  T("km-cattails", "Cattails", "al-km-contemporary", "Kevin_MacLeod_-_Cattails.mp3", "02:39", false, "a-kevin-macleod", KM_CONTEMPORARY),
+  T("km-devastation-and-revenge", "Devastation and Revenge", "al-km-contemporary", "Kevin_MacLeod_-_Devastation_and_Revenge.mp3", "03:05", true, "a-kevin-macleod", KM_CONTEMPORARY),
+  // Komiku · CC0
+  T("komiku-everything-is-groovy", "Everything Is Groovy (How to Move Your Body)", "al-komiku-helice", "Komiku - Helice Awesome Dance Adventure !! - 04 Everything is groovy (How to move your body).mp3", "01:56", false, "a-komiku", KOMIKU_HELICE),
+  T("komiku-not-a-club", "I'm in the Not-a-Club", "al-komiku-helice", "Komiku - Helice Awesome Dance Adventure !! - 03 I'm in the Not-a-Club.mp3", "01:12", false, "a-komiku", KOMIKU_HELICE),
+  T("komiku-road-1-chill", "Road 1 · Chill", "al-komiku-helice", "Komiku - Helice Awesome Dance Adventure !! - 12 Road 1 Chill.mp3", "01:47", false, "a-komiku", KOMIKU_HELICE),
+  T("komiku-little-town", "Little Town Before Big City", "al-komiku-helice", "Komiku - Helice Awesome Dance Adventure !! - 18 Little town before Big city.mp3", "02:02", false, "a-komiku", KOMIKU_HELICE),
+  T("komiku-road-3-chill", "Road 3 · Chill", "al-komiku-helice", "Komiku - Helice Awesome Dance Adventure !! - 19 Road 3 Chill.mp3", "01:46", false, "a-komiku", KOMIKU_HELICE),
+  T("komiku-journey-begins", "The Journey Begins", "al-komiku-helice", "Komiku - Helice Awesome Dance Adventure !! - 11 The journey begins.mp3", "01:41", false, "a-komiku", KOMIKU_HELICE),
+  T("komiku-tale-main-theme", "Tale on the Late (Main Theme)", "al-komiku-tale", "Komiku_-_01_-_Tale_on_the_Late_Main_Theme.mp3", "01:16", false, "a-komiku", KOMIKU_TALE),
+  T("komiku-road-we-travel", "The Road We Used to Travel", "al-komiku-tale", "Komiku_-_03_-_The_road_we_use_to_travel_when_we_were_kids.mp3", "02:20", false, "a-komiku", KOMIKU_TALE),
+  T("komiku-village-2068", "Village, 2068", "al-komiku-tale", "Komiku_-_09_-_Village_2068.mp3", "02:12", false, "a-komiku", KOMIKU_TALE),
+  T("komiku-the-wind", "The Wind", "al-komiku-tale", "Komiku_-_13_-_The_Wind.mp3", "01:54", false, "a-komiku", KOMIKU_TALE),
 ];
 
 export const PLAYLISTS: MusicPlaylist[] = [
+  {
+    id: "pl-after-hours-jazz",
+    slug: "after-hours-jazz",
+    name: "After Hours Jazz",
+    description: "Sax, vibes and brushed drums for late evenings.",
+    trackIds: ["km-night-on-the-docks", "km-backed-vibes", "km-as-i-figure", "km-acid-jazz", "km-i-knew-a-guy", "km-soporific"],
+    from: "#221B17",
+    to: "#CDB69E",
+  },
+  {
+    id: "pl-groove",
+    slug: "groove-session",
+    name: "Groove Session",
+    description: "Funk, electro and feel-good beats to move to.",
+    trackIds: ["km-aces-high", "komiku-everything-is-groovy", "km-presenterator", "komiku-not-a-club", "km-faster-does-it", "km-private-eye"],
+    from: "#534133",
+    to: "#F2E6D8",
+  },
+  {
+    id: "pl-lofi-roads",
+    slug: "lo-fi-roads",
+    name: "Lo-fi Roads",
+    description: "Soft electronic and chill game tunes for focus.",
+    trackIds: ["komiku-road-1-chill", "komiku-road-3-chill", "komiku-little-town", "komiku-the-wind", "komiku-village-2068", "km-cattails"],
+    from: "#3c2a21",
+    to: "#BAB0A7",
+  },
   {
     id: "pl-late-night",
     slug: "late-night-piano",
