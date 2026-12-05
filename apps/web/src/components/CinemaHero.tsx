@@ -28,6 +28,7 @@ export function CinemaHero({ titles }: { titles: Title[] }) {
   const screen = useRef<HTMLDivElement>(null);
   const dust = useRef<HTMLCanvasElement>(null);
   const beam = useRef<HTMLDivElement>(null);
+  const projector = useRef<HTMLCanvasElement>(null);
 
   const go = (n: number) => {
     if (n === i) return;
@@ -53,8 +54,24 @@ export function CinemaHero({ titles }: { titles: Title[] }) {
     let w = 0;
     let h = 0;
     let src = { x: 0, y: 0 };
-        let bl = { x: 0, y: 0 };
-    let br = { x: 0, y: 0 };
+    let hull: { x: number; y: number }[] = [];
+    let lens: { x: number; y: number } | null = null; // page position of the projector lens
+    const cross = (o: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) =>
+      (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const convexHull = (pts: { x: number; y: number }[]) => {
+      const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
+      const lower: typeof p = [];
+      for (const q of p) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
+        lower.push(q);
+      }
+      const upper: typeof p = [];
+      for (const q of [...p].reverse()) {
+        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop();
+        upper.push(q);
+      }
+      return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+    };
     const fit = () => {
       w = el.clientWidth;
       h = el.clientHeight;
@@ -64,29 +81,42 @@ export function CinemaHero({ titles }: { titles: Title[] }) {
       const o = el.getBoundingClientRect();
       const x0 = r.left - o.left;
       const y0 = r.top - o.top;
-      bl = { x: x0, y: y0 + r.height };
-      br = { x: x0 + r.width, y: y0 + r.height };
-      // The booth window: behind and above the audience, i.e. low in the frame, centred.
-      src = { x: w / 2, y: h - 110 /* projector booth sits in the seat row, above the fade */ };
-      beam.current?.style.setProperty(
-        "clip-path",
-        `polygon(${src.x - 3}px ${src.y}px, ${bl.x}px ${bl.y}px, ${br.x}px ${br.y}px, ${src.x + 3}px ${src.y}px)`,
-      );
+      const corners = [
+        { x: x0, y: y0 }, { x: x0 + r.width, y: y0 },
+        { x: x0, y: y0 + r.height }, { x: x0 + r.width, y: y0 + r.height },
+      ];
+      // The light comes from the projector lens in the top-right corner (or the room centre until it loads).
+      src = lens ? { x: lens.x - o.left, y: lens.y - o.top } : { x: w * 0.85, y: y0 };
+      hull = convexHull([src, ...corners]);
+      const b = beam.current;
+      if (b) {
+        b.style.setProperty("clip-path", `polygon(${hull.map((q) => `${q.x}px ${q.y}px`).join(", ")})`);
+        b.style.setProperty("--lx", `${src.x}px`);
+        b.style.setProperty("--ly", `${src.y}px`);
+      }
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
 
-    // Point inside the beam (triangle from the booth to the bottom corners of the screen).
-    const sign = (p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) =>
-      (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
+    // Point inside the beam (the convex hull of the lens and the screen's corners).
     const inBeam = (x: number, y: number) => {
       const p = { x, y };
-      const d1 = sign(p, src, bl);
-      const d2 = sign(p, bl, br);
-      const d3 = sign(p, br, src);
-      return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+      for (let k = 0; k < hull.length; k++) if (cross(hull[k], hull[(k + 1) % hull.length], p) < 0) return false;
+      return hull.length > 2;
     };
+
+    let proj: { dispose(): void; report(): void } | null = null;
+    let dead = false;
+    if (projector.current) {
+      import("./tv/projector3d").then(({ mountProjector }) => {
+        if (dead || !projector.current) return;
+        proj = mountProjector(projector.current, (x, y) => {
+          lens = { x, y };
+          fit();
+        }, { reduce });
+      });
+    }
 
     const N = Math.round(Math.min(420, (w * h) / 2600));
     const motes = Array.from({ length: N }, () => ({
@@ -124,8 +154,10 @@ export function CinemaHero({ titles }: { titles: Title[] }) {
     };
     raf = requestAnimationFrame(draw);
     return () => {
+      dead = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      proj?.dispose();
     };
   }, []);
 
@@ -133,9 +165,9 @@ export function CinemaHero({ titles }: { titles: Title[] }) {
   const bg = art(t);
 
   return (
-    <section ref={root} aria-label="Featured" className={`cinema relative -mt-24 overflow-hidden pt-28 ${reel ? "is-reel" : ""}`}>
+    <section ref={root} aria-label="Featured" className={`cinema relative -mt-24 overflow-hidden pt-[196px] sm:pt-28 ${reel ? "is-reel" : ""}`}>
       {/* Curved cinemascope screen */}
-      <div className="cinema-room relative mx-auto w-[min(92vw,1180px)]">
+      <div className="cinema-room relative mx-auto w-[min(92vw,1180px)] sm:w-[min(76vw,1100px)] lg:mr-auto lg:ml-[5vw] lg:w-[min(64vw,1020px)]">
         <div ref={screen} className="cinema-screen relative mx-auto aspect-[2.39/1] w-full">
           <div aria-hidden className="cinema-canvas absolute inset-0" style={{ backgroundImage: bg }} />
           <div aria-hidden className="cinema-sheen pointer-events-none absolute inset-0" />
@@ -146,6 +178,12 @@ export function CinemaHero({ titles }: { titles: Title[] }) {
 
       <div ref={beam} aria-hidden className="cinema-beam pointer-events-none absolute inset-0" />
       <canvas ref={dust} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
+      {/* The projector itself, top right, throwing the beam onto the screen */}
+      <canvas
+        ref={projector}
+        aria-hidden
+        className="pointer-events-none absolute top-[96px] right-1 z-[2] h-[120px] w-[150px] sm:top-24 sm:right-0 sm:h-[220px] sm:w-[260px] lg:top-16 lg:right-3 lg:h-[300px] lg:w-[350px]"
+      />
 
       {/* Copy */}
       <div className="relative z-[2] mx-auto mt-10 flex max-w-3xl flex-col items-center px-6 text-center">
