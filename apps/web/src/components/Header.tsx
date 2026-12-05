@@ -15,7 +15,6 @@ const NAV = [
 /** Highlighted with the mirror flash so creators and the team find them. */
 const SHINE = [
   { href: "/studio", label: "Creator Studio" },
-  { href: "/admin", label: "Admin" },
 ];
 
 export function Header({ switcher }: { switcher?: React.ReactNode }) {

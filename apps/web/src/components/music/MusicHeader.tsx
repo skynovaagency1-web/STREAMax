@@ -56,9 +56,6 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
             <Link href="/music/studio" className="shine-link on-light hidden rounded-full px-4 py-2 text-sm whitespace-nowrap sm:inline-flex">
               <span>Artist Studio</span>
             </Link>
-            <Link href="/admin" className="shine-link on-light hidden rounded-full px-4 py-2 text-sm lg:inline-flex">
-              <span>Admin</span>
-            </Link>
             {switcher}
             {mode === "live" && (
               <Link href={signedIn ? "/account" : "/login"} className="glass liquid-press rounded-full px-4 py-2 text-sm">
