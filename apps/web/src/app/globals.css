@@ -749,3 +749,14 @@ html[data-dark-hero] [data-theme="music"] header .shine-link.on-light > span {
     linear-gradient(180deg, rgb(60 42 33 / 0.55), rgb(34 27 23 / 0.55));
   border-radius: 6px;
 }
+
+/* TV filmstrip hero (after crafterui's 21st.dev Hero Carousel) */
+.filmstrip-push { animation: filmstrip-push 9s linear both; }
+@keyframes filmstrip-push { from { transform: scale(1.18); } to { transform: scale(1.06); } }
+.filmstrip-line { animation: filmstrip-line .65s cubic-bezier(.22,1,.36,1) both; }
+@keyframes filmstrip-line { from { transform: translateY(110%); } to { transform: none; } }
+.filmstrip-rise { animation: filmstrip-rise .5s ease-out both; }
+@keyframes filmstrip-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .filmstrip-push, .filmstrip-line, .filmstrip-rise { animation: none; }
+}
