@@ -40,11 +40,13 @@ export function ensureGraph(a: HTMLAudioElement) {
   return analyser;
 }
 
-type Mode = "portrait" | "vinyl" | "liquid";
-const MODE_KEY = "davimax.stage.mode2";
+type Mode = "dance" | "portrait" | "vinyl" | "liquid";
+const MODE_KEY = "davimax.stage.mode3"; // bumped when the Dance scene arrived, so slow tracks open on it
 /** Particle portraits by artist gender. Add "/music/portrait-f.png" here when the lady portrait arrives. */
 const PORTRAITS: Partial<Record<"male" | "female", string>> = { male: "/music/portrait-m.png" };
 const CLASSICAL = /classical|baroque|piano|orchestra|opera|choral|romantic|chamber/i;
+/** Slow music gets the dancing couple: nocturnes, adagios, ballads, lullabies... */
+const SLOW = /nocturne|lento|adagio|andante|largo|larghetto|ballad|lullaby|berceuse|slow|aria|sarabande|romance|waltz|valse/i;
 
 type Levels = { current: [number, number, number] };
 type Spectrum = { current: Uint8Array | null };
@@ -72,13 +74,14 @@ export function HeadsetStage() {
   playingRef.current = m.playing;
 
   const portrait = t?.gender ? PORTRAITS[t.gender] : undefined;
-  const auto: Mode = portrait ? "portrait" : t && t.genres.some((g) => CLASSICAL.test(g)) ? "vinyl" : "liquid";
-  const modes: Mode[] = portrait ? ["portrait", "vinyl", "liquid"] : ["vinyl", "liquid"];
+  const slow = !!t && (SLOW.test(t.title) || t.genres.some((g) => SLOW.test(g)));
+  const auto: Mode = slow ? "dance" : portrait ? "portrait" : t && t.genres.some((g) => CLASSICAL.test(g)) ? "vinyl" : "liquid";
+  const modes: Mode[] = portrait ? ["dance", "portrait", "vinyl", "liquid"] : ["dance", "vinyl", "liquid"];
   const [mode, setMode] = useState<Mode>(auto);
   useEffect(() => {
     try {
       const saved = localStorage.getItem(`${MODE_KEY}.${auto}`);
-      if (saved === "vinyl" || saved === "liquid" || (saved === "portrait" && portrait)) setMode(saved);
+      if (saved === "dance" || saved === "vinyl" || saved === "liquid" || (saved === "portrait" && portrait)) setMode(saved);
     } catch {}
   }, [auto, portrait]);
   const pick = (next: Mode) => {
@@ -154,6 +157,8 @@ export function HeadsetStage() {
     >
       {mode === "liquid" ? (
         <LiquidScene levels={levels} />
+      ) : mode === "dance" ? (
+        <PortraitScene levels={levels} src="couple" />
       ) : mode === "portrait" && portrait ? (
         <PortraitScene levels={levels} src={portrait} />
       ) : (

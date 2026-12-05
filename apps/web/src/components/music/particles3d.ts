@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GPUComputationRenderer } from "three/examples/jsm/misc/GPUComputationRenderer.js";
+import { makeCouple } from "./couple";
 
 /**
  * "Portrait" Now-playing scene: an artist face made of GPU particles.
@@ -15,7 +16,8 @@ export function mountParticles(
   opts: { reduce: boolean },
 ) {
   const small = Math.min(innerWidth, innerHeight) < 700;
-  const SIZE = small ? 160 : 384; // SIZE² particles
+  const dance = portraitUrl === "couple"; // animated dancers on a piano instead of a still portrait
+  const SIZE = dance ? (small ? 150 : 240) : small ? 160 : 384; // SIZE² particles
   const N = SIZE * SIZE;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
@@ -188,6 +190,12 @@ export function mountParticles(
 
   // ---------- Target shape from the portrait ----------
   let ready = false;
+  const couple = dance ? makeCouple(N) : null;
+  if (couple) {
+    su.tTarget.value = target;
+    mat.uniforms.tTarget.value = target;
+    ready = true;
+  }
   const img = new Image();
   img.onload = () => {
     const cv = document.createElement("canvas");
@@ -234,7 +242,7 @@ export function mountParticles(
     mat.uniforms.tTarget.value = target;
     ready = true;
   };
-  img.src = portraitUrl;
+  if (!dance) img.src = portraitUrl;
 
   // ---------- Pointer (cursor stirring + gaze camera) ----------
   const mouse = new THREE.Vector2(9, 9);
@@ -257,8 +265,8 @@ export function mountParticles(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const tan = Math.tan((camera.fov * Math.PI) / 360);
-    // Face 3.4 tall, 2.3 wide: fill most of the height, keep room for the caption below.
-    base.z = Math.max(4.6 / (2 * tan), 2.6 / (2 * tan * camera.aspect));
+    // Face 3.4 tall, 2.3 wide (piano + dancers 3.4 tall, 3.3 wide): fill most of the height, keep room for the caption.
+    base.z = Math.max(4.6 / (2 * tan), (dance ? 3.7 : 2.6) / (2 * tan * camera.aspect));
     base.y = -0.55;
     camera.updateProjectionMatrix();
     su.aspect.value = camera.aspect;
@@ -302,6 +310,10 @@ export function mountParticles(
     su.mouseOn.value = mouseOn;
     prev.copy(mouse);
     mouseOn *= 0.92;
+    if (couple) {
+      couple.update(opts.reduce ? 0 : time, opts.reduce ? 0 : bass, target.image.data as Float32Array);
+      target.needsUpdate = true;
+    }
     if (ready) gpu.compute();
 
     mat.uniforms.tPos.value = gpu.getCurrentRenderTarget(posVar).texture;
