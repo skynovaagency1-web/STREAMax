@@ -9,6 +9,7 @@ import { AccessBadge, Meta } from "@/components/Badges";
 import { PosterRow } from "@/components/PosterRow";
 import { Episodes } from "@/components/Episodes";
 import { BuyButtons } from "@/components/BuyButtons";
+import { MyListButton } from "@/components/tv/MyListButton";
 
 export function generateStaticParams() {
   return TITLES.map((t) => ({ slug: t.slug }));
@@ -86,6 +87,7 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 {t.kind === "series" ? "Play S1 E1" : "Play"}
               </Link>
+              <MyListButton titleId={t.id} />
               {t.ppv && <BuyButtons title={publicTitle(t)} />}
               <span className="text-sm text-mist">
                 {t.ppv ? `Or included with ${getPlan(t.minPlan).name}` : t.minPlan === "free" ? "Free with ads, or ad-free on any paid plan" : `Included with ${getPlan(t.minPlan).name}`}

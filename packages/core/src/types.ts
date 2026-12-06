@@ -94,6 +94,8 @@ export interface Plan {
   ads: boolean;
   maxQuality: "720p" | "1080p" | "4K HDR";
   screens: number;
+  /** Viewer profiles allowed on the account (each with its own list, progress and settings). */
+  profiles: number;
   downloads: boolean;
   highlights: string[];
 }

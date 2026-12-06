@@ -11,6 +11,7 @@ const NAV = [
   { href: "/browse/series", label: "Series" },
   { href: "/browse/movies", label: "Movies" },
   { href: "/browse/free", label: "Free" },
+  { href: "/me", label: "My TV" },
 ];
 /** Highlighted with the mirror flash so creators and the team find them. */
 const SHINE = [
