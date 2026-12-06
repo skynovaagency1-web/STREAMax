@@ -5,6 +5,8 @@ import { img } from "@/lib/img";
 import { TvLane } from "@/components/tv/TvLane";
 import { TV_TABS } from "@/components/tv/tabs";
 import { TrendingWall } from "@/components/tv/TrendingWall";
+import { LandingAccordionItem, type AccordionImage } from "@/components/ui/interactive-image-accordion";
+import { StillsGallery } from "@/components/tv/StillsGallery";
 import { CreatorBanner } from "@/components/CreatorBanner";
 
 /** Only titles with real artwork are shown on the home page (no generated placeholder posters). */
@@ -30,6 +32,23 @@ export default async function HomePage() {
     .slice(0, 8);
   const count = ok(TITLES).length;
 
+  // Collections accordion: one distinct still per collection.
+  const used = new Set<string>();
+  const pick = (list: Title[]) => {
+    const t = list.find((x) => !used.has(x.id) && (x.artwork.backdrop || x.artwork.poster)) ?? list[0];
+    if (t) used.add(t.id);
+    return img(t?.artwork.backdrop ?? t?.artwork.poster);
+  };
+  const free = ok(TITLES.filter((t) => t.minPlan === "free"));
+  const movies = ok(TITLES.filter((t) => t.kind === "movie"));
+  const collections: AccordionImage[] = [
+    { id: "classics", title: "The silent era", line: "Méliès to Murnau, restored prints, free with short ads.", imageUrl: pick(classics), href: "/browse/classics" },
+    { id: "shorts", title: "Open movies", line: "Animated and sci-fi shorts from the Blender Studio.", imageUrl: pick(shorts), href: "/browse/shorts" },
+    { id: "series", title: "Series", line: "Serials and episodes to watch in order.", imageUrl: pick(series), href: "/browse/series" },
+    { id: "films", title: "Films", line: "Feature films, to watch, rent or keep.", imageUrl: pick(movies), href: "/browse/movies" },
+    { id: "free", title: "Free to watch", line: "No account needed. Press play.", imageUrl: pick(free), href: "/browse/free" },
+  ];
+
   return (
     <div className="space-y-20 pb-10 sm:space-y-28">
       <TvLanding stills={stills} count={count} />
@@ -41,6 +60,19 @@ export default async function HomePage() {
         tabs={[{ href: "/", label: "For you", icon: "you" }, ...TV_TABS]}
         current=""
         verticalWheel={false}
+      />
+      <LandingAccordionItem
+        eyebrow="Davimax TV · Collections"
+        title="Pick a mood, then a film."
+        text="Silent classics, open movies, series and free picks. Hover a panel to open it, tap again to go in."
+        cta={{ label: "Browse everything", href: "/browse/free" }}
+        items={collections}
+      />
+      <StillsGallery
+        stills={unique([...classics, ...shorts, ...series, ...cover])
+          .map((t) => img(t.artwork.backdrop ?? t.artwork.poster))
+          .filter((u): u is string => Boolean(u))
+          .slice(0, 12)}
       />
       <TrendingWall titles={unique([...row("trending"), ...classics, ...shorts])} />
       <CreatorBanner />
