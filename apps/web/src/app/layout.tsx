@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost, Martian_Mono } from "next/font/google";
 import "./globals.css";
 import { PlanProvider } from "@/components/PlanProvider";
+import { MusicProvider } from "@/components/music/MusicProvider";
 import { LiquidFX } from "@/components/LiquidFX";
 import { CookieBanner } from "@/components/CookieBanner";
 import { authEnabled, billingEnabled } from "@/lib/env";
@@ -27,7 +28,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={`${cormorant.variable} ${jost.variable} ${martian.variable}`}>
       <body className="font-sans antialiased">
         <PlanProvider live={authEnabled} billing={billingEnabled} initial={entitlements} signedIn={Boolean(viewer)}>
-          {children}
+          {/* One music player for the whole site, so a track keeps playing between Davimax Music and Davimax TV. */}
+          <MusicProvider signedIn={Boolean(viewer)}>{children}</MusicProvider>
         </PlanProvider>
         <LiquidFX />
         <CookieBanner />

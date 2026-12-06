@@ -9,7 +9,7 @@ import { LandingAccordionItem, type AccordionImage } from "@/components/ui/inter
 import { StillsGallery } from "@/components/tv/StillsGallery";
 import { PosterStrip } from "@/components/tv/PosterStrip";
 import { CreatorBanner } from "@/components/CreatorBanner";
-import { SCORES_PLAYLIST, musicLink } from "@/lib/links";
+import { musicLink } from "@/lib/links";
 
 /** Only titles with real artwork are shown on the home page (no generated placeholder posters). */
 const real = (t: Title) => Boolean(t.artwork.poster);
@@ -51,11 +51,11 @@ export default async function HomePage() {
     { id: "free", title: "Free to watch", line: "No account needed. Press play.", imageUrl: pick(free), href: "/browse/free" },
     {
       id: "scores",
-      title: "Cinema Scores",
-      line: "The music of the silent era, on Davimax Music.",
+      title: "Original Soundtracks",
+      line: "Every film's soundtrack and featured music, on Davimax Music.",
       imageUrl: img(ARTISTS.find((a) => a.id === "a-saint-saens")?.image),
       background: "linear-gradient(160deg,#9a8875,#1a1511)",
-      href: musicLink(`/playlist/${SCORES_PLAYLIST}`),
+      href: musicLink("/soundtracks"),
     },
   ];
 

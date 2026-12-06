@@ -292,7 +292,7 @@ export function CreatorStudio({ mode, tab, preview, payouts }: { mode: StudioMod
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-xs text-mist">More in the <a href={musicLink("/playlist/cinema-scores")} className="underline">Cinema Scores</a> playlist on Davimax Music.</p>
+                <p className="mt-3 text-xs text-mist">More on the <a href={musicLink("/soundtracks")} className="underline">Film Scores</a> page of Davimax Music.</p>
               </Panel>
             ) : (
               <Panel title="Offer your tracks to Davimax filmmakers" hint="Switch a track on and choose your share. When a film uses it, you get that part of the film's creator 70%, every month.">

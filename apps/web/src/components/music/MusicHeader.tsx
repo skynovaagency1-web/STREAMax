@@ -6,13 +6,18 @@ import { Logo } from "../Logo";
 import { usePlan } from "../PlanProvider";
 import { LensNav } from "../LensNav";
 
-const NAV = [
-  { href: "/music", label: "For you", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" },
-  { href: "/music/search", label: "Search", icon: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm9 16-4-4" },
+type NavItem = { href: string; label: string; icon: string; top?: boolean; mobile?: boolean };
+
+/** Top pill: Home | Albums | Playlists | Film Scores | My Music (Creator Studio sits on the right). */
+const NAV: NavItem[] = [
+  { href: "/music", label: "Home", top: true, mobile: true, icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" },
+  { href: "/music/albums", label: "Albums", top: true, icon: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm0 6.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" },
+  { href: "/music/playlists", label: "Playlists", top: true, icon: "M4 6h12M4 11h12M4 16h7m6-2v6m-3-3h6" },
+  { href: "/music/soundtracks", label: "Film Scores", top: true, mobile: true, icon: "M4 5h16v14H4zM4 9h16M8 5v4m4-4v4m4-4v4" },
+  { href: "/music/me", label: "My Music", top: true, mobile: true, icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" },
+  { href: "/music/search", label: "Search", mobile: true, icon: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm9 16-4-4" },
   { href: "/music/library", label: "Library", icon: "M5 4v16M9 4v16M13 5l5 15" },
-  { href: "/music/playlist/cinema-scores", label: "Soundtracks", icon: "M4 5h16v14H4zM4 9h16M8 5v4m4-4v4m4-4v4" },
-  { href: "/music/karaoke", label: "Karaoke", icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-6 8a6 6 0 0 0 12 0M12 17v4" },
-  { href: "/music/me", label: "Me", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" },
+  { href: "/music/karaoke", label: "Karaoke", mobile: true, icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-6 8a6 6 0 0 0 12 0M12 17v4" },
   { href: "/music/premium", label: "Premium", icon: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7Z" },
 ];
 
@@ -40,7 +45,7 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
           </Link>
           {switcher && <div className="hidden sm:block">{switcher}</div>}
           <LensNav label="Music" activeKey={here} className="glass no-scrollbar mx-auto hidden items-center gap-1 rounded-full p-1.5 md:flex">
-            {NAV.slice(0, 5).map((n) => {
+            {NAV.filter((n) => n.top).map((n) => {
               const active = isActive(here, n.href);
               return (
                 <Link
@@ -48,7 +53,7 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
                   href={n.href}
                   aria-current={active ? "page" : undefined}
                   data-active={active ? "" : undefined}
-                  className={`relative z-[1] flex items-center gap-2 rounded-full px-5 py-2 text-sm transition-colors ${active ? "text-white" : "text-mist hover:text-white"}`}
+                  className={`relative z-[1] flex items-center gap-2 rounded-full px-4 py-2 text-sm whitespace-nowrap transition-colors ${active ? "text-white" : "text-mist hover:text-white"}`}
                 >
                   <Icon d={n.icon} />
                   {n.label}
@@ -64,7 +69,9 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
             {mode === "live" && !signedIn ? (
               <Link href="/login" className="glass liquid-press rounded-full px-4 py-2 text-sm">Sign in</Link>
             ) : (
-              <Link href="/music/me" className="glass liquid-press hidden rounded-full px-4 py-2 text-sm whitespace-nowrap sm:inline-flex">My music</Link>
+              <Link href="/music/search" aria-label="Search" className="glass liquid-press hidden h-10 w-10 place-items-center rounded-full sm:grid">
+                <Icon d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm9 16-4-4" />
+              </Link>
             )}
             <Link href="/music/premium" className={`liquid-press hidden rounded-full px-4 py-2 text-sm font-medium sm:inline-flex ${musicPremium ? "glass" : "liquid text-white"}`}>
               {musicPremium ? "Premium" : "Go Premium"}
@@ -79,7 +86,7 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
         activeKey={here}
         className="glass fixed! inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-t-[40px] rounded-b-[24px] px-2 pt-3 pb-2 md:hidden"
       >
-        {NAV.filter((n) => n.href !== "/music/premium" && n.label !== "Soundtracks").map((n) => {
+        {NAV.filter((n) => n.mobile).map((n) => {
           const active = isActive(here, n.href);
           return (
             <Link

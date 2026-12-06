@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { formatDuration } from "@davimax/core/format";
 import { useMusic } from "./MusicProvider";
+import { musicLink } from "@/lib/links";
 import { Cover } from "./Cover";
 import { BulgeSlider } from "../BulgeSlider";
 
@@ -12,19 +13,19 @@ import { BulgeSlider } from "../BulgeSlider";
  * joined to a round disc showing the artwork, which turns while music plays.
  * Seek bar is a keyboard-accessible slider (structure adapted from 21st.dev "Glass Player").
  */
-export function PlayerBar({ inline = false }: { inline?: boolean } = {}) {
+export function PlayerBar({ inline = false, docked = false }: { inline?: boolean; docked?: boolean } = {}) {
   const m = useMusic();
   const t = m.current;
   if (!t) return null;
   const dur = m.duration || t.durationSec;
   return (
-    <div className={inline ? "pointer-events-auto flex justify-center" : "fixed inset-x-0 bottom-24 z-50 flex justify-center px-3 md:bottom-4"}>
+    <div className={inline ? "pointer-events-auto flex justify-center" : docked ? "fixed inset-x-0 bottom-4 z-50 flex justify-center px-3" : "fixed inset-x-0 bottom-24 z-50 flex justify-center px-3 md:bottom-4"}>
       <div className="flex items-center">
         <div className="glass relative z-10 flex w-[min(30rem,calc(100vw-7.5rem))] flex-col gap-1.5 rounded-full py-3 pr-14 pl-6 sm:pr-16">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{t.title}</p>
-              <Link href={`/music/artist/${t.artistSlug}`} className="block truncate text-xs text-mist hover:text-white">
+              <Link href={musicLink(`/artist/${t.artistSlug}`)} className="block truncate text-xs text-mist hover:text-white">
                 {t.artistName}
               </Link>
             </div>
@@ -50,7 +51,7 @@ export function PlayerBar({ inline = false }: { inline?: boolean } = {}) {
           </div>
         </div>
         <Link
-          href={`/music/album/${t.albumSlug}`}
+          href={musicLink(`/album/${t.albumSlug}`)}
           aria-label={`${t.albumTitle}, open album`}
           className="glass -ml-12 grid h-[92px] w-[92px] shrink-0 place-items-center rounded-full p-1.5"
         >

@@ -15,7 +15,9 @@ import { LandingAccordionItem, type AccordionImage } from "@/components/ui/inter
 import { PosterStrip } from "@/components/tv/PosterStrip";
 import { ScoreSpotlight } from "@/components/music/ScoreSpotlight";
 import { MusicCreatorBanner } from "@/components/music/MusicCreatorBanner";
-import { getMusicPlaylist } from "@davimax/core";
+import { getMusicPlaylist, getTitleBySlug, soundtrackFor } from "@davimax/core";
+import { TrackShelf } from "@/components/music/TrackShelf";
+import { productHome } from "@/lib/links";
 
 export default async function MusicHome() {
   const e = await getEntitlements();
@@ -31,26 +33,44 @@ export default async function MusicHome() {
     return { id: p.id + title, title, line, imageUrl: img(lead?.image), background: `linear-gradient(160deg, ${p.from}, ${p.to})`, href };
   };
   const moods = [
-    panel("cinema-scores", "Film Scores", "The music of the silent era, and scores for Davimax films."),
+    panel("cinema-scores", "Film Scores", "The soundtrack of every film on Davimax TV.", "/music/soundtracks"),
     panel("symphonic-highlights", "Classical & Silent Era", "Beethoven, Tchaikovsky, Mozart: the repertoire cinemas played."),
     panel("groove-session", "Electronic / Indie", "Funk, electro and chill tunes from independent artists."),
     panel("made-in-france", "Free to Stream", "Almost the whole catalogue plays free. Press play.", "/music/search"),
   ].filter((x): x is AccordionImage => x !== null);
 
-  // Tonight's spotlight: the Cinema Scores playlist.
+  const tracksOf = (ids: string[]) => toPlayable(ids.map((id) => getTrack(id)).filter((t): t is NonNullable<typeof t> => Boolean(t)), e);
+  // Tonight's spotlight: one film's score, with Play and a link to watch the film on Davimax TV.
+  const film = getTitleBySlug("nosferatu")!;
+  const filmScore = soundtrackFor(film.slug)!;
+  const scoreTracks = tracksOf(filmScore.trackIds);
   const scores = getMusicPlaylist("cinema-scores")!;
-  const scoreTracks = toPlayable(scores.trackIds.map((id) => getTrack(id)).filter((t): t is NonNullable<typeof t> => Boolean(t)), e);
-  const saintSaens = ARTISTS.find((a) => a.id === "a-saint-saens");
+  // Square shelves.
+  const trending = tracksOf(PLAYLISTS[0].trackIds).slice(0, 14);
+  const silentScores = tracksOf(scores.trackIds).slice(0, 14);
+  const seen = new Set<string>();
+  const freeToStream = toPlayable(TRACKS.filter((t) => !t.premium && !seen.has(t.artistId) && seen.add(t.artistId)), e).slice(0, 14);
   const faces = [...TRENDING, ...UPCOMING].filter((x, k, all) => all.findIndex((y) => y.id === x.id) === k);
 
   return (
     <>
     <HeadsetStory />
     <div className="mx-auto max-w-[1400px] space-y-14 px-4 pt-10 sm:px-8">
+      <section className="glass rounded-[32px] px-6 py-10 text-center sm:px-12 sm:py-14">
+        <p className="label">Davimax Music</p>
+        <h1 className="font-display mx-auto mt-2 max-w-3xl text-4xl leading-[1.05] font-semibold sm:text-6xl">
+          Independent soundtracks, restored scores, and new artists.
+        </h1>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <PlayButton tracks={trending} label="Start listening" />
+          <Link href="/music/search" className="liquid liquid-press rounded-full px-6 py-3 font-semibold text-white">Browse tracks</Link>
+        </div>
+      </section>
+
       {/* Centrepiece, after the reference photo: the artist floats on a sand plinth, with glass bubbles around. */}
       <section className="relative grid place-items-center pt-6 pb-4 text-center">
         <p className="label">Featured artist</p>
-        <h1 className="font-display mt-2 text-5xl leading-none font-semibold sm:text-7xl">{featured.name}</h1>
+        <h2 className="font-display mt-2 text-5xl leading-none font-semibold sm:text-7xl">{featured.name}</h2>
         <p className="mt-3 max-w-xl text-mist">{featured.bio}</p>
 
         <div className="relative mt-10 flex w-full max-w-3xl items-end justify-center">
@@ -82,17 +102,24 @@ export default async function MusicHome() {
         </div>
       </section>
 
+      <TrackShelf eyebrow="Davimax Music" title="Trending tracks" tracks={trending} href={`/music/playlist/${PLAYLISTS[0].slug}`} />
+
       <ScoreSpotlight
-        name={scores.name}
-        description={scores.description}
+        name={`${film.name} · featured score`}
+        description={`${filmScore.note} Murnau's ${film.year} classic, with the Chopin, Debussy, Satie and Beethoven pieces that suit it best.`}
         tracks={scoreTracks}
-        image={saintSaens?.image}
-        from={scores.from}
-        to={scores.to}
-        composer="Saint-Saëns & more"
-        year="1798–1910"
-        playlistHref={`/music/playlist/${scores.slug}`}
+        image={film.artwork.backdrop ?? film.artwork.poster}
+        from={film.artwork.from}
+        to={film.artwork.to}
+        composer="Chopin, Debussy & more"
+        year={String(film.year)}
+        yearLabel="Film"
+        kind="Film score · Davimax TV"
+        playlistHref="/music/soundtracks"
+        watchHref={`${productHome("tv").replace(/\/$/, "")}/title/${film.slug}`}
       />
+
+      <TrackShelf eyebrow="Film Scores" title="Silent film scores" tracks={silentScores} href="/music/soundtracks" />
 
       <RingShowcase title="Trending" accent="artists" lead="Turn the ring. The artist who stops in front of you is the one you hear next." items={TRENDING} />
 
@@ -103,6 +130,8 @@ export default async function MusicHome() {
         cta={{ label: "Open my library", href: "/music/library" }}
         items={moods}
       />
+
+      <TrackShelf eyebrow="No subscription" title="Free to stream" tracks={freeToStream} href="/music/search" />
 
       <RingShowcase title="New" accent="arrivals" lead="Just landed on Davimax, with a few composers still on their way. Follow them to hear first." items={UPCOMING} />
 

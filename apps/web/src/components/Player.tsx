@@ -11,6 +11,7 @@ import { BuyButtons } from "./BuyButtons";
 import { usePlan } from "./PlanProvider";
 import { KeyArt } from "./KeyArt";
 import { readProgress, readSettings, saveProgress } from "@/lib/tvLibrary";
+import { HEARTBEAT_SEC, VIDEO_PLAY_EVENT, sendHeartbeat } from "@/lib/usage";
 
 /**
  * Video player (HLS or MP4) with ad breaks for the free tier.
@@ -48,6 +49,14 @@ export function Player({
   const [ad, setAd] = useState<AdBreak | null>(null);
   const [remaining, setRemaining] = useState(0);
   const allowed = src !== null;
+  const [watching, setWatching] = useState(false);
+
+  // Watch-time heartbeat (ads excluded), the same pool logic as music listens.
+  useEffect(() => {
+    if (!watching || ad) return;
+    const id = setInterval(() => sendHeartbeat("video", episode ? `${title.id}:s${episode.s}e${episode.e}` : title.id), HEARTBEAT_SEC * 1000);
+    return () => clearInterval(id);
+  }, [watching, ad, title.id, episode?.s, episode?.e]); // eslint-disable-line react-hooks/exhaustive-deps
   const backHref = `/title/${title.slug}`;
 
   // Show the top bar on mouse move / tap, hide it after 3s of inactivity.
@@ -195,8 +204,19 @@ export function Player({
         autoPlay={!ad}
         onTimeUpdate={onTimeUpdate}
         onLoadedMetadata={onLoadedMetadata}
-        onPause={save}
-        onEnded={onEnded}
+        onPlay={() => {
+          setWatching(true);
+          // Pause the Davimax Music mini-player while the film plays.
+          window.dispatchEvent(new Event(VIDEO_PLAY_EVENT));
+        }}
+        onPause={() => {
+          setWatching(false);
+          save();
+        }}
+        onEnded={() => {
+          setWatching(false);
+          onEnded();
+        }}
         poster={relayImg(title.artwork.backdrop)}
       />
         {ad && (

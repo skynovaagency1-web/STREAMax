@@ -3,6 +3,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { PlayableTrack } from "@/lib/music";
 import { HeadsetStage, INTRO_MS, audioGraphReady, preloadHeadset } from "./HeadsetStage";
+import { HEARTBEAT_SEC, VIDEO_PLAY_EVENT, sendHeartbeat } from "@/lib/usage";
+
+function onMusicPage() {
+  return location.pathname.startsWith("/music") || location.hostname.startsWith("music.");
+}
 
 export interface UserPlaylist {
   id: string;
@@ -25,6 +30,7 @@ interface MusicState {
   duration: number;
   playList: (tracks: PlayableTrack[], startId?: string) => void;
   toggle: () => void;
+  pause: () => void;
   next: () => void;
   prev: () => void;
   seek: (sec: number) => void;
@@ -77,10 +83,18 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
   const intro = useRef(false);
   const fade = useRef<number | null>(null);
 
-  // Warm up the 3D headset once the page is idle.
+  // Warm up the 3D headset once the page is idle (Music pages only; the TV pages just get the mini-player).
   useEffect(() => {
+    if (!onMusicPage()) return;
     const id = window.setTimeout(preloadHeadset, 1500);
     return () => window.clearTimeout(id);
+  }, []);
+
+  // A film or episode started on Davimax TV: pause the music.
+  useEffect(() => {
+    const stop = () => audio.current?.pause();
+    window.addEventListener(VIDEO_PLAY_EVENT, stop);
+    return () => window.removeEventListener(VIDEO_PLAY_EVENT, stop);
   }, []);
 
   // Load the library.
@@ -113,6 +127,13 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
   );
 
   const current = index >= 0 ? (queue[index] ?? null) : null;
+
+  // Listen-time heartbeat: every 30 s of actual playback is reported, which feeds the monthly 70% artist pool.
+  useEffect(() => {
+    if (!playing || !current) return;
+    const id = window.setInterval(() => sendHeartbeat("music_track", current.id), HEARTBEAT_SEC * 1000);
+    return () => window.clearInterval(id);
+  }, [playing, current?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Remember what was played.
   useEffect(() => {
@@ -166,11 +187,14 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
         value.toggle();
         return;
       }
-      intro.current = autoStage;
-      if (autoStage) setStageKey(Date.now());
+      // The headset intro belongs to the Music pages; on the TV pages a track just starts in the mini-player.
+      const stage = autoStage && onMusicPage();
+      intro.current = stage;
+      if (stage) setStageKey(Date.now());
       setQueue(list);
       setIndex(i);
     },
+    pause: () => audio.current?.pause(),
     toggle: () => {
       const a = audio.current;
       if (!a || !current) return;
@@ -282,6 +306,11 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
       />
     </Ctx.Provider>
   );
+}
+
+/** The player, or null outside it. */
+export function useOptionalMusic() {
+  return useContext(Ctx);
 }
 
 export function useMusic() {

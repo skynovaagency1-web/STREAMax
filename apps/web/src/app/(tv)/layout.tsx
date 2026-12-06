@@ -3,6 +3,7 @@ import { Header } from "@/components/Header";
 import { TvFooter } from "@/components/tv/TvFooter";
 import { ProductSwitch } from "@/components/ProductSwitch";
 import { PageBackdrop } from "@/components/PageBackdrop";
+import { PlayerBar } from "@/components/music/PlayerBar";
 
 export const metadata: Metadata = {
   title: { absolute: "Davimax TV — Films & series", template: "%s · Davimax TV" },
@@ -16,6 +17,8 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
       <Header switcher={<ProductSwitch current="tv" />} />
       <main className="pb-16">{children}</main>
       <TvFooter />
+      {/* Mini-player: shows once a soundtrack or Davimax Music track is playing. */}
+      <PlayerBar docked />
     </div>
   );
 }

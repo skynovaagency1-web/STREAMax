@@ -125,3 +125,15 @@ describe("publicTitle", () => {
     }
   });
 });
+
+import { FILM_SOUNDTRACKS } from "./soundtracks";
+import { TRACKS as ALL_TRACKS } from "./music";
+import { TITLES as ALL_TITLES } from "./catalog";
+describe("film soundtracks", () => {
+  it("only point at real titles and real tracks", () => {
+    for (const s of FILM_SOUNDTRACKS) {
+      expect(ALL_TITLES.some((t) => t.slug === s.titleSlug), s.titleSlug).toBe(true);
+      for (const id of s.trackIds) expect(ALL_TRACKS.some((t) => t.id === id), `${s.titleSlug}: ${id}`).toBe(true);
+    }
+  });
+});

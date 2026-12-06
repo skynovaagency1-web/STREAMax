@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { TITLES, getCreator, getPlan, getTitleBySlug, publicTitle, ratingAllowed, ratingInfo } from "@davimax/core";
+import { TITLES, getCreator, getPlan, getTitleBySlug, getTrack, publicTitle, ratingAllowed, ratingInfo, soundtrackFor } from "@davimax/core";
+import { getEntitlements } from "@/lib/entitlements";
+import { toPlayable } from "@/lib/music";
+import { FilmSoundtrack } from "@/components/tv/FilmSoundtrack";
 import { getParental } from "@/lib/parental";
 import { ReportButton } from "@/components/ReportButton";
 import { KeyArt } from "@/components/KeyArt";
@@ -26,6 +29,10 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
   const creator = t.source.type === "creator" ? getCreator(t.source.creatorId) : undefined;
   const { limit } = await getParental();
   if (!ratingAllowed(t.rating, limit)) return <ParentalBlock rating={t.rating} />;
+  const soundtrack = soundtrackFor(t.slug);
+  const music = soundtrack
+    ? toPlayable(soundtrack.trackIds.map((id) => getTrack(id)).filter((x): x is NonNullable<typeof x> => Boolean(x)), await getEntitlements())
+    : [];
   const similar = TITLES.filter((o) => o.id !== t.id && o.genres.some((g) => t.genres.includes(g)) && ratingAllowed(o.rating, limit));
 
   return (
@@ -101,6 +108,10 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
       </section>
 
       {t.seasons && <Episodes slug={t.slug} seasons={publicTitle(t).seasons!} />}
+
+      {soundtrack && music.length > 0 && (
+        <FilmSoundtrack tracks={music} note={soundtrack.note} heading={soundtrack.kind === "score" ? "Original score" : "Soundtrack & featured music"} />
+      )}
 
       <PosterRow label="More like this" titles={similar.map(publicTitle)} />
     </div>
