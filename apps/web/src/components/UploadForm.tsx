@@ -5,6 +5,21 @@ import { takeDraft } from "@/lib/draftStore";
 import Link from "next/link";
 import { AGE_RATINGS, FILM_SYNC_DEFAULT_BPS, FILM_SYNC_MAX_BPS, FILM_SYNC_MIN_BPS, validateUpload, type AgeRating, type UploadDeclaration } from "@davimax/core/compliance";
 
+/** PUT one file to /api/uploads/media with upload progress. Resolves with the HTTP status. */
+function putFile(submission: string, part: "audio" | "cover", f: File, onProgress: (loaded: number) => void): Promise<number> {
+  return new Promise((resolve) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", `/api/uploads/media?submission=${submission}&part=${part}&name=${encodeURIComponent(f.name)}`);
+    x.setRequestHeader("content-type", f.type || (part === "cover" ? "image/jpeg" : "audio/mpeg"));
+    x.upload.onprogress = (e) => onProgress(e.loaded);
+    x.onload = () => resolve(x.status);
+    x.onerror = () => resolve(0);
+    x.send(f);
+  });
+}
+
+const MUSIC_GENRES = ["Film score", "Classical", "Electronic", "Hip-hop / Rap", "Afro", "Pop", "R&B / Soul", "Jazz", "Rock / Indie", "World", "Lo-fi / Chill", "Ambient"];
+
 /**
  * Upload form. The declaration (rights, non-exclusive licence, age rating, SACEM) is
  * checked here and again on the server (/api/uploads), then the upload waits in the
@@ -21,7 +36,7 @@ export function UploadForm({
   /** The creator's Davimax films a score can be linked to. */
   films?: string[];
 } = {}) {
-  const [releaseType, setReleaseType] = useState<"single" | "ep" | "album">("single");
+  const [releaseType, setReleaseType] = useState<"single" | "ep" | "album" | "soundtrack">("single");
   const [files, setFiles] = useState<File[]>([]);
   const [pricing, setPricing] = useState("free");
   const [file, setFile] = useState<File | null>(null);
@@ -38,6 +53,7 @@ export function UploadForm({
   const [sync, setSync] = useState(false);
   const [syncBps, setSyncBps] = useState(FILM_SYNC_DEFAULT_BPS);
   const [errors, setErrors] = useState<string[]>([]);
+  const [cover, setCover] = useState<{ file: File; url: string; square: boolean } | null>(null);
   const music = kind === "track";
   const [fromBooth, setFromBooth] = useState(false);
 
@@ -63,6 +79,7 @@ export function UploadForm({
     new FormData(e.currentTarget as HTMLFormElement).forEach((v, k) => {
       if (k.startsWith("meta.") && typeof v === "string" && v.trim()) meta[k.slice(5)] = v.trim().slice(0, 300);
     });
+    if (music && cover) meta.cover = cover.file.name.slice(0, 200);
     if (music && files.length > 1) meta.tracklist = files.map((f) => f.name).join(" | ").slice(0, 2000);
     const declaration: UploadDeclaration = {
       kind,
@@ -84,6 +101,22 @@ export function UploadForm({
       return;
     }
     setProgress(0);
+    // Music: send the audio and cover art to Cloudflare R2 when storage is switched on.
+    const saved = (await res.json().catch(() => null)) as { id?: string } | null;
+    if (music && saved?.id) {
+      const parts: { f: File; part: "audio" | "cover" }[] = [...(files.length ? files : [file]).map((f) => ({ f, part: "audio" as const })), ...(cover ? [{ f: cover.file, part: "cover" as const }] : [])];
+      const total = parts.reduce((n, p) => n + p.f.size, 0) || 1;
+      let sent = 0;
+      let stored = true;
+      for (const p of parts) {
+        const status = await putFile(saved.id, p.part, p.f, (loaded) => setProgress(Math.round(((sent + loaded) / total) * 100)));
+        if (status === 503) { stored = false; break; }
+        if (status === 0 || status >= 400) { setErrors(["A file could not be uploaded. Please try again."]); setProgress(null); return; }
+        sent += p.f.size;
+      }
+      if (stored) { setProgress(100); setDone(true); return; }
+    }
+    // Demo mode, or storage not switched on yet: the declaration is saved and the team collects the file.
     const id = setInterval(() => {
       setProgress((p) => {
         const next = (p ?? 0) + 8;
@@ -106,7 +139,7 @@ export function UploadForm({
         <div className="mt-6 rounded-2xl glass p-5 text-white">
           <p className="font-semibold">Submitted for review</p>
           <p className="mt-1 text-sm">It is in the moderation queue. We check every upload for rights, rating and quality, and reply within 48 hours.</p>
-          <button onClick={() => { setDone(false); setFile(null); setFiles([]); setProgress(null); setTitle(""); setRights(false); setLicence(false); }} className="mt-4 text-sm underline">
+          <button onClick={() => { setDone(false); setFile(null); setFiles([]); setProgress(null); setTitle(""); setRights(false); setLicence(false); setCover(null); }} className="mt-4 text-sm underline">
             Upload another
           </button>
         </div>
@@ -135,6 +168,36 @@ export function UploadForm({
               {files.map((f, k) => <li key={f.name + k}>{String(k + 1).padStart(2, "0")} · {f.name}</li>)}
             </ol>
           )}
+          {music && (
+            <div className="flex items-center gap-4 rounded-2xl bg-white/5 p-3">
+              <label className="relative grid h-24 w-24 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-white/20 text-center text-[11px] text-mist hover:border-violet">
+                {cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={cover.url} alt="Cover art preview" className="absolute inset-0 h-full w-full object-cover" />
+                ) : (
+                  <span>Cover art<br />1:1</span>
+                )}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    const url = URL.createObjectURL(f);
+                    const im = new Image();
+                    im.onload = () => setCover({ file: f, url, square: Math.abs(im.naturalWidth - im.naturalHeight) <= 2 && im.naturalWidth >= 1400 });
+                    im.src = url;
+                  }}
+                />
+              </label>
+              <div className="text-xs text-mist">
+                <p className="text-sm text-white">Cover art</p>
+                <p>Square (1:1), at least 3000 × 3000 px recommended, JPG or PNG.</p>
+                {cover && !cover.square && <p className="mt-1 text-amber">This image is not square or is under 1400 px. It will be cropped to a square.</p>}
+              </div>
+            </div>
+          )}
           {music ? (
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
@@ -143,6 +206,7 @@ export function UploadForm({
                   <option value="single">Single</option>
                   <option value="ep">EP</option>
                   <option value="album">Album</option>
+                  <option value="soundtrack">Soundtrack</option>
                 </select>
               </label>
               <label className="block">
@@ -154,7 +218,14 @@ export function UploadForm({
                 <input name="meta.isrc" className={field} placeholder="FR-XXX-26-00001" />
               </label>
               <label className="block">
-                Genre / mood tags
+                Genre
+                <select key={releaseType} name="meta.genre" className={field} defaultValue={releaseType === "soundtrack" ? "Film score" : ""}>
+                  <option value="">Choose a genre</option>
+                  {MUSIC_GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
+                </select>
+              </label>
+              <label className="col-span-2 block">
+                Mood tags <span className="text-mist">(optional)</span>
                 <input name="meta.tags" className={field} placeholder="Piano, cinematic, calm" />
               </label>
             </div>
@@ -236,11 +307,17 @@ export function UploadForm({
           )}
           {music && films.length > 0 && (
             <label className="block">
-              Official score of <span className="text-mist">(optional: one of your Davimax films)</span>
+              Link to a film <span className="text-mist">(optional: one of your Davimax films)</span>
               <select name="meta.scoreOf" className={field} defaultValue="">
-                <option value="">Not a film score</option>
+                <option value="">Not linked to a film</option>
                 {films.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
+            </label>
+          )}
+          {music && films.length === 0 && (
+            <label className="block">
+              Link to a film <span className="text-mist">(optional: title or Davimax TV link)</span>
+              <input name="meta.scoreOf" className={field} placeholder={releaseType === "soundtrack" ? "The film this soundtrack belongs to" : "If this track was written for a film"} />
             </label>
           )}
           <label className="block">
@@ -281,7 +358,7 @@ export function UploadForm({
               <legend className="label px-1">Available for Davimax film sync</legend>
               <label className="flex items-start gap-2">
                 <input type="checkbox" className="mt-1" checked={sync} onChange={(e) => setSync(e.target.checked)} />
-                <span>Let independent filmmakers on Davimax use this track in their films.</span>
+                <span>Allow Davimax filmmakers to use this track in their films ({syncBps / 100}% creator pool split).</span>
               </label>
               {sync && (
                 <label className="block">

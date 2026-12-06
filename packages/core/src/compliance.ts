@@ -81,7 +81,7 @@ export interface FilmSync {
   /** Composer's part of the creator share, in basis points (1000 to 5000 = 10% to 50%). */
   composerBps: number;
 }
-export const FILM_SYNC_DEFAULT_BPS = 2000;
+export const FILM_SYNC_DEFAULT_BPS = 1500;
 export const FILM_SYNC_MIN_BPS = 1000;
 export const FILM_SYNC_MAX_BPS = 5000;
 

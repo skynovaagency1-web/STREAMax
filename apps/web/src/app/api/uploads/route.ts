@@ -7,7 +7,7 @@ import { getViewer } from "@/lib/viewer";
 /**
  * Upload declaration: rights, licence, rating and SACEM details are checked on the
  * server, then the upload enters the moderation queue as "pending".
- * The media file itself goes to Cloudflare Stream / R2 with a direct upload URL (next step).
+ * Music files then go to Cloudflare R2 through /api/uploads/media; films will use Cloudflare Stream or Mux.
  */
 export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as UploadDeclaration | null;
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   const viewer = await getViewer();
   if (!viewer) return NextResponse.json({ errors: ["Sign in to upload."] }, { status: 401 });
   const supabase = await createSupabaseServer();
-  const { error } = await supabase.from("submissions").insert({
+  const { data: row, error } = await supabase.from("submissions").insert({
     user_id: viewer.id,
     kind: body.kind,
     title: body.title.trim().slice(0, 200),
@@ -33,7 +33,8 @@ export async function POST(request: NextRequest) {
     film_sync_allowed: body.kind === "track" && body.filmSync?.allowed === true,
     metadata: body.meta && typeof body.meta === "object" ? Object.fromEntries(Object.entries(body.meta).filter(([k, v]) => typeof v === "string" && k.length < 40).slice(0, 30).map(([k, v]) => [k, String(v).slice(0, 2000)])) : {},
     film_sync_composer_bps: body.kind === "track" && body.filmSync?.allowed ? body.filmSync.composerBps : null,
-  });
+  }).select("id").single();
   if (error) return NextResponse.json({ errors: ["Could not save the upload."] }, { status: 500 });
-  return NextResponse.json({ ok: true, status: "pending" });
+  // The id lets the form send the audio and cover art to R2 (/api/uploads/media).
+  return NextResponse.json({ ok: true, status: "pending", id: row?.id });
 }

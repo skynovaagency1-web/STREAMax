@@ -87,7 +87,7 @@ export function NewReleaseButton({ mode, label = "New release", soundtracks, fil
             {!pick ? (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {card("film", "Film or series", ".mp4 · .mov · .mkv — 1080p / 4K, subtitles .srt / .vtt", ["Goes to Davimax TV", "Free with ads, rent or buy", "Attach a Davimax soundtrack"], FILM_ICON)}
-                {card("track", "Music release", ".wav · .flac · .mp3 — single, EP or album", ["Goes to Davimax Music", "Streaming or purchase", "Offer it to Davimax filmmakers"], MUSIC_ICON)}
+                {card("track", "Music release", ".wav · .flac · .mp3 — single, EP, album or soundtrack", ["Goes to Davimax Music", "Streaming or purchase", "Offer it to Davimax filmmakers"], MUSIC_ICON)}
               </div>
             ) : (
               <div className="mt-4">
@@ -172,7 +172,7 @@ export function SyncOptIn({ tracks }: { tracks: { id: string; title: string; rel
     <ul className="divide-y divide-white/10">
       {tracks.map((t) => {
         const on = state[t.id] !== undefined;
-        const pct = state[t.id] ?? 20;
+        const pct = state[t.id] ?? 15;
         return (
           <li key={t.id} className="flex flex-wrap items-center gap-4 py-3">
             <div className="min-w-0 flex-1">
@@ -186,7 +186,7 @@ export function SyncOptIn({ tracks }: { tracks: { id: string; title: string; rel
                 <span className="w-9 font-mono text-[#f2e6d8]">{pct}%</span>
               </label>
             )}
-            <button role="switch" aria-checked={on} aria-label={`Offer ${t.title} to Davimax filmmakers`} onClick={() => set(t.id, on ? null : 20)} className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? "bg-sand-300" : "bg-white/15"}`}>
+            <button role="switch" aria-checked={on} aria-label={`Offer ${t.title} to Davimax filmmakers`} onClick={() => set(t.id, on ? null : 15)} className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? "bg-sand-300" : "bg-white/15"}`}>
               <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-6" : "left-1"}`} />
             </button>
           </li>

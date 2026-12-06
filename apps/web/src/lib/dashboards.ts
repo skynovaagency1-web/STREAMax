@@ -160,10 +160,10 @@ export const STUDIO_DEMO = {
   ] as StudioItem[],
   /** Tracks other Davimax artists made available for films ("License for Davimax films"). */
   syncLibrary: [
-    { id: "s1", title: "Egmont Overture", artist: "Beethoven · Davimax Classics", mood: "Heroic, orchestral", length: "8:41", composerPct: 20 },
-    { id: "s2", title: "Gnossienne No. 1", artist: "Satie · Davimax Classics", mood: "Mysterious, piano", length: "3:37", composerPct: 20 },
+    { id: "s1", title: "Egmont Overture", artist: "Beethoven · Davimax Classics", mood: "Heroic, orchestral", length: "8:41", composerPct: 15 },
+    { id: "s2", title: "Gnossienne No. 1", artist: "Satie · Davimax Classics", mood: "Mysterious, piano", length: "3:37", composerPct: 15 },
     { id: "s3", title: "Night on the Docks", artist: "Kevin MacLeod", mood: "Noir, jazz", length: "3:12", composerPct: 25 },
     { id: "s4", title: "Road 3 (chill)", artist: "Komiku", mood: "Lo-fi, warm", length: "2:48", composerPct: 30 },
-    { id: "s5", title: "Romeo and Juliet", artist: "Tchaikovsky · Davimax Classics", mood: "Romantic, epic", length: "19:40", composerPct: 20 },
+    { id: "s5", title: "Romeo and Juliet", artist: "Tchaikovsky · Davimax Classics", mood: "Romantic, epic", length: "19:40", composerPct: 15 },
   ],
 };
