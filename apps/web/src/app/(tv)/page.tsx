@@ -7,6 +7,7 @@ import { TV_TABS } from "@/components/tv/tabs";
 import { TrendingWall } from "@/components/tv/TrendingWall";
 import { LandingAccordionItem, type AccordionImage } from "@/components/ui/interactive-image-accordion";
 import { StillsGallery } from "@/components/tv/StillsGallery";
+import { PosterStrip } from "@/components/tv/PosterStrip";
 import { CreatorBanner } from "@/components/CreatorBanner";
 
 /** Only titles with real artwork are shown on the home page (no generated placeholder posters). */
@@ -73,6 +74,12 @@ export default async function HomePage() {
           .map((t) => img(t.artwork.backdrop ?? t.artwork.poster))
           .filter((u): u is string => Boolean(u))
           .slice(0, 12)}
+      />
+      <PosterStrip
+        posters={lane
+          .filter((t) => t.artwork.poster)
+          .slice(0, 12)
+          .map((t) => ({ src: img(t.artwork.poster)!, alt: t.name, caption: `${t.name} · ${t.year}`, href: `/title/${t.slug}` }))}
       />
       <TrendingWall titles={unique([...row("trending"), ...classics, ...shorts])} />
       <CreatorBanner />
