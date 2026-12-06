@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMusic } from "./MusicProvider";
+import { PlayerBar } from "./PlayerBar";
 
 /** Length of the stage intro. The track fades in when it ends. */
 export const INTRO_MS = 1900;
@@ -226,6 +227,7 @@ export function HeadsetStage() {
           ))}
         </div>
       </div>
+      <UpNext light={mode === "liquid"} />
       <div className="absolute top-5 right-5 z-10">
         <button
           ref={closeBtn}
@@ -236,6 +238,58 @@ export function HeadsetStage() {
         </button>
       </div>
     </div>
+  );
+}
+
+/** "Up next" queue panel on the right of every Now-playing scene (desktop). */
+function UpNext({ light }: { light: boolean }) {
+  const m = useMusic();
+  const i = m.queue.findIndex((x) => x.id === m.current?.id);
+  const next = m.queue.slice(i + 1, i + 6);
+  const before = i > 0 ? m.queue.slice(Math.max(0, i - 2), i) : [];
+  if (!next.length && !before.length) return null;
+  const ink = light ? "text-sand-900" : "text-sand-50";
+  const sub = light ? "text-sand-900/60" : "text-sand-300/70";
+  return (
+    <aside
+      aria-label="Up next"
+      className={`up-next absolute top-20 right-5 z-10 hidden w-[min(300px,26vw)] rounded-[26px] p-4 lg:block ${light ? "up-next-light" : "up-next-dark"}`}
+    >
+      <div className="flex items-baseline justify-between px-1">
+        <p className={`font-mono text-[10px] tracking-[0.3em] uppercase ${sub}`}>Up next</p>
+        <p className={`font-mono text-[10px] ${sub}`}>{next.length} in queue</p>
+      </div>
+      <ol className="mt-3 space-y-1">
+        {next.map((x, k) => (
+          <li key={x.id}>
+            <button
+              onClick={() => m.playList(m.queue, x.id)}
+              className={`group flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left transition ${light ? "hover:bg-sand-900/[0.06]" : "hover:bg-sand-50/[0.06]"}`}
+            >
+              <span
+                className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl"
+                style={{ background: `linear-gradient(135deg, ${x.from}, ${x.to})` }}
+              >
+                <span className={`font-mono text-[10px] text-sand-50/90 transition group-hover:opacity-0`}>{String(k + 1).padStart(2, "0")}</span>
+                <svg viewBox="0 0 24 24" className="absolute h-4 w-4 text-sand-50 opacity-0 transition group-hover:opacity-100" fill="currentColor" aria-hidden>
+                  <path d="M8.5 5.5v13l10-6.5z" />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={`block truncate text-sm ${ink}`}>{x.title}</span>
+                <span className={`block truncate text-xs ${sub}`}>{x.artistName}</span>
+              </span>
+              <span className={`font-mono text-[10px] ${sub}`}>{fmt(x.durationSec)}</span>
+            </button>
+          </li>
+        ))}
+        {!next.length && <li className={`px-2 py-2 text-xs ${sub}`}>Last song in the queue.</li>}
+      </ol>
+      <div className={`mt-3 flex gap-2 border-t pt-3 ${light ? "border-sand-900/10" : "border-sand-50/10"}`}>
+        <button onClick={m.prev} className={`btn liquid flex-1 rounded-full px-3 py-1.5 text-xs ${ink}`}>Previous</button>
+        <button onClick={m.next} disabled={!next.length} className={`btn liquid flex-1 rounded-full px-3 py-1.5 text-xs disabled:opacity-40 ${ink}`}>Skip</button>
+      </div>
+    </aside>
   );
 }
 
@@ -295,12 +349,11 @@ function LiquidScene({ levels }: { levels: Levels }) {
     <>
       <canvas ref={gl} aria-hidden className={`absolute inset-0 h-full w-full ${failed ? "hidden" : ""}`} />
       <canvas ref={rainCv} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
-      <div className="hs-caption absolute inset-x-0 bottom-[max(6.5rem,9vh)] flex flex-col items-center gap-1 px-6 text-center md:bottom-[7vh]">
+      <div className="hs-caption pointer-events-none absolute inset-x-0 bottom-6 flex flex-col items-center gap-1 px-3 text-center">
         <p className="font-mono text-[10px] tracking-[0.3em] text-sand-800/80 uppercase">Now playing</p>
-        <h2 className="font-display text-4xl leading-tight text-sand-900 sm:text-5xl">{t.title}</h2>
-        <p className="text-sm text-sand-800">{t.artistName}</p>
-        <div className="mt-3">
-          <PlayButton />
+        <h2 className="font-display max-w-[90vw] truncate text-3xl leading-tight text-sand-900 sm:text-4xl">{t.title}</h2>
+        <div className="mt-3 w-full">
+          <PlayerBar inline />
         </div>
       </div>
     </>
@@ -356,12 +409,48 @@ function PortraitScene({ levels, src }: { levels: Levels; src: string }) {
 function VinylScene({ levels, spectrum }: { levels: Levels; spectrum: Spectrum }) {
   const m = useMusic();
   const t = m.current!;
-  const spin = useRef<HTMLDivElement>(null);
+  const gl = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
   const wave = useRef<HTMLCanvasElement>(null);
   const pos = useRef({ p: 0, d: 0 });
   pos.current = { p: m.position, d: m.duration || t.durationSec };
   const playingRef = useRef(m.playing);
   playingRef.current = m.playing;
+
+  // 3D turntable
+  useEffect(() => {
+    const c = gl.current;
+    if (!c) return;
+    let dispose: (() => void) | undefined;
+    let dead = false;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const probe = document.createElement("span");
+    probe.className = "font-display";
+    document.body.appendChild(probe);
+    const displayFont = getComputedStyle(probe).fontFamily || "serif";
+    probe.remove();
+    import("./turntable3d")
+      .then(({ mountTurntable }) => {
+        if (dead) return;
+        try {
+          dispose = mountTurntable(
+            c,
+            () => levels.current,
+            () => ({ playing: playingRef.current, progress: pos.current.d > 0 ? pos.current.p / pos.current.d : 0 }),
+            { title: t.title, artist: t.artistName, album: t.albumTitle, from: t.from, to: t.to },
+            { reduce, displayFont, onReady: () => setReady(true) },
+          );
+        } catch (e) {
+          console.error("Turntable failed", e);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+      dispose?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t.id]);
 
   useEffect(() => {
     const c = wave.current;
@@ -383,23 +472,11 @@ function VinylScene({ levels, spectrum }: { levels: Levels; spectrum: Spectrum }
     ro.observe(c);
 
     const start = performance.now();
-    let angle = 0;
-    let rpm = 0;
-    let last = start;
     let raf = 0;
     let env: Float32Array | null = null;
 
     const draw = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
       const [bass, mid, high] = levels.current;
-
-      // Record: rises (CSS), then spins up to 33⅓ rpm; slows down to a stop when paused.
-      const targetRpm = playingRef.current && now - start > 500 ? 33.333 : 0;
-      rpm += (targetRpm - rpm) * Math.min(1, dt * (targetRpm ? 1.6 : 1.1));
-      if (!reduce) angle = (angle + (rpm / 60) * 360 * dt) % 360;
-      spin.current?.style.setProperty("--spin", `${angle}deg`);
-      spin.current?.style.setProperty("--glow", (0.15 + bass * 0.5).toFixed(3));
 
       // Line wave
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -463,22 +540,13 @@ function VinylScene({ levels, spectrum }: { levels: Levels; spectrum: Spectrum }
   const seg = Math.min(4, Math.floor(prog * 5));
 
   return (
-    <div className="absolute inset-0 overflow-y-auto">
+    <div className="absolute inset-0 overflow-hidden">
+      <canvas ref={gl} aria-hidden className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`} />
       <p aria-hidden className="vinyl-side absolute top-1/2 left-3 hidden font-mono text-[10px] tracking-[0.5em] text-sand-300/50 uppercase md:block">
         Davimax music
       </p>
-      <div className="relative mx-auto w-[min(94vw,880px)] pt-[clamp(4.5rem,9vh,6rem)] pb-28">
-        <div className="vinyl-disc relative z-[1] mx-auto aspect-square w-[min(66%,440px)]">
-          <div ref={spin} className="vinyl-spin absolute inset-0 rounded-full">
-            <div className="vinyl-label absolute inset-[33%] grid place-items-center rounded-full">
-              <span className="font-display text-[clamp(0.7rem,2vw,1.1rem)] text-sand-900">Davimax</span>
-              <span className="absolute h-[9%] w-[9%] rounded-full bg-[#120d0b]" />
-            </div>
-          </div>
-          <div aria-hidden className="vinyl-sheen pointer-events-none absolute inset-0 rounded-full" />
-        </div>
-
-        <section className="vinyl-panel relative mt-[calc(min(66%,440px)/-2)] rounded-[28px] px-5 pt-[calc(min(66%,440px)/2+1.25rem)] pb-6 sm:px-8">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-3 pb-4 sm:pb-6">
+        <section className="vinyl-panel pointer-events-auto relative w-[min(94vw,880px)] rounded-[28px] px-5 pt-10 pb-5 sm:px-8">
           <header className="absolute inset-x-5 top-4 hidden sm:flex items-start justify-between font-mono text-[10px] tracking-[0.25em] text-sand-300/70 uppercase sm:inset-x-8">
             <span>Classical room</span>
             <span>
@@ -494,7 +562,7 @@ function VinylScene({ levels, spectrum }: { levels: Levels; spectrum: Spectrum }
           <canvas
             ref={wave}
             aria-hidden
-            className="h-[clamp(110px,22vh,200px)] w-full cursor-pointer"
+            className="h-[clamp(70px,12vh,120px)] w-full cursor-pointer"
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               m.seek(((e.clientX - r.left) / r.width) * d);

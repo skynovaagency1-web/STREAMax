@@ -12,13 +12,13 @@ import { BulgeSlider } from "../BulgeSlider";
  * joined to a round disc showing the artwork, which turns while music plays.
  * Seek bar is a keyboard-accessible slider (structure adapted from 21st.dev "Glass Player").
  */
-export function PlayerBar() {
+export function PlayerBar({ inline = false }: { inline?: boolean } = {}) {
   const m = useMusic();
   const t = m.current;
   if (!t) return null;
   const dur = m.duration || t.durationSec;
   return (
-    <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center px-3 md:bottom-4">
+    <div className={inline ? "pointer-events-auto flex justify-center" : "fixed inset-x-0 bottom-24 z-50 flex justify-center px-3 md:bottom-4"}>
       <div className="flex items-center">
         <div className="glass relative z-10 flex w-[min(30rem,calc(100vw-7.5rem))] flex-col gap-1.5 rounded-full py-3 pr-14 pl-6 sm:pr-16">
           <div className="flex items-center justify-between gap-3">
