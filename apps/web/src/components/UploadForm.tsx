@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { takeDraft } from "@/lib/draftStore";
 import Link from "next/link";
-import { AGE_RATINGS, validateUpload, type AgeRating, type UploadDeclaration } from "@davimax/core/compliance";
+import { AGE_RATINGS, FILM_SYNC_DEFAULT_BPS, FILM_SYNC_MAX_BPS, FILM_SYNC_MIN_BPS, validateUpload, type AgeRating, type UploadDeclaration } from "@davimax/core/compliance";
 
 /**
  * Upload form. The declaration (rights, non-exclusive licence, age rating, SACEM) is
@@ -22,6 +22,8 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
   const [sacem, setSacem] = useState(false);
   const [ipi, setIpi] = useState("");
   const [iswc, setIswc] = useState("");
+  const [sync, setSync] = useState(false);
+  const [syncBps, setSyncBps] = useState(FILM_SYNC_DEFAULT_BPS);
   const [errors, setErrors] = useState<string[]>([]);
   const music = kind === "track";
   const [fromBooth, setFromBooth] = useState(false);
@@ -50,6 +52,7 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
       licenceAccepted: licence,
       rating: rating || undefined,
       sacem: music ? { member: sacem, ipi, iswc } : undefined,
+      filmSync: music && sync ? { allowed: true, composerBps: syncBps } : undefined,
     };
     const local = validateUpload(declaration);
     setErrors(local);
@@ -162,6 +165,30 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
                 </div>
               )}
               <p className="text-xs text-mist">Davimax declares plays of SACEM works so authors are paid their rights. This is separate from your 70% share.</p>
+            </fieldset>
+          )}
+
+          {music && (
+            <fieldset className="space-y-3 rounded-2xl border border-white/10 p-4">
+              <legend className="label px-1">License for Davimax films</legend>
+              <label className="flex items-start gap-2">
+                <input type="checkbox" className="mt-1" checked={sync} onChange={(e) => setSync(e.target.checked)} />
+                <span>Let independent filmmakers on Davimax use this track in their films.</span>
+              </label>
+              {sync && (
+                <label className="block">
+                  Your share when a film uses it: <strong>{syncBps / 100}%</strong> of the film&apos;s creator 70%
+                  <input
+                    type="range" min={FILM_SYNC_MIN_BPS} max={FILM_SYNC_MAX_BPS} step={500} value={syncBps}
+                    onChange={(e) => setSyncBps(Number(e.target.value))}
+                    className="mt-2 w-full accent-[#cdb69e]"
+                  />
+                  <span className="mt-1 block text-xs text-mist">
+                    Example: a film earns €100. The creators get €70: you get €{((70 * syncBps) / 10000).toFixed(2)}, the filmmaker €{(70 - (70 * syncBps) / 10000).toFixed(2)}. Paid monthly.
+                  </span>
+                </label>
+              )}
+              <p className="text-xs text-mist">Only Davimax films. You keep your rights and can switch it off for new films at any time.</p>
             </fieldset>
           )}
 

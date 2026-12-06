@@ -9,8 +9,9 @@ export const PLANS: Plan[] = [
     ads: true,
     maxQuality: "720p",
     screens: 1,
+    profiles: 1,
     downloads: false,
-    highlights: ["Watch the free catalogue", "Short ad breaks", "HD 720p on one screen"],
+    highlights: ["Watch the free catalogue", "Short ad breaks", "HD 720p on one screen", "1 profile"],
   },
   {
     id: "standard",
@@ -20,8 +21,9 @@ export const PLANS: Plan[] = [
     ads: false,
     maxQuality: "1080p",
     screens: 2,
+    profiles: 3,
     downloads: true,
-    highlights: ["The full catalogue, no ads", "Full HD 1080p on two screens", "Downloads on mobile"],
+    highlights: ["The full catalogue, no ads", "Full HD 1080p on two screens", "Up to 3 profiles", "Downloads on mobile"],
   },
   {
     id: "premium",
@@ -31,8 +33,9 @@ export const PLANS: Plan[] = [
     ads: false,
     maxQuality: "4K HDR",
     screens: 4,
+    profiles: 5,
     downloads: true,
-    highlights: ["Everything in Standard", "4K HDR and spatial audio", "Four screens at once", "Early access premieres"],
+    highlights: ["Everything in Standard", "4K HDR and spatial audio", "Four screens at once", "Up to 5 profiles", "Early access premieres"],
   },
 ];
 

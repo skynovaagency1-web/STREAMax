@@ -11,6 +11,7 @@ const NAV = [
   { href: "/browse/series", label: "Series" },
   { href: "/browse/movies", label: "Movies" },
   { href: "/browse/free", label: "Free" },
+  { href: "/me", label: "My TV" },
 ];
 /** Highlighted with the mirror flash so creators and the team find them. */
 const SHINE = [
@@ -27,6 +28,8 @@ export function Header({ switcher }: { switcher?: React.ReactNode }) {
         <Link href="/" aria-label="Davimax TV home">
           <Logo product="TV" />
         </Link>
+        {switcher && <div className="-ml-2 hidden sm:block">{switcher}</div>}
+        {switcher && <span aria-hidden className="hidden h-6 w-px bg-white/15 md:block" />}
         <nav className="no-scrollbar hidden flex-1 items-center gap-1 overflow-x-auto md:flex">
           {NAV.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -49,7 +52,7 @@ export function Header({ switcher }: { switcher?: React.ReactNode }) {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          {switcher}
+          {switcher && <div className="sm:hidden">{switcher}</div>}
           <Link
             href="/search"
             aria-label="Search"

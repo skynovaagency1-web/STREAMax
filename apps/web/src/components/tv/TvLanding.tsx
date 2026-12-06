@@ -105,9 +105,9 @@ export function TvLanding({ stills, count }: { stills: string[]; count: number }
               </Link>
             </div>
             <div className="lg:col-span-4">
-              <p className="font-mono text-[10px] tracking-[0.2em] text-[#e3d3c1]/70 uppercase">02 · For filmmakers</p>
-              <h2 className="mt-3 font-display text-3xl leading-tight">Show your film, keep 70%</h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#e3d3c1]/85">Upload a short, a feature or a series. Set it free, for rent or for sale, and receive 70% of what it earns.</p>
+              <p className="font-mono text-[10px] tracking-[0.2em] text-[#e3d3c1]/70 uppercase">02 · For filmmakers & composers</p>
+              <h2 className="mt-3 font-display text-3xl leading-tight">Show your film or soundtrack, keep 70%</h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#e3d3c1]/85">Upload a short, a feature, a series or its score. Set it free, for rent or for sale, and receive 70% of what it earns.</p>
               <Link href="/studio" className="mt-5 inline-grid h-12 w-12 place-items-center rounded-full border border-[#f2e6d8]/40 transition hover:bg-[#f2e6d8] hover:text-[#221b17]" aria-label="Open Creator Studio">
                 <Arrow />
               </Link>

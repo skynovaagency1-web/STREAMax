@@ -30,6 +30,8 @@ export async function POST(request: NextRequest) {
     sacem_member: body.sacem?.member ?? false,
     sacem_ipi: body.sacem?.member ? body.sacem.ipi?.replace(/\s/g, "") : null,
     iswc: body.sacem?.iswc || null,
+    film_sync_allowed: body.kind === "track" && body.filmSync?.allowed === true,
+    film_sync_composer_bps: body.kind === "track" && body.filmSync?.allowed ? body.filmSync.composerBps : null,
   });
   if (error) return NextResponse.json({ errors: ["Could not save the upload."] }, { status: 500 });
   return NextResponse.json({ ok: true, status: "pending" });

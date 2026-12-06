@@ -23,6 +23,11 @@ export default async function WatchPage({
   const season = t.seasons?.find((x) => x.number === Number(s ?? 1));
   const episode = season?.episodes.find((x) => x.number === Number(e ?? 1));
 
+  // The episode after this one (next in the season, or first of the next season).
+  const eps = (t.seasons ?? []).flatMap((x) => x.episodes.map((ep) => ({ s: x.number, e: ep.number })));
+  const at = season && episode ? eps.findIndex((x) => x.s === season.number && x.e === episode.number) : -1;
+  const next = at >= 0 ? eps[at + 1] : undefined;
+
   const access = titleAccess(await getEntitlements(), t);
   const src = access === "locked" ? null : (episode?.streamUrl ?? t.streamUrl);
 
@@ -33,6 +38,8 @@ export default async function WatchPage({
       src={src}
       unlockedBy={access === "purchase" ? "purchase" : "plan"}
       durationMin={episode?.durationMin}
+      episode={season && episode ? { s: season.number, e: episode.number } : undefined}
+      nextHref={next ? `/watch/${t.slug}?s=${next.s}&e=${next.e}` : undefined}
     />
   );
 }
