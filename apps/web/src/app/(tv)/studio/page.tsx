@@ -2,13 +2,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { TITLES } from "@davimax/core";
 import { UploadForm } from "@/components/UploadForm";
+import { StudioSwitch } from "@/components/StudioSwitch";
 import { KeyArt } from "@/components/KeyArt";
 import { PayoutPanel, StatementPanel, VerificationPanel } from "@/components/dash/CreatorPanels";
 import { BarChart, Checklist, Panel, Pill, RankBars, StatTile, fmtEur, fmtNum } from "@/components/dash/ui";
 import { myApplication } from "@/lib/creators";
 import { FILMMAKER_DEMO as D, demoApplication } from "@/lib/dashboards";
 
-export const metadata: Metadata = { title: "Filmmaker dashboard" };
+export const metadata: Metadata = { title: "Creator Studio · Films" };
 export const dynamic = "force-dynamic";
 
 /** Everything a filmmaker needs on Davimax TV: audience, titles, money, rights and next steps. */
@@ -23,6 +24,7 @@ export default async function FilmmakerDashboard({ searchParams }: { searchParam
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 pt-10 pb-24 sm:px-8">
+      <StudioSwitch current="film" />
       <section className="glass flex flex-wrap items-end justify-between gap-4 rounded-card p-6">
         <div>
           <p className="label">Filmmaker dashboard</p>

@@ -30,6 +30,13 @@ describe("uploads", () => {
     expect(validateUpload({ ...ok, kind: "track", rating: undefined })).toEqual([]);
     expect(validateUpload({ ...ok, kind: "track", rating: undefined, sacem: { member: true, ipi: "12" } })).toHaveLength(1);
   });
+  it("film licensing is music only, with a 10–50% composer share", () => {
+    const track = { ...ok, kind: "track" as const, rating: undefined };
+    expect(validateUpload({ ...track, filmSync: { allowed: true, composerBps: 2000 } })).toEqual([]);
+    expect(validateUpload({ ...track, filmSync: { allowed: true, composerBps: 8000 } })).toHaveLength(1);
+    expect(validateUpload({ ...ok, filmSync: { allowed: true, composerBps: 2000 } })).toHaveLength(1);
+    expect(validateUpload({ ...track, filmSync: { allowed: false, composerBps: 0 } })).toEqual([]);
+  });
   it("SACEM IPI is 9 to 11 digits, ISWC optional", () => {
     expect(validateSacem({ member: false })).toBeNull();
     expect(validateSacem({ member: true, ipi: "00123 456 789" })).toBeNull();

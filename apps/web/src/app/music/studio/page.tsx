@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { UploadForm } from "@/components/UploadForm";
+import { StudioSwitch } from "@/components/StudioSwitch";
 import { PayoutPanel, StatementPanel, VerificationPanel } from "@/components/dash/CreatorPanels";
 import { BarChart, Checklist, Panel, Pill, RankBars, StatTile, fmtDate, fmtEur, fmtNum } from "@/components/dash/ui";
 import { myApplication } from "@/lib/creators";
 import { ARTIST_DEMO as D, demoApplication } from "@/lib/dashboards";
 
-export const metadata: Metadata = { title: "Artist dashboard" };
+export const metadata: Metadata = { title: "Creator Studio · Music" };
 export const dynamic = "force-dynamic";
 
 /** Everything an artist needs for their career on Davimax: audience, releases, money, next steps. */
@@ -19,6 +20,7 @@ export default async function ArtistDashboard({ searchParams }: { searchParams: 
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 pt-8 sm:px-8">
+      <StudioSwitch current="music" />
       <section className="glass flex flex-wrap items-end justify-between gap-4 rounded-card p-6">
         <div>
           <p className="label">Artist dashboard</p>

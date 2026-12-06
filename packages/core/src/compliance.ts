@@ -66,7 +66,22 @@ export interface UploadDeclaration {
   /** Required for films and episodes; optional for music (defaults to TP). */
   rating?: AgeRating;
   sacem?: SacemInfo;
+  /** Music only: let Davimax filmmakers use this track in their films. */
+  filmSync?: FilmSync;
 }
+
+/**
+ * "License for Davimax films": a composer lets indie filmmakers on Davimax use a track.
+ * When a film uses it, the creator 70% of that film is split between filmmaker and composer.
+ */
+export interface FilmSync {
+  allowed: boolean;
+  /** Composer's part of the creator share, in basis points (1000 to 5000 = 10% to 50%). */
+  composerBps: number;
+}
+export const FILM_SYNC_DEFAULT_BPS = 2000;
+export const FILM_SYNC_MIN_BPS = 1000;
+export const FILM_SYNC_MAX_BPS = 5000;
 
 /** Returns a list of problems; empty means the upload can go to the moderation queue. */
 export function validateUpload(u: UploadDeclaration): string[] {
@@ -79,6 +94,11 @@ export function validateUpload(u: UploadDeclaration): string[] {
   if (u.kind === "track" && u.sacem) {
     const e = validateSacem(u.sacem);
     if (e) errors.push(e);
+  }
+  if (u.filmSync?.allowed) {
+    if (u.kind !== "track") errors.push("Only music can be licensed for Davimax films.");
+    const b = u.filmSync.composerBps;
+    if (!Number.isInteger(b) || b < FILM_SYNC_MIN_BPS || b > FILM_SYNC_MAX_BPS) errors.push("The composer share for films must be between 10% and 50%.");
   }
   return errors;
 }
