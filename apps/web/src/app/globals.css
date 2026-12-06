@@ -809,3 +809,7 @@ html[data-dark-hero] [data-theme="music"] header .shine-link.on-light > span {
 
 /* Music footer: warm ink instead of the component's green-black */
 .music-footer .lgwf[data-theme=light], .music-footer .lgwf[data-theme=light] .g-footer { --g-ink: #221b17; --g-muted: #534133; }
+/* Now-playing "Up next" panel */
+.up-next { animation: hs-rise 700ms 400ms cubic-bezier(.2,.8,.2,1) both; -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+.up-next-dark { background: linear-gradient(180deg, rgb(42 33 28 / .72), rgb(27 21 18 / .72)); border: 1px solid rgb(205 182 158 / .14); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .8), inset 0 1px 0 rgb(242 230 216 / .06); }
+.up-next-light { background: linear-gradient(180deg, rgb(242 230 216 / .55), rgb(227 211 193 / .4)); border: 1px solid rgb(255 255 255 / .55); box-shadow: 0 30px 60px -30px rgb(83 65 51 / .45), inset 0 1px 0 rgb(255 255 255 / .7); }
