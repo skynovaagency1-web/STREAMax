@@ -2,6 +2,7 @@
 
 import { img as relayImg } from "@/lib/img";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { adSchedule, type AdBreak } from "@davimax/core/ads";
 import { getPlan } from "@davimax/core/plans";
@@ -9,6 +10,7 @@ import type { Title } from "@davimax/core/types";
 import { BuyButtons } from "./BuyButtons";
 import { usePlan } from "./PlanProvider";
 import { KeyArt } from "./KeyArt";
+import { readProgress, readSettings, saveProgress } from "@/lib/tvLibrary";
 
 /**
  * Video player (HLS or MP4) with ad breaks for the free tier.
@@ -21,6 +23,8 @@ export function Player({
   src,
   unlockedBy = "plan",
   durationMin,
+  episode,
+  nextHref,
 }: {
   title: Title;
   subtitle?: string;
@@ -30,7 +34,12 @@ export function Player({
   unlockedBy?: "plan" | "purchase";
   /** Runtime of what is playing, used to place ad breaks before the video loads. */
   durationMin?: number;
+  /** Season and episode being played, for Continue watching. */
+  episode?: { s: number; e: number };
+  /** Next episode, played automatically when "Autoplay next episode" is on. */
+  nextHref?: string;
 }) {
+  const router = useRouter();
   const { plan: viewerPlan } = usePlan();
   // Rentals and purchases play ad-free, like a paid plan.
   const plan = unlockedBy === "purchase" && viewerPlan === "free" ? "standard" : viewerPlan;
@@ -72,7 +81,14 @@ export function Player({
     } else {
       import("hls.js").then(({ default: Hls }) => {
         if (!Hls.isSupported()) return;
-        const hls = new Hls({ capLevelToPlayerSize: true });
+        const { quality, dataSaver } = readSettings();
+        const maxH = dataSaver ? 480 : quality === "720p" ? 720 : quality === "1080p" ? 1080 : Infinity;
+        const hls = new Hls({ capLevelToPlayerSize: quality === "auto" && !dataSaver });
+        hls.on(Hls.Events.MANIFEST_PARSED, (_e, data) => {
+          if (maxH === Infinity) return;
+          const ok = data.levels.map((l, k) => (l.height <= maxH ? k : -1)).filter((k) => k >= 0);
+          if (ok.length) hls.autoLevelCapping = Math.max(...ok);
+        });
         hls.loadSource(src);
         hls.attachMedia(video);
         destroy = () => hls.destroy();
@@ -111,8 +127,35 @@ export function Player({
     return () => clearTimeout(id);
   }, [ad, remaining]);
 
+  // Resume where the viewer stopped, and apply their subtitle choice.
+  const lastSave = useRef(0);
+  function onLoadedMetadata() {
+    const v = videoRef.current;
+    if (!v) return;
+    const p = readProgress()[title.id];
+    if (p && p.s === episode?.s && p.e === episode?.e && p.pos < v.duration - 10) v.currentTime = p.pos;
+    const { subtitles, subtitleLang } = readSettings();
+    for (const tr of Array.from(v.textTracks)) {
+      tr.mode = subtitles && (!tr.language || tr.language.startsWith(subtitleLang)) ? "showing" : "disabled";
+    }
+  }
+  function save() {
+    const v = videoRef.current;
+    if (!v || ad || !Number.isFinite(v.duration)) return;
+    saveProgress({ titleId: title.id, s: episode?.s, e: episode?.e, pos: v.currentTime, dur: v.duration });
+  }
+  useEffect(() => () => save(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  function onEnded() {
+    save();
+    if (nextHref && readSettings().autoplayNext) router.push(nextHref);
+  }
+
   function onTimeUpdate() {
     const t = videoRef.current?.currentTime ?? 0;
+    if (Date.now() - lastSave.current > 5000) {
+      lastSave.current = Date.now();
+      save();
+    }
     const next = breaks.find((b) => b.at > 0 && t >= b.at);
     if (next) startAd(next);
   }
@@ -151,6 +194,9 @@ export function Player({
         playsInline
         autoPlay={!ad}
         onTimeUpdate={onTimeUpdate}
+        onLoadedMetadata={onLoadedMetadata}
+        onPause={save}
+        onEnded={onEnded}
         poster={relayImg(title.artwork.backdrop)}
       />
         {ad && (
