@@ -9,7 +9,10 @@ const NAV = [
   { href: "/admin/creators", label: "All creators", icon: "☰" },
   { href: "/admin/creators?kind=artist", label: "Music artists", icon: "♪" },
   { href: "/admin/creators?kind=filmmaker", label: "Filmmakers", icon: "▶" },
+  { href: "/admin/verification", label: "Verification", icon: "✓" },
+  { href: "/admin/payouts", label: "Payout calculator", icon: "€" },
   { href: "/admin/moderation", label: "Moderation", icon: "⚑" },
+  { href: "/admin/messages", label: "Messages", icon: "✉" },
 ];
 
 /** Admin side navigation: a glass pill rail on desktop, a scrolling pill row on mobile. */
@@ -47,6 +50,7 @@ export function AdminNav() {
           <p className="label">Preview</p>
           <Link href="/music/studio" className="mt-2 block hover:text-white">Artist dashboard ↗</Link>
           <Link href="/studio" className="mt-1 block hover:text-white">Filmmaker dashboard ↗</Link>
+          <Link href="/join" className="mt-1 block hover:text-white">Creator sign-up page ↗</Link>
           <Link href="/" className="mt-3 block hover:text-white">← Back to Davimax</Link>
         </div>
       </div>

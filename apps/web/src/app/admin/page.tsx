@@ -62,6 +62,18 @@ export default async function AdminHome() {
             </dl>
             <p className="mt-3 text-xs text-mist">Creators keep 70% of what their work earns, Davimax keeps 30%.</p>
           </Panel>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Link href="/admin/verification" className="glass block rounded-card p-5 transition hover:bg-white/5">
+              <p className="label">Tools</p>
+              <p className="mt-1 font-semibold">Verification →</p>
+              <p className="text-sm text-mist">Who is missing what, and the proof to ask for in each country.</p>
+            </Link>
+            <Link href="/admin/payouts" className="glass block rounded-card p-5 transition hover:bg-white/5">
+              <p className="label">Tools</p>
+              <p className="mt-1 font-semibold">Payout calculator →</p>
+              <p className="text-sm text-mist">What a filmmaker or artist gets paid this month.</p>
+            </Link>
+          </div>
           <Link href="/admin/moderation" className="glass block rounded-card p-5 transition hover:bg-white/5">
             <p className="label">Trust and safety</p>
             <p className="mt-1 font-semibold">Moderation queue →</p>

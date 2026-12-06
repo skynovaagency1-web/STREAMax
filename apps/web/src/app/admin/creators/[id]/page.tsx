@@ -6,6 +6,7 @@ import { AdminGate } from "@/components/dash/AdminGate";
 import { CreatorAvatar } from "@/components/dash/CreatorRow";
 import { Panel, Pill, ProgressBar, StatusPill, Checklist, fmtDate, fmtEur, fmtNum } from "@/components/dash/ui";
 import { getApplication } from "@/lib/creators";
+import { ROUTE_INFO, TAX_PAPERWORK, countryInfo } from "@davimax/core/countries";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,8 @@ export default async function CreatorPage({ params, searchParams }: {
 
       <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
         <div className="space-y-6">
-          <Panel title="Verification checklist" hint="Tick each item once you have checked it. Required items must be done before verifying.">
+          <Panel title="Verification checklist" hint="Tick each item once you have checked it. Required items must be done before verifying."
+            action={<Link href="/admin/verification" className="text-sm text-mist hover:text-white">What counts as proof →</Link>}>
             <Checklist
               items={checks}
               toggle={(checkId, done) => (
@@ -134,6 +136,22 @@ export default async function CreatorPage({ params, searchParams }: {
               </div>
             </form>
           </Panel>
+
+          {(() => {
+            const c = countryInfo(app.country);
+            return (
+              <Panel title={`Tax and payouts · ${app.country}`}>
+                <p className="text-sm"><span className="font-semibold">{ROUTE_INFO[c.route].label}</span>{c.code !== "XX" && <span className="text-mist"> · paid in {c.currency}</span>}</p>
+                <p className="mt-1 text-xs text-mist">{ROUTE_INFO[c.route].help}</p>
+                <p className="label mt-4 !text-mist">Ask for</p>
+                <ul className="mt-1.5 space-y-1 text-sm">
+                  <li>Tax number: <span className="text-mist">{c.taxId}</span></li>
+                  {TAX_PAPERWORK[c.zone].map((p) => <li key={p} className="text-mist">· {p}</li>)}
+                </ul>
+                <Link href="/admin/payouts" className="mt-4 inline-block text-sm text-mist hover:text-white">Work out their payout →</Link>
+              </Panel>
+            );
+          })()}
 
           <Panel title="Profile">
             <p className="text-sm">{app.bio || <span className="text-mist">No bio yet.</span>}</p>

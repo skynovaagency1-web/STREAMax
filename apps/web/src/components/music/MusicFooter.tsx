@@ -31,8 +31,8 @@ export function MusicFooter() {
           refractionOverlay={SHADE}
           groups={[
             { title: "Listen", links: [{ label: "For you", href: "/music" }, { label: "Search", href: "/music/search" }, { label: "Library", href: "/music/library" }, { label: "Karaoke", href: "/music/karaoke" }] },
-            { title: "Davimax", links: [{ label: "Music Premium", href: "/music/premium" }, { label: "My music", href: "/music/me" }, { label: "Davimax TV", href: "/" }] },
-            { title: "Artists", links: [{ label: "Upload your music", href: "/music/studio" }, { label: "Artist Studio", href: "/music/studio#upload" }] },
+            { title: "Davimax", links: [{ label: "Music Premium", href: "/music/premium" }, { label: "My music", href: "/music/me" }, { label: "Davimax TV", href: "/" }, { label: "About us", href: "/about" }, { label: "FAQ", href: "/faq" }, { label: "Contact", href: "/contact" }] },
+            { title: "Artists", links: [{ label: "Join as an artist", href: "/join?kind=artist" }, { label: "Upload your music", href: "/music/studio" }, { label: "Artist Studio", href: "/music/studio#upload" }] },
           ]}
           copyright={`© ${new Date().getFullYear()} Davimax Music, a Davi Group service`}
           tagline="Made in France."

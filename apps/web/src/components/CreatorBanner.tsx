@@ -16,8 +16,8 @@ export function CreatorBanner() {
               Davimax shares subscription and ad revenue with creators based on watch time. Paid out monthly.
             </p>
           </div>
-          <Link href="/studio" className="rounded-2xl bg-white px-6 py-3 text-center font-semibold text-on-accent hover:bg-white/90">
-            Open Creator Studio
+          <Link href="/creators" className="rounded-2xl bg-white px-6 py-3 text-center font-semibold text-on-accent hover:bg-white/90">
+            Become a creator
           </Link>
         </div>
       </div>

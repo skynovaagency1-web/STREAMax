@@ -6,6 +6,10 @@ export function LegalLinks() {
   const a = "hover:text-white";
   return (
     <nav aria-label="Legal" lang="fr" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-mist">
+      <Link href="/about?lang=fr" className={a}>À propos</Link>
+      <Link href="/contact?lang=fr" className={a}>Contact</Link>
+      <Link href="/faq?lang=fr" className={a}>FAQ</Link>
+      <Link href="/creators?lang=fr" className={a}>Devenir créateur</Link>
       <Link href="/legal/mentions-legales" className={a}>Mentions légales</Link>
       <Link href="/legal/terms" className={a}>CGU / CGV</Link>
       <Link href="/legal/privacy" className={a}>Confidentialité</Link>

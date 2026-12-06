@@ -13,13 +13,13 @@ describe("creator verification", () => {
     const partial = { ...base, status: "in_review" as const, checks: { identity: true, profile: true } };
     const r = applyAction(partial, "verify");
     expect(r.ok).toBe(false);
-    const full = { ...partial, checks: { identity: true, profile: true, rights: true, sample: true, payouts: true } };
+    const full = { ...partial, checks: { identity: true, profile: true, rights: true, sample: true, payouts: true, tax: true, sanctions: true } };
     expect(verificationProgress(full).canVerify).toBe(true);
     expect(applyAction(full, "verify")).toEqual({ ok: true, status: "verified" });
   });
 
   it("optional checks don't block verification but count in progress", () => {
-    const full = { ...base, checks: { identity: true, profile: true, rights: true, sample: true, payouts: true } };
+    const full = { ...base, checks: { identity: true, profile: true, rights: true, sample: true, payouts: true, tax: true, sanctions: true } };
     const p = verificationProgress(full);
     expect(p.canVerify).toBe(true);
     expect(p.percent).toBeLessThan(100);
