@@ -82,7 +82,7 @@ export default async function MusicHome() {
         items={moods}
       />
 
-      <RingShowcase title="Up" accent="coming" lead="Artists arriving on Davimax soon. Follow them to hear first when their music lands." items={UPCOMING} />
+      <RingShowcase title="New" accent="arrivals" lead="Just landed on Davimax, with a few composers still on their way. Follow them to hear first." items={UPCOMING} />
 
       <section>
         <h2 className="font-display text-2xl font-semibold">Albums</h2>
