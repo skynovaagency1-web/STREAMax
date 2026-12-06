@@ -116,3 +116,54 @@ export const FILMMAKER_DEMO = {
   ],
   ledger: ledger("c-lina", [["rental", 64, [399]], ["purchase", 18, [999]], ["tip", 12, [200, 500]], ["subscription-pool", 1, [184_000]]]),
 };
+
+/**
+ * The shared Creator Studio: one creator who publishes on both Davimax TV and Davimax Music.
+ * Catalogue, monetisation and an itemised 70% ledger across films and music.
+ */
+export type StudioItem = {
+  id: string;
+  mode: "tv" | "music";
+  title: string;
+  /** Film, Series (with seasons/episodes) · Single, EP, Album (with tracks). */
+  format: string;
+  structure: string;
+  children?: string[];
+  status: "Live" | "Processing" | "Draft" | "In moderation" | "Scheduled";
+  uploaded: string;
+  monetization: string[];
+  /** Ads, subscriptions, rentals, sales: what the title brought in this month (gross). */
+  grossCents: number;
+  /** The creator's 70%. */
+  netCents: number;
+  /** Davimax catalogue name for real artwork, if any. */
+  artFrom: string;
+  artTo: string;
+  image?: string;
+};
+
+const net = (gross: number) => Math.floor((gross * 7000) / 10_000);
+const item = (x: Omit<StudioItem, "netCents">): StudioItem => ({ ...x, netCents: net(x.grossCents) });
+
+export const STUDIO_DEMO = {
+  name: "Lina Mensah",
+  nextPayout: "2027-01-05",
+  balanceCents: 0, // filled below
+  items: [
+    item({ id: "city-of-hands", mode: "tv", title: "City of Hands", format: "Documentary", structure: "Film · 1h 22", status: "Live", uploaded: "2026-10-14", monetization: ["Free with ads"], grossCents: 260_430, artFrom: "#6c5d50", artTo: "#1a1511" }),
+    item({ id: "sunday-jollof", mode: "tv", title: "Sunday Jollof", format: "Series", structure: "Series · 1 season · 6 episodes", children: ["E1 · The Market", "E2 · Pepper", "E3 · Aunties", "E4 · Lagos to Lyon", "E5 · Smoke", "E6 · Sunday"], status: "Live", uploaded: "2026-11-23", monetization: ["Free with ads", "Rent €2.99", "Buy €7.99"], grossCents: 156_860, artFrom: "#9a8875", artTo: "#221b17" }),
+    item({ id: "harbour-lights", mode: "tv", title: "Harbour Lights", format: "Short film", structure: "Film · 18 min", status: "In moderation", uploaded: "2026-12-03", monetization: ["Rent €2.99", "Buy €7.99"], grossCents: 0, artFrom: "#bab0a7", artTo: "#3b2f27" }),
+    item({ id: "nocturnes-vol-1", mode: "music", title: "Nocturnes, Vol. 1", format: "Album", structure: "Album · 9 tracks", children: ["Nocturne Op. 9 No. 2", "Nocturne in C-sharp minor", "Prelude Op. 28 No. 4", "Nocturne Op. 27 No. 1", "Nocturne Op. 48 No. 1", "Nocturne Op. 55 No. 2", "Nocturne Op. 9 No. 1", "Berceuse", "Nocturne Op. 72"], status: "Live", uploaded: "2026-11-05", monetization: ["Free with ads", "Ad-free stream", "Download €7.99"], grossCents: 91_710, artFrom: "#221b17", artTo: "#8a7765" }),
+    item({ id: "gymnopedie-1", mode: "music", title: "Gymnopédie No. 1", format: "Single", structure: "Single · 1 track", children: ["Gymnopédie No. 1"], status: "Live", uploaded: "2026-11-26", monetization: ["Free with ads", "Download €1.29"], grossCents: 55_570, artFrom: "#6c5d50", artTo: "#e3d3c1" }),
+    item({ id: "gnossiennes", mode: "music", title: "Gnossiennes", format: "EP", structure: "EP · 3 tracks", children: ["Gnossienne No. 1", "Gnossienne No. 2", "Gnossienne No. 3"], status: "Scheduled", uploaded: "2026-12-02", monetization: ["Free with ads", "Ad-free stream"], grossCents: 0, artFrom: "#534133", artTo: "#cdb69e" }),
+    item({ id: "harbour-score", mode: "music", title: "Harbour Lights (Original Score)", format: "Single", structure: "Score · 4 cues", children: ["Main Title", "Night Ferry", "Lanterns", "End Credits"], status: "Draft", uploaded: "2026-12-04", monetization: ["Free with ads"], grossCents: 0, artFrom: "#3b2f27", artTo: "#bab0a7" }),
+  ] as StudioItem[],
+  /** Tracks other Davimax artists made available for films ("License for Davimax films"). */
+  syncLibrary: [
+    { id: "s1", title: "Egmont Overture", artist: "Beethoven · Davimax Classics", mood: "Heroic, orchestral", length: "8:41", composerPct: 20 },
+    { id: "s2", title: "Gnossienne No. 1", artist: "Satie · Davimax Classics", mood: "Mysterious, piano", length: "3:37", composerPct: 20 },
+    { id: "s3", title: "Night on the Docks", artist: "Kevin MacLeod", mood: "Noir, jazz", length: "3:12", composerPct: 25 },
+    { id: "s4", title: "Road 3 (chill)", artist: "Komiku", mood: "Lo-fi, warm", length: "2:48", composerPct: 30 },
+    { id: "s5", title: "Romeo and Juliet", artist: "Tchaikovsky · Davimax Classics", mood: "Romantic, epic", length: "19:40", composerPct: 20 },
+  ],
+};

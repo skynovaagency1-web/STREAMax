@@ -68,6 +68,8 @@ export interface UploadDeclaration {
   sacem?: SacemInfo;
   /** Music only: let Davimax filmmakers use this track in their films. */
   filmSync?: FilmSync;
+  /** Release details: year, genre, credits, pricing, ISRC, tags, tracklist, soundtrack links. */
+  meta?: Record<string, string>;
 }
 
 /**

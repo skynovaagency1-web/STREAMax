@@ -10,7 +10,20 @@ import { AGE_RATINGS, FILM_SYNC_DEFAULT_BPS, FILM_SYNC_MAX_BPS, FILM_SYNC_MIN_BP
  * checked here and again on the server (/api/uploads), then the upload waits in the
  * moderation queue. The media file goes to Cloudflare Stream / R2 in the next step.
  */
-export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "episode" | "track" } = {}) {
+export function UploadForm({
+  defaultKind = "track", wizard = false, soundtracks = [], films = [],
+}: {
+  defaultKind?: "film" | "episode" | "track";
+  /** Inside the Creator Studio "New release" wizard: no outer card, format already chosen. */
+  wizard?: boolean;
+  /** Davimax Music releases a film can attach as its soundtrack. */
+  soundtracks?: string[];
+  /** The creator's Davimax films a score can be linked to. */
+  films?: string[];
+} = {}) {
+  const [releaseType, setReleaseType] = useState<"single" | "ep" | "album">("single");
+  const [files, setFiles] = useState<File[]>([]);
+  const [pricing, setPricing] = useState("free");
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [done, setDone] = useState(false);
@@ -45,6 +58,12 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!file) return;
+    // Release details (year, credits, pricing, ISRC, tags…) travel with the declaration.
+    const meta: Record<string, string> = {};
+    new FormData(e.currentTarget as HTMLFormElement).forEach((v, k) => {
+      if (k.startsWith("meta.") && typeof v === "string" && v.trim()) meta[k.slice(5)] = v.trim().slice(0, 300);
+    });
+    if (music && files.length > 1) meta.tracklist = files.map((f) => f.name).join(" | ").slice(0, 2000);
     const declaration: UploadDeclaration = {
       kind,
       title,
@@ -53,6 +72,7 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
       rating: rating || undefined,
       sacem: music ? { member: sacem, ipi, iswc } : undefined,
       filmSync: music && sync ? { allowed: true, composerBps: syncBps } : undefined,
+      meta: Object.keys(meta).length ? meta : undefined,
     };
     const local = validateUpload(declaration);
     setErrors(local);
@@ -80,13 +100,13 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
   const field = "mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 placeholder:text-mist/60 outline-none focus:border-violet";
 
   return (
-    <section className="glass rounded-card p-6">
-      <h2 className="font-display text-lg font-semibold">{defaultKind === "track" ? "Upload new music" : "Upload a new title"}</h2>
+    <section className={wizard ? "" : "glass rounded-card p-6"}>
+      {!wizard && <h2 className="font-display text-lg font-semibold">{defaultKind === "track" ? "Upload new music" : "Upload a new title"}</h2>}
       {done ? (
         <div className="mt-6 rounded-2xl glass p-5 text-white">
           <p className="font-semibold">Submitted for review</p>
           <p className="mt-1 text-sm">It is in the moderation queue. We check every upload for rights, rating and quality, and reply within 48 hours.</p>
-          <button onClick={() => { setDone(false); setFile(null); setProgress(null); setTitle(""); setRights(false); setLicence(false); }} className="mt-4 text-sm underline">
+          <button onClick={() => { setDone(false); setFile(null); setFiles([]); setProgress(null); setTitle(""); setRights(false); setLicence(false); }} className="mt-4 text-sm underline">
             Upload another
           </button>
         </div>
@@ -98,10 +118,70 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
             </p>
           )}
           <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-white/15 p-6 text-center transition hover:border-violet">
-            <input type="file" accept={music ? "audio/*" : "video/*"} className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-            <p className="font-semibold">{file ? file.name : music ? "Drop your track or click to choose" : "Drop your video or click to choose"}</p>
-            <p className="mt-1 text-xs text-mist">{music ? "WAV, FLAC or MP3. Goes to Davimax Music." : "MP4 or MOV, up to 4K. Goes to Davimax TV."}</p>
+            <input
+              type="file"
+              multiple={music && releaseType !== "single"}
+              accept={music ? "audio/wav,audio/flac,audio/mpeg,audio/*" : "video/mp4,video/quicktime,video/x-matroska,video/*"}
+              className="sr-only"
+              onChange={(e) => { const list = Array.from(e.target.files ?? []); setFiles(list); setFile(list[0] ?? null); }}
+            />
+            <p className="font-semibold">
+              {files.length > 1 ? `${files.length} tracks chosen` : file ? file.name : music ? (releaseType === "single" ? "Drop your track or click to choose" : "Drop all the tracks of your release") : "Drop your video or click to choose"}
+            </p>
+            <p className="mt-1 text-xs text-mist">{music ? "WAV, FLAC or MP3. Goes to Davimax Music." : "MP4, MOV or MKV, 1080p or 4K. Goes to Davimax TV."}</p>
           </label>
+          {music && files.length > 1 && (
+            <ol className="rounded-2xl bg-white/5 px-4 py-3 text-xs text-mist">
+              {files.map((f, k) => <li key={f.name + k}>{String(k + 1).padStart(2, "0")} · {f.name}</li>)}
+            </ol>
+          )}
+          {music ? (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                Release type
+                <select name="meta.releaseType" className={field} value={releaseType} onChange={(e) => setReleaseType(e.target.value as typeof releaseType)}>
+                  <option value="single">Single</option>
+                  <option value="ep">EP</option>
+                  <option value="album">Album</option>
+                </select>
+              </label>
+              <label className="block">
+                Artist / composer
+                <input name="meta.artist" className={field} placeholder="Name shown on Davimax" />
+              </label>
+              <label className="block">
+                ISRC <span className="text-mist">(optional)</span>
+                <input name="meta.isrc" className={field} placeholder="FR-XXX-26-00001" />
+              </label>
+              <label className="block">
+                Genre / mood tags
+                <input name="meta.tags" className={field} placeholder="Piano, cinematic, calm" />
+              </label>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                Release year
+                <input name="meta.year" inputMode="numeric" maxLength={4} className={field} placeholder="2026" />
+              </label>
+              <label className="block">
+                Genre
+                <input name="meta.genre" className={field} placeholder="Drama, documentary…" />
+              </label>
+              <label className="block">
+                Director
+                <input name="meta.director" className={field} placeholder="Who directed it" />
+              </label>
+              <label className="block">
+                Cast <span className="text-mist">(optional)</span>
+                <input name="meta.cast" className={field} placeholder="Main actors" />
+              </label>
+              <label className="col-span-2 block">
+                Subtitles <span className="text-mist">(.srt or .vtt, optional)</span>
+                <input type="file" multiple accept=".srt,.vtt" className="mt-1 block w-full text-xs" />
+              </label>
+            </div>
+          )}
           <label className="block">
             Title
             <input required value={title} onChange={(e) => setTitle(e.target.value)} className={field} placeholder={music ? "My first single" : "My first feature"} />
@@ -122,19 +202,47 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
             <label className="block">
               Availability
               {music ? (
-                <select className={field}>
-                  <option value="free">Free for everyone</option>
-                  <option value="premium">Music Premium only</option>
+                <select name="meta.pricing" className={field} value={pricing} onChange={(e) => setPricing(e.target.value)}>
+                  <option value="free">Streaming: free with ads</option>
+                  <option value="premium">Streaming: Music Premium only</option>
+                  <option value="purchase">Streaming + purchase (download)</option>
                 </select>
               ) : (
-                <select className={field}>
-                  <option value="ppv">Rent or buy</option>
+                <select name="meta.pricing" className={field} value={pricing} onChange={(e) => setPricing(e.target.value)}>
                   <option value="free">Free with ads</option>
+                  <option value="ppv">Rent or buy</option>
                   <option value="standard">Subscribers only</option>
                 </select>
               )}
             </label>
           </div>
+          {pricing === "ppv" && !music && (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">Rent price (48h, €)<input name="meta.rentPrice" inputMode="decimal" className={field} defaultValue="2.99" /></label>
+              <label className="block">Buy price (€)<input name="meta.buyPrice" inputMode="decimal" className={field} defaultValue="7.99" /></label>
+            </div>
+          )}
+          {pricing === "purchase" && music && (
+            <label className="block">Download price (€)<input name="meta.buyPrice" inputMode="decimal" className={field} defaultValue={releaseType === "single" ? "1.29" : "7.99"} /></label>
+          )}
+          {!music && (
+            <label className="block">
+              Soundtrack <span className="text-mist">(optional: attach a Davimax Music release)</span>
+              <select name="meta.soundtrack" className={field} defaultValue="">
+                <option value="">None</option>
+                {soundtracks.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </label>
+          )}
+          {music && films.length > 0 && (
+            <label className="block">
+              Official score of <span className="text-mist">(optional: one of your Davimax films)</span>
+              <select name="meta.scoreOf" className={field} defaultValue="">
+                <option value="">Not a film score</option>
+                {films.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </label>
+          )}
           <label className="block">
             Age rating {music && <span className="text-mist">(optional for music)</span>}
             <select required={!music} className={field} value={rating} onChange={(e) => setRating(e.target.value as AgeRating | "")}>
@@ -170,7 +278,7 @@ export function UploadForm({ defaultKind = "track" }: { defaultKind?: "film" | "
 
           {music && (
             <fieldset className="space-y-3 rounded-2xl border border-white/10 p-4">
-              <legend className="label px-1">License for Davimax films</legend>
+              <legend className="label px-1">Available for Davimax film sync</legend>
               <label className="flex items-start gap-2">
                 <input type="checkbox" className="mt-1" checked={sync} onChange={(e) => setSync(e.target.checked)} />
                 <span>Let independent filmmakers on Davimax use this track in their films.</span>
