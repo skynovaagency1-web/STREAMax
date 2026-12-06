@@ -10,11 +10,28 @@ import { StackedCards } from "@/components/music/StackedCards";
 import { RingShowcase } from "@/components/music/RingShowcase";
 import { TRENDING, UPCOMING } from "@/lib/spotlight";
 import { HeadsetStory } from "@/components/music/HeadsetStory";
+import { img } from "@/lib/img";
+import { LandingAccordionItem, type AccordionImage } from "@/components/ui/interactive-image-accordion";
+import { PosterStrip } from "@/components/tv/PosterStrip";
 
 export default async function MusicHome() {
   const e = await getEntitlements();
   const featured = ARTISTS[0];
   const featuredTracks = toPlayable(TRACKS.filter((t) => t.artistId === featured.id), e);
+
+  // Playlist accordion: each panel shows the portrait of the playlist's lead artist over its colours.
+  const moods: AccordionImage[] = PLAYLISTS.slice(0, 5).map((p) => {
+    const lead = getArtist(getTrack(p.trackIds[0])?.artistId ?? "");
+    return {
+      id: p.id,
+      title: p.name,
+      line: p.description,
+      imageUrl: img(lead?.image),
+      background: `linear-gradient(160deg, ${p.from}, ${p.to})`,
+      href: `/music/playlist/${p.slug}`,
+    };
+  });
+  const faces = [...TRENDING, ...UPCOMING].filter((x, k, all) => all.findIndex((y) => y.id === x.id) === k);
 
   return (
     <>
@@ -57,17 +74,13 @@ export default async function MusicHome() {
 
       <RingShowcase title="Trending" accent="artists" lead="Turn the ring. The artist who stops in front of you is the one you hear next." items={TRENDING} />
 
-      <section>
-        <h2 className="font-display text-2xl font-semibold">Playlists</h2>
-        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {PLAYLISTS.map((p) => (
-            <Link key={p.id} href={`/music/playlist/${p.slug}`} className="group">
-              <Cover from={p.from} to={p.to} label={p.name} className="aspect-square rounded-card shadow-[0_24px_40px_-24px_rgb(60_42_33/0.6)] transition group-hover:-translate-y-1" />
-              <p className="mt-2 line-clamp-2 text-xs text-mist">{p.description}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <LandingAccordionItem
+        eyebrow="Davimax Music · Playlists"
+        title="What's the mood?"
+        text="Late-night jazz, deep focus, slow mornings. Hover a playlist to open it, tap again to listen."
+        cta={{ label: "Open my library", href: "/music/library" }}
+        items={moods}
+      />
 
       <RingShowcase title="Up" accent="coming" lead="Artists arriving on Davimax soon. Follow them to hear first when their music lands." items={UPCOMING} />
 
@@ -82,6 +95,20 @@ export default async function MusicHome() {
           ))}
         </div>
       </section>
+
+      <div className="-mx-4 sm:-mx-8">
+        <PosterStrip
+          light
+          eyebrow="Davimax Music · Artists"
+          title="Scroll through the composers."
+          posters={faces.map((x) => ({
+            src: img(x.image)!,
+            alt: x.name,
+            caption: `${x.name} · ${x.slug ? x.genre : "Soon"}`,
+            href: x.slug ? `/music/artist/${x.slug}` : undefined,
+          }))}
+        />
+      </div>
 
       <section className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
         <div>

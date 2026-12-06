@@ -9,6 +9,8 @@ export type AccordionImage = {
   /** short line shown when the panel is open */
   line?: string;
   imageUrl?: string;
+  /** CSS background shown under (or instead of) the image, e.g. a gradient. */
+  background?: string;
   href?: string;
 };
 
@@ -53,7 +55,7 @@ function AccordionItem({ item, active, onActivate }: { item: AccordionImage; act
   const handlers = {
     onMouseEnter: onActivate,
     onFocus: onActivate,
-    style: { backgroundImage: FALLBACK },
+    style: { background: item.background ?? FALLBACK },
     "aria-label": item.title,
   };
   return item.href ? (

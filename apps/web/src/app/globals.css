@@ -806,3 +806,6 @@ html[data-dark-hero] [data-theme="music"] header .shine-link.on-light > span {
 .trend-orb { background: radial-gradient(circle at 40% 35%, #f2e6d8, #cdb69e 45%, rgba(205,182,158,0) 72%); box-shadow: 0 0 24px 6px rgba(227,211,193,.35); animation: trend-bob 6s ease-in-out infinite; }
 @keyframes trend-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .trend-water, .trend-orb { animation: none; } }
+
+/* Music footer: warm ink instead of the component's green-black */
+.music-footer .lgwf[data-theme=light], .music-footer .lgwf[data-theme=light] .g-footer { --g-ink: #221b17; --g-muted: #534133; }
