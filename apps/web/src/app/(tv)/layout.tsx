@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { TvFooter } from "@/components/tv/TvFooter";
 import { ProductSwitch } from "@/components/ProductSwitch";
 import { PageBackdrop } from "@/components/PageBackdrop";
 
@@ -15,7 +15,7 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
       <PageBackdrop product="tv" />
       <Header switcher={<ProductSwitch current="tv" />} />
       <main className="pb-16">{children}</main>
-      <Footer />
+      <TvFooter />
     </div>
   );
 }
