@@ -5,3 +5,10 @@ export function productHome(product: "music" | "tv"): string {
   if (product === "music") return musicUrl || "/music";
   return tvUrl || "/";
 }
+
+/** The film-music playlist on Davimax Music, linked from the TV pages. */
+export const SCORES_PLAYLIST = "cinema-scores";
+export function musicLink(path: string): string {
+  const home = productHome("music");
+  return home.replace(/\/$/, "") + path;
+}

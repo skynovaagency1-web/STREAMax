@@ -1,4 +1,4 @@
-import { ROWS, TITLES, publicTitle, ratingAllowed, rowTitles, type Title } from "@davimax/core";
+import { ARTISTS, ROWS, TITLES, publicTitle, ratingAllowed, rowTitles, type Title } from "@davimax/core";
 import { getParental } from "@/lib/parental";
 import { TvLanding } from "@/components/tv/TvLanding";
 import { img } from "@/lib/img";
@@ -9,6 +9,7 @@ import { LandingAccordionItem, type AccordionImage } from "@/components/ui/inter
 import { StillsGallery } from "@/components/tv/StillsGallery";
 import { PosterStrip } from "@/components/tv/PosterStrip";
 import { CreatorBanner } from "@/components/CreatorBanner";
+import { SCORES_PLAYLIST, musicLink } from "@/lib/links";
 
 /** Only titles with real artwork are shown on the home page (no generated placeholder posters). */
 const real = (t: Title) => Boolean(t.artwork.poster);
@@ -48,6 +49,14 @@ export default async function HomePage() {
     { id: "series", title: "Series", line: "Serials and episodes to watch in order.", imageUrl: pick(series), href: "/browse/series" },
     { id: "films", title: "Films", line: "Feature films, to watch, rent or keep.", imageUrl: pick(movies), href: "/browse/movies" },
     { id: "free", title: "Free to watch", line: "No account needed. Press play.", imageUrl: pick(free), href: "/browse/free" },
+    {
+      id: "scores",
+      title: "Cinema Scores",
+      line: "The music of the silent era, on Davimax Music.",
+      imageUrl: img(ARTISTS.find((a) => a.id === "a-saint-saens")?.image),
+      background: "linear-gradient(160deg,#9a8875,#1a1511)",
+      href: musicLink(`/playlist/${SCORES_PLAYLIST}`),
+    },
   ];
 
   return (
@@ -65,7 +74,7 @@ export default async function HomePage() {
       <LandingAccordionItem
         eyebrow="Davimax TV · Collections"
         title="Pick a mood, then a film."
-        text="Silent classics, open movies, series and free picks. Hover a panel to open it, tap again to go in."
+        text="Silent classics, open movies, series, free picks and the scores behind them. Hover a panel to open it, tap again to go in."
         cta={{ label: "Browse everything", href: "/browse/free" }}
         items={collections}
       />

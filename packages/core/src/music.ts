@@ -517,6 +517,15 @@ export const PLAYLISTS: MusicPlaylist[] = [
     to: "#E3B98A",
   },
   {
+    id: "pl-cinema-scores",
+    slug: "cinema-scores",
+    name: "Cinema Scores",
+    description: "The music of the silent era: pieces cinema pianists and orchestras played under the films, and Saint-Saëns, who wrote the first film score in 1908.",
+    trackIds: ["beethoven-egmont", "tchaikovsky-romeo-juliet", "nocturne-op27-1", "saint-saens-rondo-capriccioso", "satie-gnossienne-1", "beethoven-pathetique-1", "debussy-cathedrale", "mozart-rondo-k511", "ballade-1", "beethoven-5-1", "fugue-three-subjects", "tchaikovsky-1812"],
+    from: "#1a1511",
+    to: "#9A8875",
+  },
+  {
     id: "pl-paris",
     slug: "made-in-france",
     name: "Made in France",

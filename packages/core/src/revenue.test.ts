@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computePayouts, splitRevenue } from "./revenue";
+import { computePayouts, splitRevenue, splitFilmSync } from "./revenue";
 import { adSchedule } from "./ads";
 import { canWatch } from "./plans";
 
@@ -111,5 +111,14 @@ describe("free series", () => {
       expect(new Set(eps.map((e) => e.streamUrl)).size).toBe(eps.length);
     }
     expect(getTitleBySlug("les-vampires")?.seasons?.[0].episodes).toHaveLength(10);
+  });
+});
+
+describe("splitFilmSync", () => {
+  it("splits the creator share between filmmaker and composer, to the cent", () => {
+    const { creatorCents } = splitRevenue(1000);
+    expect(splitFilmSync(creatorCents, 2000)).toEqual({ filmmakerCents: 560, composerCents: 140 });
+    const odd = splitFilmSync(333, 2500);
+    expect(odd.filmmakerCents + odd.composerCents).toBe(333);
   });
 });

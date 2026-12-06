@@ -13,24 +13,34 @@ import { HeadsetStory } from "@/components/music/HeadsetStory";
 import { img } from "@/lib/img";
 import { LandingAccordionItem, type AccordionImage } from "@/components/ui/interactive-image-accordion";
 import { PosterStrip } from "@/components/tv/PosterStrip";
+import { ScoreSpotlight } from "@/components/music/ScoreSpotlight";
+import { MusicCreatorBanner } from "@/components/music/MusicCreatorBanner";
+import { getMusicPlaylist } from "@davimax/core";
 
 export default async function MusicHome() {
   const e = await getEntitlements();
   const featured = ARTISTS[0];
   const featuredTracks = toPlayable(TRACKS.filter((t) => t.artistId === featured.id), e);
 
-  // Playlist accordion: each panel shows the portrait of the playlist's lead artist over its colours.
-  const moods: AccordionImage[] = PLAYLISTS.slice(0, 5).map((p) => {
+  // Collections accordion, the twin of the TV "Pick a mood, then a film": each panel shows
+  // the portrait of the playlist's lead artist over its colours.
+  const panel = (slug: string, title: string, line: string, href = `/music/playlist/${slug}`): AccordionImage | null => {
+    const p = getMusicPlaylist(slug);
+    if (!p) return null;
     const lead = getArtist(getTrack(p.trackIds[0])?.artistId ?? "");
-    return {
-      id: p.id,
-      title: p.name,
-      line: p.description,
-      imageUrl: img(lead?.image),
-      background: `linear-gradient(160deg, ${p.from}, ${p.to})`,
-      href: `/music/playlist/${p.slug}`,
-    };
-  });
+    return { id: p.id + title, title, line, imageUrl: img(lead?.image), background: `linear-gradient(160deg, ${p.from}, ${p.to})`, href };
+  };
+  const moods = [
+    panel("cinema-scores", "Film Scores", "The music of the silent era, and scores for Davimax films."),
+    panel("symphonic-highlights", "Classical & Silent Era", "Beethoven, Tchaikovsky, Mozart: the repertoire cinemas played."),
+    panel("groove-session", "Electronic / Indie", "Funk, electro and chill tunes from independent artists."),
+    panel("made-in-france", "Free to Stream", "Almost the whole catalogue plays free. Press play.", "/music/search"),
+  ].filter((x): x is AccordionImage => x !== null);
+
+  // Tonight's spotlight: the Cinema Scores playlist.
+  const scores = getMusicPlaylist("cinema-scores")!;
+  const scoreTracks = toPlayable(scores.trackIds.map((id) => getTrack(id)).filter((t): t is NonNullable<typeof t> => Boolean(t)), e);
+  const saintSaens = ARTISTS.find((a) => a.id === "a-saint-saens");
   const faces = [...TRENDING, ...UPCOMING].filter((x, k, all) => all.findIndex((y) => y.id === x.id) === k);
 
   return (
@@ -72,12 +82,24 @@ export default async function MusicHome() {
         </div>
       </section>
 
+      <ScoreSpotlight
+        name={scores.name}
+        description={scores.description}
+        tracks={scoreTracks}
+        image={saintSaens?.image}
+        from={scores.from}
+        to={scores.to}
+        composer="Saint-Saëns & more"
+        year="1798–1910"
+        playlistHref={`/music/playlist/${scores.slug}`}
+      />
+
       <RingShowcase title="Trending" accent="artists" lead="Turn the ring. The artist who stops in front of you is the one you hear next." items={TRENDING} />
 
       <LandingAccordionItem
-        eyebrow="Davimax Music · Playlists"
-        title="What's the mood?"
-        text="Late-night jazz, deep focus, slow mornings. Hover a playlist to open it, tap again to listen."
+        eyebrow="Davimax Music · Collections"
+        title="Pick a mood, then a track."
+        text="Film scores, classical, electronic and free picks. Hover a panel to open it, tap again to listen."
         cta={{ label: "Open my library", href: "/music/library" }}
         items={moods}
       />
@@ -122,6 +144,8 @@ export default async function MusicHome() {
           <div className="mt-3"><StackedCards pick={featuredTracks[0]} /></div>
         </div>
       </section>
+
+      <MusicCreatorBanner />
     </div>
     </>
   );

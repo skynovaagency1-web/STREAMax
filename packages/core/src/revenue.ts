@@ -47,6 +47,16 @@ export function splitRevenue(grossCents: number, creatorShare = CREATOR_SHARE) {
 }
 
 /**
+ * Split the creator share of a film that uses a licensed Davimax track ("License for Davimax films").
+ * The composer gets `composerBps` of the creator cents, the filmmaker the rest. Integer cents, sums exactly.
+ */
+export function splitFilmSync(creatorCents: number, composerBps: number) {
+  if (!Number.isInteger(creatorCents) || creatorCents < 0) throw new Error("creatorCents must be a non-negative integer");
+  const composerCents = Math.floor((creatorCents * composerBps) / 10_000);
+  return { filmmakerCents: creatorCents - composerCents, composerCents };
+}
+
+/**
  * Allocate a monthly pool across creators by watch time.
  * Uses the largest-remainder method so allocations always sum to the pool exactly.
  */

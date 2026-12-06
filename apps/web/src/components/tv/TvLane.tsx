@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SCORES_PLAYLIST, musicLink } from "@/lib/links";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatPrice, ratingInfo, type Title } from "@davimax/core";
 import { KeyArt } from "@/components/KeyArt";
@@ -172,7 +173,7 @@ export function TvLane({
                 {c.director ? `Directed by ${c.director} · ` : ""}
                 {access(t)}
               </p>
-              <div className="mt-5 flex gap-2">
+              <div className="mt-5 flex flex-wrap gap-2">
                 <Link href={`/watch/${t.slug}`} className="inline-flex items-center gap-2 rounded-full bg-[#e3d3c1] px-5 py-2.5 text-sm font-medium text-[#221b17] transition hover:bg-[#f2e6d8]">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
                     <path d="M7 4.5v15l12-7.5z" />
@@ -182,6 +183,12 @@ export function TvLane({
                 <Link href={`/title/${t.slug}`} className="rounded-full border border-[#cdb69e]/30 px-5 py-2.5 text-sm text-[#f2e6d8] transition hover:bg-[#f2e6d8]/10">
                   Details
                 </Link>
+                <a href={musicLink(`/playlist/${SCORES_PLAYLIST}`)} title="Open the Cinema Scores playlist on Davimax Music" className="inline-flex items-center gap-1.5 rounded-full border border-[#cdb69e]/30 px-4 py-2.5 text-sm whitespace-nowrap text-[#f2e6d8] transition hover:bg-[#f2e6d8]/10">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3z" />
+                  </svg>
+                  Listen to score
+                </a>
               </div>
             </div>
 
