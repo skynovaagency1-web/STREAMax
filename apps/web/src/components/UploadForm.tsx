@@ -5,17 +5,55 @@ import { takeDraft } from "@/lib/draftStore";
 import Link from "next/link";
 import { AGE_RATINGS, FILM_SYNC_DEFAULT_BPS, FILM_SYNC_MAX_BPS, FILM_SYNC_MIN_BPS, validateUpload, type AgeRating, type UploadDeclaration } from "@davimax/core/compliance";
 
-/** PUT one file to /api/uploads/media with upload progress. Resolves with the HTTP status. */
-function putFile(submission: string, part: "audio" | "cover", f: File, onProgress: (loaded: number) => void): Promise<number> {
+/** PUT a file to a URL with upload progress. Resolves with the HTTP status (0 = network or CORS error). */
+function putTo(url: string, type: string, f: File, onProgress: (loaded: number) => void): Promise<number> {
   return new Promise((resolve) => {
     const x = new XMLHttpRequest();
-    x.open("PUT", `/api/uploads/media?submission=${submission}&part=${part}&name=${encodeURIComponent(f.name)}`);
-    x.setRequestHeader("content-type", f.type || (part === "cover" ? "image/jpeg" : "audio/mpeg"));
+    x.open("PUT", url);
+    x.setRequestHeader("content-type", type);
     x.upload.onprogress = (e) => onProgress(e.loaded);
     x.onload = () => resolve(x.status);
     x.onerror = () => resolve(0);
     x.send(f);
   });
+}
+
+/** Length of an audio file in seconds, read in the browser (0 when it cannot be read). */
+function audioDuration(f: File): Promise<number> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(f);
+    const a = new Audio();
+    const done = (n: number) => { URL.revokeObjectURL(url); resolve(Number.isFinite(n) ? n : 0); };
+    a.preload = "metadata";
+    a.onloadedmetadata = () => done(a.duration);
+    a.onerror = () => done(0);
+    setTimeout(() => done(0), 8000);
+    a.src = url;
+  });
+}
+
+/**
+ * Send one file of a submission to Cloudflare R2. First choice: straight to R2 with a signed URL
+ * (up to 2 GB, nothing passes through the Worker). If direct uploads are not switched on, or the
+ * browser cannot reach R2, it goes through the Worker (up to 95 MB). Resolves with the HTTP status.
+ */
+async function uploadFile(submission: string, part: "audio" | "cover", f: File, onProgress: (loaded: number) => void): Promise<number> {
+  const type = f.type || (part === "cover" ? "image/jpeg" : "audio/mpeg");
+  const durationSec = part === "audio" ? Math.round(await audioDuration(f)) : 0;
+  const json = { "content-type": "application/json" };
+  const sign = await fetch("/api/uploads/media/sign", { method: "POST", headers: json, body: JSON.stringify({ submission, part, name: f.name, type, size: f.size }) }).catch(() => null);
+  if (sign?.ok) {
+    const { url, key } = (await sign.json()) as { url: string; key: string };
+    const put = await putTo(url, type, f, onProgress);
+    if (put >= 200 && put < 300) {
+      const done = await fetch("/api/uploads/media/complete", { method: "POST", headers: json, body: JSON.stringify({ submission, key, part, type, name: f.name, durationSec }) }).catch(() => null);
+      return done?.status ?? 0;
+    }
+    if (put !== 0 || f.size > 95 * 1024 * 1024) return put || 502;
+  } else if (sign && sign.status !== 503) {
+    return sign.status;
+  }
+  return putTo(`/api/uploads/media?submission=${submission}&part=${part}&name=${encodeURIComponent(f.name)}&duration=${durationSec}`, type, f, onProgress);
 }
 
 const MUSIC_GENRES = ["Film score", "Classical", "Electronic", "Hip-hop / Rap", "Afro", "Pop", "R&B / Soul", "Jazz", "Rock / Indie", "World", "Lo-fi / Chill", "Ambient"];
@@ -109,7 +147,7 @@ export function UploadForm({
       let sent = 0;
       let stored = true;
       for (const p of parts) {
-        const status = await putFile(saved.id, p.part, p.f, (loaded) => setProgress(Math.round(((sent + loaded) / total) * 100)));
+        const status = await uploadFile(saved.id, p.part, p.f, (loaded) => setProgress(Math.round(((sent + loaded) / total) * 100)));
         if (status === 503) { stored = false; break; }
         if (status === 0 || status >= 400) { setErrors(["A file could not be uploaded. Please try again."]); setProgress(null); return; }
         sent += p.f.size;

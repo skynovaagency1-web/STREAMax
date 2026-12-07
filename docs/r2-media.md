@@ -4,31 +4,45 @@ Davimax Music stores uploaded audio and 1:1 cover art in a Cloudflare R2 bucket.
 The code is ready; storage switches on once the bucket exists and is bound to the Worker.
 Until then, uploads still save the declaration (rights, licence, metadata) and the form finishes normally.
 
-## Switch it on (5 minutes)
+## Switch it on
 
 1. Cloudflare dashboard → **R2 Object Storage** → **Create bucket**, name it `davimax-media` (location: Europe).
-2. Add the binding to `apps/web/wrangler.jsonc`:
+2. Add the binding to `apps/web/wrangler.jsonc` (only after step 1: a binding to a missing bucket fails the deploy):
 
    ```jsonc
    "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "davimax-media" }]
    ```
 
-   Only add this after step 1: a binding to a bucket that does not exist makes the deploy fail.
-3. Run migration `supabase/migrations/0008_music_usage.sql` in Supabase.
-4. Push to `main`. Uploads from the Creator Studio now go to `uploads/<user>/<submission>/…` in the bucket,
-   and the keys are saved on the submission (`submissions.media`).
+3. Run migrations `0008_music_usage.sql` and `0009_music_publish.sql` in Supabase.
+4. Push to `main`. Uploads up to 95 MB now work (through the Worker).
 
-## Playing the files
+### Big files: direct uploads (recommended)
 
-Keep the bucket private. When a release is approved, copy its files to a `public/` prefix served on a
-custom domain (for example `media.davimax.com`, R2 → bucket → Settings → Custom domains) and save the
-key in `music_tracks.audio_key` / `music_releases.cover_key`. R2 has no egress fees, which is why it
-suits streaming audio.
+5. R2 → **Manage R2 API tokens** → **Create API token**, permission *Object Read & Write*, bucket `davimax-media`.
+6. Worker `streamax` → Settings → Variables and secrets, add as **secrets**:
+   `R2_ACCOUNT_ID` (your account id), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (and `R2_BUCKET` only if the bucket has another name).
+7. Bucket `davimax-media` → Settings → **CORS policy**:
 
-## Limits
+   ```json
+   [{ "AllowedOrigins": ["https://davimax.com", "https://music.davimax.com", "https://streamax.skynovaagency.workers.dev"],
+      "AllowedMethods": ["PUT", "GET", "HEAD"], "AllowedHeaders": ["content-type", "range"], "MaxAgeSeconds": 3600 }]
+   ```
 
-- Files up to 95 MB each (the Worker request limit). Fine for WAV singles; long albums upload track by track.
-- Films are not sent through this route: they go to Cloudflare Stream or Mux (direct uploads), planned separately.
+Now the browser sends files straight to R2 with a signed URL (up to 2 GB, nothing passes through the Worker),
+and listeners stream straight from R2 (seeking works, no egress fees).
+
+## How a track goes live
+
+1. Creator Studio → New release: declaration saved (`/api/uploads`), then each file goes to R2
+   (`/api/uploads/media/sign` → PUT to R2 → `/api/uploads/media/complete`, or `/api/uploads/media` as fallback).
+   Keys land in `uploads/<user>/<submission>/…` and on `submissions.media`, with the track length measured in the browser.
+2. A moderator approves it in `/admin/moderation`. `lib/musicPublish.ts` then creates the `music_releases` and
+   `music_tracks` rows (status `live`), a `content_owners` row per track (who gets the 70%), and, when the
+   creator linked a Davimax film, a `film_soundtracks` row. Rejecting takes the release off again.
+3. It shows on Music home ("New from Davimax artists"), on `/music/album/r-<id>`, `/music/artist/c-<creator>`,
+   and in the film's soundtrack section on Davimax TV.
+4. Files play through `/api/media/<key>`, which serves only keys of live releases: a signed R2 URL when the API
+   keys are set, otherwise streamed through the binding with HTTP Range support.
 
 ## Listen and watch time
 

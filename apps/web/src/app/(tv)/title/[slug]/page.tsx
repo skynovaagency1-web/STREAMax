@@ -5,6 +5,7 @@ import { TITLES, getCreator, getPlan, getTitleBySlug, getTrack, publicTitle, rat
 import { getEntitlements } from "@/lib/entitlements";
 import { toPlayable } from "@/lib/music";
 import { FilmSoundtrack } from "@/components/tv/FilmSoundtrack";
+import { releasesForFilm } from "@/lib/uploadedMusic";
 import { getParental } from "@/lib/parental";
 import { ReportButton } from "@/components/ReportButton";
 import { KeyArt } from "@/components/KeyArt";
@@ -33,6 +34,13 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
   const music = soundtrack
     ? toPlayable(soundtrack.trackIds.map((id) => getTrack(id)).filter((x): x is NonNullable<typeof x> => Boolean(x)), await getEntitlements())
     : [];
+  // Music that Davimax artists uploaded for this film (approved), listed first.
+  const linked = await releasesForFilm(t.id);
+  const scored = linked.some((r) => r.releaseType === "soundtrack");
+  const allMusic = [...linked.flatMap((r) => r.tracks), ...music];
+  const musicNote = linked.length
+    ? `${scored ? "Original score" : "Music"} by ${[...new Set(linked.map((r) => r.artistName))].join(", ")}${soundtrack ? `. ${soundtrack.note}` : "."}`
+    : soundtrack?.note ?? "";
   const similar = TITLES.filter((o) => o.id !== t.id && o.genres.some((g) => t.genres.includes(g)) && ratingAllowed(o.rating, limit));
 
   return (
@@ -109,8 +117,8 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
 
       {t.seasons && <Episodes slug={t.slug} seasons={publicTitle(t).seasons!} />}
 
-      {soundtrack && music.length > 0 && (
-        <FilmSoundtrack tracks={music} note={soundtrack.note} heading={soundtrack.kind === "score" ? "Original score" : "Soundtrack & featured music"} />
+      {allMusic.length > 0 && (
+        <FilmSoundtrack tracks={allMusic} note={musicNote} heading={scored || soundtrack?.kind === "score" ? "Original score" : "Soundtrack & featured music"} />
       )}
 
       <PosterRow label="More like this" titles={similar.map(publicTitle)} />
