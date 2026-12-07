@@ -11,10 +11,14 @@ import { FollowButton } from "@/components/music/FollowButton";
 import { TipButton } from "@/components/music/TipButton";
 import { ReportButton } from "@/components/ReportButton";
 import { ArtistStage } from "@/components/music/ArtistStage";
+import { uploadedArtist } from "@/lib/uploadedMusic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const a = getArtist((await params).slug);
-  return a ? { title: a.name, description: a.bio } : {};
+  const slug = (await params).slug;
+  const a = getArtist(slug);
+  if (a) return { title: a.name, description: a.bio };
+  const up = await uploadedArtist(slug);
+  return up[0] ? { title: up[0].artistName } : {};
 }
 
 export default async function ArtistPage({
@@ -24,8 +28,13 @@ export default async function ArtistPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ tipped?: string }>;
 }) {
-  const artist = getArtist((await params).slug);
-  if (!artist) notFound();
+  const slug = (await params).slug;
+  const artist = getArtist(slug);
+  if (!artist) {
+    const releases = await uploadedArtist(slug);
+    if (!releases.length) notFound();
+    return <UploadedArtistView releases={releases} />;
+  }
   const tipped = Number((await searchParams).tipped) || undefined;
   const tracks = toPlayable(tracksByArtist(artist.id), await getEntitlements());
 
@@ -73,6 +82,35 @@ export default async function ArtistPage({
             </div>
           </div>
         </aside>
+      </section>
+    </div>
+  );
+}
+
+/** An artist known only through their approved uploads (no catalogue profile yet). */
+function UploadedArtistView({ releases }: { releases: Awaited<ReturnType<typeof uploadedArtist>> }) {
+  const tracks = releases.flatMap((r) => r.tracks);
+  const name = releases[0].artistName;
+  return (
+    <div className="mx-auto max-w-[1100px] space-y-8 px-4 pt-10 sm:px-8">
+      <section>
+        <p className="label">Davimax artist</p>
+        <h1 className="font-display mt-1 text-4xl font-semibold sm:text-6xl">{name}</h1>
+        <p className="mt-2 text-sm text-mist">{releases.length} {releases.length === 1 ? "release" : "releases"} · {tracks.length} {tracks.length === 1 ? "track" : "tracks"}</p>
+        <div className="mt-5"><PlayButton tracks={tracks} /></div>
+      </section>
+      <TrackList tracks={tracks} />
+      <section>
+        <h2 className="font-display text-2xl font-semibold">Releases</h2>
+        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {releases.map((r) => (
+            <Link key={r.id} href={`/music/album/${r.slug}`} className="group">
+              <Cover from={r.from} to={r.to} image={r.cover} className="aspect-square rounded-card" />
+              <p className="mt-2 truncate text-sm font-medium group-hover:underline">{r.title}</p>
+              <p className="text-xs text-mist">{r.year}</p>
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );

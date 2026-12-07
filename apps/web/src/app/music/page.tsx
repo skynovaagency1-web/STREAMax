@@ -18,9 +18,10 @@ import { MusicCreatorBanner } from "@/components/music/MusicCreatorBanner";
 import { getMusicPlaylist, getTitleBySlug, soundtrackFor } from "@davimax/core";
 import { TrackShelf } from "@/components/music/TrackShelf";
 import { productHome } from "@/lib/links";
+import { latestUploadedTracks } from "@/lib/uploadedMusic";
 
 export default async function MusicHome() {
-  const e = await getEntitlements();
+  const [e, uploads] = await Promise.all([getEntitlements(), latestUploadedTracks()]);
   const featured = ARTISTS[0];
   const featuredTracks = toPlayable(TRACKS.filter((t) => t.artistId === featured.id), e);
 
@@ -101,6 +102,8 @@ export default async function MusicHome() {
           {featured.credit && <span className="text-mist">· {featured.credit}</span>}
         </div>
       </section>
+
+      <TrackShelf eyebrow="Just uploaded" title="New from Davimax artists" tracks={uploads} />
 
       <TrackShelf eyebrow="Davimax Music" title="Trending tracks" tracks={trending} href={`/music/playlist/${PLAYLISTS[0].slug}`} />
 
