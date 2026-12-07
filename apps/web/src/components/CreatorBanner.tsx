@@ -24,6 +24,7 @@ export function CreatorBanner() {
             <a href={musicLink("/studio")} className="rounded-2xl border border-white/20 px-6 py-3 text-center font-semibold hover:bg-white/10">
               Upload a soundtrack
             </a>
+            <Link href="/creators" className="text-center text-sm text-mist hover:text-white">New here? Apply to join →</Link>
           </div>
         </div>
       </div>

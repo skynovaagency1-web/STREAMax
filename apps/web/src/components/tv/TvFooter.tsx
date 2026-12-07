@@ -31,8 +31,8 @@ export function TvFooter() {
           refractionOverlay={SHADE}
           groups={[
             { title: "Watch", links: [{ label: "Watch free", href: "/browse/free" }, { label: "Films", href: "/browse/movies" }, { label: "Series", href: "/browse/series" }, { label: "Search", href: "/search" }] },
-            { title: "Davimax", links: [{ label: "Plans", href: "/plans" }, { label: "Davimax Music", href: "/music" }] },
-            { title: "Creators", links: [{ label: "Become a creator", href: "/studio" }, { label: "Creator Studio", href: "/studio" }] },
+            { title: "Davimax", links: [{ label: "Plans", href: "/plans" }, { label: "Davimax Music", href: "/music" }, { label: "About us", href: "/about" }, { label: "FAQ", href: "/faq" }, { label: "Contact", href: "/contact" }] },
+            { title: "Creators", links: [{ label: "Become a creator", href: "/creators" }, { label: "Creator Studio", href: "/studio" }] },
           ]}
           copyright={`© ${new Date().getFullYear()} Davimax, a Davi Group service`}
           tagline="Made in France."

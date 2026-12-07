@@ -30,7 +30,9 @@ export type CheckId =
   | "isrc"
   | "chain_of_title"
   | "ratings"
-  | "company";
+  | "company"
+  | "tax"
+  | "sanctions";
 
 export interface CheckDefinition {
   id: CheckId;
@@ -42,16 +44,21 @@ export interface CheckDefinition {
 }
 
 const COMMON: CheckDefinition[] = [
-  { id: "identity", label: "Identity checked", help: "ID document matches the legal name (Stripe identity check once payouts are on).", required: true },
+  { id: "identity", label: "Identity checked", help: "Valid ID (passport, ID card or residence permit) matches the legal name. 18 or over, or a parent signs. Stripe also checks it once payouts are on.", required: true },
   { id: "profile", label: "Public profile complete", help: "Name, photo, bio, country and at least one link.", required: true },
-  { id: "payouts", label: "Payout account", help: "Stripe Connect account set up so the 70% share can be paid.", required: true },
+  { id: "payouts", label: "Payout account", help: "Stripe Connect set up, bank account (IBAN) in the creator's or their company's name, so the 70% share can be paid.", required: true },
+  { id: "sanctions", label: "Sanctions check", help: "Legal name checked against the EU and UN sanctions lists (required for every payment from France).", required: true },
+  { id: "tax", label: "Tax details", help: "Local tax number for their country. Outside France: certificate of tax residence so the tax treaty applies.", required: true },
 ];
 
+// Order on screen: identity, profile, [rights…], sanctions, tax, payouts, [optional…].
 export const CHECKS: Record<CreatorKind, CheckDefinition[]> = {
   artist: [
     ...COMMON.slice(0, 2),
     { id: "rights", label: "Rights confirmed", help: "Owns or controls the master recordings and compositions (no samples without clearance).", required: true },
     { id: "sample", label: "First track reviewed", help: "At least one track listened to by the team: quality, no copyright match.", required: true },
+    COMMON[4],
+    COMMON[3],
     COMMON[2],
     { id: "sacem", label: "SACEM / PRO details", help: "IPI number if the artist is a SACEM (or other PRO) member. Optional.", required: false },
     { id: "isrc", label: "ISRC codes", help: "ISRC on each recording so plays are counted everywhere. Optional, Davimax can assign them.", required: false },
@@ -61,6 +68,8 @@ export const CHECKS: Record<CreatorKind, CheckDefinition[]> = {
     { id: "chain_of_title", label: "Chain of title", help: "Proof the filmmaker owns the film: contracts, music licences, actor releases.", required: true },
     { id: "sample", label: "Screener reviewed", help: "Trailer or screener watched by the team: quality and content.", required: true },
     { id: "ratings", label: "Age ratings set", help: "Every title has a French age rating (TP, -10, -12, -16, -18).", required: true },
+    COMMON[4],
+    COMMON[3],
     COMMON[2],
     { id: "company", label: "Production company", help: "SIRET / company registration if the films belong to a company. Optional.", required: false },
   ],
@@ -295,7 +304,7 @@ export const DEMO_APPLICATIONS: CreatorApplication[] = [
     genres: ["Documentary"],
     bio: "Documentary maker. Short films about cities and the people who keep them running.",
     links: [{ label: "Vimeo", url: "https://vimeo.com/" }],
-    checks: { identity: true, profile: true, chain_of_title: true, sample: true, ratings: true, payouts: true, company: true },
+    checks: { identity: true, profile: true, chain_of_title: true, sample: true, ratings: true, payouts: true, tax: true, sanctions: true, company: true },
     documents: [
       { name: "Passeport.pdf", kind: "id", uploadedAt: "2026-11-12T10:01:00Z", state: "ok" },
       { name: "Kbis - Okafor Films SAS.pdf", kind: "company", uploadedAt: "2026-11-12T10:02:00Z", state: "ok" },
@@ -322,7 +331,7 @@ export const DEMO_APPLICATIONS: CreatorApplication[] = [
     genres: ["Classical", "Piano"],
     bio: "Pianist. Records Chopin and Satie in a small Brussels studio.",
     links: [{ label: "YouTube", url: "https://youtube.com/" }],
-    checks: { identity: true, profile: true, rights: true, sample: true, payouts: true, sacem: true, isrc: true },
+    checks: { identity: true, profile: true, rights: true, sample: true, payouts: true, tax: true, sanctions: true, sacem: true, isrc: true },
     documents: [
       { name: "Carte d'identité.pdf", kind: "id", uploadedAt: "2026-11-02T14:01:00Z", state: "ok" },
       { name: "SABAM membership.pdf", kind: "contract", uploadedAt: "2026-11-02T14:03:00Z", state: "ok" },
@@ -348,7 +357,7 @@ export const DEMO_APPLICATIONS: CreatorApplication[] = [
     genres: ["Documentary"],
     bio: "Wildlife documentaries.",
     links: [],
-    checks: { identity: true, profile: true, chain_of_title: false, sample: true, ratings: true, payouts: true },
+    checks: { identity: true, profile: true, chain_of_title: false, sample: true, ratings: true, payouts: true, tax: true, sanctions: true },
     documents: [{ name: "DNI.pdf", kind: "id", uploadedAt: "2026-10-20T09:01:00Z", state: "ok" }],
     content: [{ title: "Wild Iberia", kind: "film", state: "rejected", rating: "TP" }],
     stats: { followers: 320, plays30d: 0, earnings30dCents: 0 },
@@ -373,4 +382,97 @@ export function applicationCounts(apps: CreatorApplication[]) {
     filmmakers: apps.filter((a) => a.kind === "filmmaker").length,
     flagged: apps.filter((a) => a.flags.length > 0).length,
   };
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Verification guide: what Davimax needs to prove a creator is who they say, owns what they
+ * upload, and can be paid. Used by the admin "Verification" page.
+ * ---------------------------------------------------------------------------------------- */
+
+export type ProofGroup = "identity" | "rights" | "content" | "money";
+
+export const PROOF_GROUPS: { id: ProofGroup; label: string; why: string }[] = [
+  { id: "identity", label: "Who they are", why: "Stops fake accounts and impersonation. Needed before anyone can be paid." },
+  { id: "rights", label: "They own the work", why: "Davimax can only stream what the creator has the right to put online." },
+  { id: "content", label: "The work is ready", why: "Quality, age ratings and no copyright match before anything goes live." },
+  { id: "money", label: "They can be paid", why: "Bank and tax details so the 70% share can be paid legally every month." },
+];
+
+export const CHECK_GROUP: Record<CheckId, ProofGroup> = {
+  identity: "identity",
+  profile: "identity",
+  company: "identity",
+  sanctions: "identity",
+  rights: "rights",
+  chain_of_title: "rights",
+  sacem: "rights",
+  isrc: "rights",
+  sample: "content",
+  ratings: "content",
+  payouts: "money",
+  tax: "money",
+};
+
+/** What the creator can send for each check. Shown to the team as "accepted proof". */
+export const ACCEPTED_PROOF: Record<CheckId, string[]> = {
+  identity: [
+    "Passport, national ID card or residence permit, valid and readable on both sides",
+    "Name matches the legal name on the account and the bank account",
+    "18 or over. Under 18: a parent or guardian signs the agreement and sends their ID too",
+    "Documents not in French or English: add a sworn translation",
+  ],
+  sanctions: [
+    "Search the legal name on the EU sanctions map (sanctionsmap.eu) and the UN list",
+    "Stripe screens again automatically once their payout account is set up",
+  ],
+  profile: ["Stage or studio name, photo, short bio, country", "At least one public link (Instagram, YouTube, Bandcamp, website)"],
+  company: ["Kbis extract under 3 months old (France) or company registration abroad", "Name of the person allowed to sign for the company"],
+  rights: [
+    "Signed statement that they own or control the masters and the songs",
+    "Label or distributor release letter if the music was signed before",
+    "Clearance for every sample, and split sheet if co-written",
+  ],
+  chain_of_title: [
+    "Director / producer agreement showing who owns the film",
+    "Signed releases from the main actors",
+    "Licences for all music used in the film",
+    "Distribution letter from any earlier distributor saying the streaming rights are free",
+  ],
+  sacem: ["SACEM (or other PRO) IPI number", "Optional: lets songwriters collect their author rights"],
+  isrc: ["ISRC code for each recording (Davimax can assign them if missing)"],
+  sample: ["Team listens to or watches at least one full track or screener", "No copyright match, sound and picture quality OK"],
+  ratings: ["French age rating on every title: Tous publics, -10, -12, -16 or -18", "Content warnings filled in"],
+  payouts: [
+    "EU, UK, US, Canada, Switzerland, Norway: Stripe Connect account finished (Stripe checks the ID again)",
+    "Other countries: bank details (IBAN or SWIFT/BIC + account number) or Wise account, with a bank letter or statement",
+    "The account must be in the creator's or their company's name",
+  ],
+  tax: [
+    "France: numéro fiscal, or SIRET (auto-entrepreneur or company) and VAT number",
+    "Other EU country: local tax number, and EU VAT number if registered",
+    "Outside the EU: local tax number and a certificate of tax residence (French form 5000)",
+    "Each creator's page shows the local name of the tax number for their country",
+  ],
+};
+
+export interface GroupProgress {
+  group: ProofGroup;
+  done: number;
+  total: number;
+  /** Required checks still open in this group. */
+  missingRequired: number;
+}
+
+/** Progress per proof group for one creator. Groups with no checks for that kind are left out. */
+export function groupProgress(app: Pick<CreatorApplication, "kind" | "checks">): GroupProgress[] {
+  const list = checklistFor(app);
+  return PROOF_GROUPS.map(({ id }) => {
+    const items = list.filter((c) => CHECK_GROUP[c.id] === id);
+    return {
+      group: id,
+      done: items.filter((c) => c.done).length,
+      total: items.length,
+      missingRequired: items.filter((c) => c.required && !c.done).length,
+    };
+  }).filter((g) => g.total > 0);
 }
