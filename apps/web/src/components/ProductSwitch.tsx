@@ -2,7 +2,7 @@ import { productEnabled } from "@/lib/env";
 import { productHome } from "@/lib/links";
 
 /**
- * Mode switcher between Davimax Music and Davimax TV (hidden when only one is live).
+ * Mode switcher between Davimaxx Music and Davimaxx TV (hidden when only one is live).
  * High-contrast pill, kept apart from the page links: it changes the whole platform.
  */
 export function ProductSwitch({ current }: { current?: "music" | "tv" }) {
@@ -22,7 +22,7 @@ export function ProductSwitch({ current }: { current?: "music" | "tv" }) {
     </a>
   );
   return (
-    <div role="group" aria-label="Davimax Music or Davimax TV" className="flex shrink-0 rounded-full bg-black/40 p-1 ring-1 ring-[#cdb69e]/35">
+    <div role="group" aria-label="Davimaxx Music or Davimaxx TV" className="flex shrink-0 rounded-full bg-black/40 p-1 ring-1 ring-[#cdb69e]/35">
       {item("music", "Music")}
       {item("tv", "TV")}
     </div>

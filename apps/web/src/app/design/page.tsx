@@ -78,7 +78,7 @@ function Samples({ theme }: { theme: "tv" | "music" }) {
         </div>
       </div>
 
-      {/* Player, as on Davimax Music */}
+      {/* Player, as on Davimaxx Music */}
       <div className="flex justify-center">
         <div className="flex items-center">
           <div className="glass relative z-10 flex w-[min(26rem,70vw)] flex-col gap-1.5 rounded-full py-3 pr-14 pl-6">
@@ -111,10 +111,10 @@ export default function DesignPage() {
   return (
     <div data-theme="tv" className="mx-auto max-w-[1200px] space-y-10 px-4 py-12 sm:px-8">
       <header>
-        <p className="label">Davimax design system</p>
+        <p className="label">Davimaxx design system</p>
         <h1 className="font-display mt-2 text-5xl font-semibold">Sand, stone and glass</h1>
         <p className="mt-3 max-w-2xl text-mist">
-          Davigoo colours with the sand tones of the reference photo. Davimax TV sits on deep warm black; Davimax Music is a light sand room
+          Davigoo colours with the sand tones of the reference photo. Davimaxx TV sits on deep warm black; Davimaxx Music is a light sand room
           with dark taupe glass. Text contrast is at least 4.5:1 everywhere (checked in tests).
         </p>
         <div className="mt-6 flex items-center gap-4">
@@ -137,11 +137,11 @@ export default function DesignPage() {
       </section>
 
       <div>
-        <p className="label mb-3">Davimax Music</p>
+        <p className="label mb-3">Davimaxx Music</p>
         <Panel theme="music"><Samples theme="music" /></Panel>
       </div>
       <div>
-        <p className="label mb-3">Davimax TV</p>
+        <p className="label mb-3">Davimaxx TV</p>
         <Panel theme="tv"><Samples theme="tv" /></Panel>
       </div>
     </div>

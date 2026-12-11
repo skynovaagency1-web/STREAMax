@@ -1,4 +1,4 @@
--- Davimax: viewer profiles and subscription state.
+-- Davimaxx: viewer profiles and subscription state.
 -- Run in the Supabase SQL editor (or `supabase db push`).
 
 create type public.plan_id as enum ('free', 'standard', 'premium');

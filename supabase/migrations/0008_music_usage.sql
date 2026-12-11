@@ -1,4 +1,4 @@
--- Davimax Music releases, film soundtracks and listen/watch-time tracking.
+-- Davimaxx Music releases, film soundtracks and listen/watch-time tracking.
 -- Run after 0007. Audio and cover files live in Cloudflare R2 (see docs/r2-media.md);
 -- these tables keep only the object keys.
 
@@ -15,7 +15,7 @@ create table if not exists public.music_releases (
   release_type text not null check (release_type in ('single', 'ep', 'album', 'soundtrack')),
   genre text,
   cover_key text,                       -- R2 key of the 1:1 cover art
-  film_title_id text,                   -- optional: the Davimax TV title this release scores
+  film_title_id text,                   -- optional: the Davimaxx TV title this release scores
   film_sync_allowed boolean not null default false,
   film_sync_composer_bps integer check (film_sync_composer_bps between 1000 and 5000),
   status text not null default 'pending' check (status in ('pending', 'live', 'removed')),
@@ -96,7 +96,7 @@ revoke all on function public.record_usage(text, text, integer) from public, ano
 grant execute on function public.record_usage(text, text, integer) to authenticated;
 
 -- Monthly settlement: each creator's share of a revenue pool, pro rata to listen/watch time.
--- 70% of the pool goes to creators, Davimax keeps 30%. Run by the payout job (service role) like:
+-- 70% of the pool goes to creators, Davimaxx keeps 30%. Run by the payout job (service role) like:
 --   select * from public.usage_settlement('2026-12-01', 'music_track', 1250000);
 -- Film-sync splits (composer share of a film's 70%) are applied afterwards by splitFilmSync in @davimax/core.
 create or replace function public.usage_settlement(p_month date, p_content_type text, p_pool_cents bigint)

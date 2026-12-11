@@ -16,7 +16,7 @@ const CHAPTERS: { from: number; to: number; point: keyof StoryPoints; eyebrow: s
     from: 0.39, to: 0.62, point: "grill",
     eyebrow: "Every layer, every artist",
     title: "Built to be fair",
-    text: "Artists keep 70% of every sale and every tip. The other 30% keeps Davimax running, with no hidden cut in between.",
+    text: "Artists keep 70% of every sale and every tip. The other 30% keeps Davimaxx running, with no hidden cut in between.",
     callout: "70% to the artist",
   },
   {
@@ -33,7 +33,7 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const window01 = (p: number, from: number, to: number, edge = 0.04) => clamp((p - from) / edge) * clamp((to - p) / edge);
 
 /**
- * Scroll story at the top of Davimax Music (after the user's product-scroll reference): a tall
+ * Scroll story at the top of Davimaxx Music (after the user's product-scroll reference): a tall
  * section with a sticky stage; scrolling turns the 3D headset, slides it aside for each chapter,
  * pulls it apart into its layers, then spins it back together for the closing title.
  */
@@ -199,10 +199,10 @@ export function HeadsetStory() {
   const next = () => section.current?.nextElementSibling?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <section ref={section} aria-label="Davimax Music" className="headset-story relative h-[640vh] lg:-ml-20">
+    <section ref={section} aria-label="Davimaxx Music" className="headset-story relative h-[640vh] lg:-ml-20">
       <div data-stage className="sticky top-0 h-dvh overflow-hidden">
         <div ref={word} aria-hidden className="story-word font-display pointer-events-none absolute top-[46%] left-1/2 whitespace-nowrap select-none">
-          Davimax
+          Davimaxx
         </div>
         <canvas ref={waves} aria-hidden className="pointer-events-none absolute inset-x-0 top-[calc(50%-120px)] h-[240px] w-full" />
         <canvas ref={gl} aria-hidden className="absolute inset-0 h-full w-full" />
@@ -245,7 +245,7 @@ export function HeadsetStory() {
         ))}
 
         <div ref={intro} className="absolute bottom-[17vh] left-6 max-w-md sm:left-12 md:bottom-[14vh]">
-          <p className="font-mono text-[10px] tracking-[0.3em] text-sand-300/80 uppercase">Davimax Music</p>
+          <p className="font-mono text-[10px] tracking-[0.3em] text-sand-300/80 uppercase">Davimaxx Music</p>
           <h1 className="font-display mt-2 text-5xl leading-[0.95] text-sand-50 sm:text-6xl">
             Lose yourself <em className="text-sand-200">in sound</em>
           </h1>

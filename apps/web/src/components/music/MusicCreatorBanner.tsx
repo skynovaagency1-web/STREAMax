@@ -14,7 +14,7 @@ export function MusicCreatorBanner() {
             Release your music. Keep {Math.round(CREATOR_SHARE * 100)}% of what it earns.
           </h2>
           <p className="mt-2 max-w-2xl text-sm opacity-85">
-            Upload singles, albums, or original scores for Davimax filmmakers. Paid out monthly.
+            Upload singles, albums, or original scores for Davimaxx filmmakers. Paid out monthly.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row md:flex-col">

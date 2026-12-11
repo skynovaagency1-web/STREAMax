@@ -99,7 +99,7 @@ export const SITE_LINKS: Record<string, { href: string; en: string; fr: string }
   me: { href: "/music/me", en: "My music", fr: "Ma musique" },
   premium: { href: "/music/premium", en: "Music Premium", fr: "Music Premium" },
   studio: { href: "/music/studio#upload", en: "Artist Studio", fr: "Artist Studio" },
-  tv: { href: "/", en: "Davimax TV", fr: "Davimax TV" },
+  tv: { href: "/", en: "Davimaxx TV", fr: "Davimaxx TV" },
 };
 
 export const link = (key: keyof typeof SITE_LINKS | string, lang: HostLang): HostLink | null => {

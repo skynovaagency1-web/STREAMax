@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { routeRequest } from "@davimax/core";
 
 /**
- * 1. Sends each host to its product: music.davimax.com serves /music, tv.davimax.com the TV pages.
+ * 1. Sends each host to its product: music.davimaxx.com serves /music, tv.davimaxx.com the TV pages.
  *    A product switched off (DAVIMAX_MUSIC_ENABLED / DAVIMAX_TV_ENABLED = "false") shows "coming soon".
  * 2. Refreshes the Supabase session cookie (no-op in demo mode).
  */

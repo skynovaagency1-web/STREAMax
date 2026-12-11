@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 import { PLAYLISTS } from "@davimax/core";
 import { Cover } from "@/components/music/Cover";
 
-export const metadata: Metadata = { title: "Playlists", description: "Playlists from the Davimax Music team." };
+export const metadata: Metadata = { title: "Playlists", description: "Playlists from the Davimaxx Music team." };
 
 export default function PlaylistsPage() {
   return (
     <div className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-8">
-      <p className="label">Davimax Music</p>
+      <p className="label">Davimaxx Music</p>
       <h1 className="font-display mt-1 text-4xl font-semibold sm:text-5xl">Playlists</h1>
-      <p className="mt-2 text-mist">Picked by the Davimax team. Your own playlists live in <Link href="/music/library" className="underline">your library</Link>.</p>
+      <p className="mt-2 text-mist">Picked by the Davimaxx team. Your own playlists live in <Link href="/music/library" className="underline">your library</Link>.</p>
       <div className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
         {PLAYLISTS.map((p) => (
           <Link key={p.id} href={`/music/playlist/${p.slug}`} className="group">

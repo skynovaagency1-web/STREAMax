@@ -69,9 +69,9 @@ export function UploadForm({
   defaultKind?: "film" | "episode" | "track";
   /** Inside the Creator Studio "New release" wizard: no outer card, format already chosen. */
   wizard?: boolean;
-  /** Davimax Music releases a film can attach as its soundtrack. */
+  /** Davimaxx Music releases a film can attach as its soundtrack. */
   soundtracks?: string[];
-  /** The creator's Davimax films a score can be linked to. */
+  /** The creator's Davimaxx films a score can be linked to. */
   films?: string[];
 } = {}) {
   const [releaseType, setReleaseType] = useState<"single" | "ep" | "album" | "soundtrack">("single");
@@ -199,7 +199,7 @@ export function UploadForm({
             <p className="font-semibold">
               {files.length > 1 ? `${files.length} tracks chosen` : file ? file.name : music ? (releaseType === "single" ? "Drop your track or click to choose" : "Drop all the tracks of your release") : "Drop your video or click to choose"}
             </p>
-            <p className="mt-1 text-xs text-mist">{music ? "WAV, FLAC or MP3. Goes to Davimax Music." : "MP4, MOV or MKV, 1080p or 4K. Goes to Davimax TV."}</p>
+            <p className="mt-1 text-xs text-mist">{music ? "WAV, FLAC or MP3. Goes to Davimaxx Music." : "MP4, MOV or MKV, 1080p or 4K. Goes to Davimaxx TV."}</p>
           </label>
           {music && files.length > 1 && (
             <ol className="rounded-2xl bg-white/5 px-4 py-3 text-xs text-mist">
@@ -249,7 +249,7 @@ export function UploadForm({
               </label>
               <label className="block">
                 Artist / composer
-                <input name="meta.artist" className={field} placeholder="Name shown on Davimax" />
+                <input name="meta.artist" className={field} placeholder="Name shown on Davimaxx" />
               </label>
               <label className="block">
                 ISRC <span className="text-mist">(optional)</span>
@@ -336,7 +336,7 @@ export function UploadForm({
           )}
           {!music && (
             <label className="block">
-              Soundtrack <span className="text-mist">(optional: attach a Davimax Music release)</span>
+              Soundtrack <span className="text-mist">(optional: attach a Davimaxx Music release)</span>
               <select name="meta.soundtrack" className={field} defaultValue="">
                 <option value="">None</option>
                 {soundtracks.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -345,7 +345,7 @@ export function UploadForm({
           )}
           {music && films.length > 0 && (
             <label className="block">
-              Link to a film <span className="text-mist">(optional: one of your Davimax films)</span>
+              Link to a film <span className="text-mist">(optional: one of your Davimaxx films)</span>
               <select name="meta.scoreOf" className={field} defaultValue="">
                 <option value="">Not linked to a film</option>
                 {films.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -354,7 +354,7 @@ export function UploadForm({
           )}
           {music && films.length === 0 && (
             <label className="block">
-              Link to a film <span className="text-mist">(optional: title or Davimax TV link)</span>
+              Link to a film <span className="text-mist">(optional: title or Davimaxx TV link)</span>
               <input name="meta.scoreOf" className={field} placeholder={releaseType === "soundtrack" ? "The film this soundtrack belongs to" : "If this track was written for a film"} />
             </label>
           )}
@@ -387,16 +387,16 @@ export function UploadForm({
                   </label>
                 </div>
               )}
-              <p className="text-xs text-mist">Davimax declares plays of SACEM works so authors are paid their rights. This is separate from your 70% share.</p>
+              <p className="text-xs text-mist">Davimaxx declares plays of SACEM works so authors are paid their rights. This is separate from your 70% share.</p>
             </fieldset>
           )}
 
           {music && (
             <fieldset className="space-y-3 rounded-2xl border border-white/10 p-4">
-              <legend className="label px-1">Available for Davimax film sync</legend>
+              <legend className="label px-1">Available for Davimaxx film sync</legend>
               <label className="flex items-start gap-2">
                 <input type="checkbox" className="mt-1" checked={sync} onChange={(e) => setSync(e.target.checked)} />
-                <span>Allow Davimax filmmakers to use this track in their films ({syncBps / 100}% creator pool split).</span>
+                <span>Allow Davimaxx filmmakers to use this track in their films ({syncBps / 100}% creator pool split).</span>
               </label>
               {sync && (
                 <label className="block">
@@ -411,7 +411,7 @@ export function UploadForm({
                   </span>
                 </label>
               )}
-              <p className="text-xs text-mist">Only Davimax films. You keep your rights and can switch it off for new films at any time.</p>
+              <p className="text-xs text-mist">Only Davimaxx films. You keep your rights and can switch it off for new films at any time.</p>
             </fieldset>
           )}
 
@@ -426,7 +426,7 @@ export function UploadForm({
             <label className="flex items-start gap-2">
               <input required type="checkbox" className="mt-1" checked={licence} onChange={(e) => setLicence(e.target.checked)} />
               <span>
-                I give Davimax a non-exclusive, worldwide licence to host, stream and sell it, with 70% of revenue to me and 30% to Davimax. I keep my rights and can remove it at any time.{" "}
+                I give Davimaxx a non-exclusive, worldwide licence to host, stream and sell it, with 70% of revenue to me and 30% to Davimaxx. I keep my rights and can remove it at any time.{" "}
                 <Link href="/legal/terms#createurs" className="underline">Read the creator terms</Link>
               </span>
             </label>

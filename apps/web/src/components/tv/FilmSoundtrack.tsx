@@ -8,7 +8,7 @@ import { musicLink } from "@/lib/links";
 
 /**
  * "Soundtrack & featured music" on a film or series page. A click plays the track in the
- * mini-player at the bottom of the page; it keeps playing on Davimax Music and pauses when the film starts.
+ * mini-player at the bottom of the page; it keeps playing on Davimaxx Music and pauses when the film starts.
  */
 export function FilmSoundtrack({ tracks, note, heading }: { tracks: PlayableTrack[]; note: string; heading: string }) {
   const m = useMusic();
@@ -17,7 +17,7 @@ export function FilmSoundtrack({ tracks, note, heading }: { tracks: PlayableTrac
     <section id="soundtrack" className="mx-auto max-w-[1400px] scroll-mt-24 px-4 sm:px-8" aria-labelledby="soundtrack-h">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3">
         <div>
-          <p className="label">Davimax Music</p>
+          <p className="label">Davimaxx Music</p>
           <h2 id="soundtrack-h" className="font-display mt-1 text-3xl font-semibold">{heading}</h2>
           <p className="mt-1 max-w-xl text-sm text-mist">{note}</p>
         </div>
@@ -68,7 +68,7 @@ export function FilmSoundtrack({ tracks, note, heading }: { tracks: PlayableTrac
         })}
       </ol>
       <p className="mt-3 text-xs text-mist">
-        <Link href={musicLink("/soundtracks")} className="underline hover:text-white">All film soundtracks on Davimax Music</Link>
+        <Link href={musicLink("/soundtracks")} className="underline hover:text-white">All film soundtracks on Davimaxx Music</Link>
       </p>
     </section>
   );

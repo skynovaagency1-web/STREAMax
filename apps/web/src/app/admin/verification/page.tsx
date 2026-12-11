@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 const KINDS: [CreatorKind | "", string][] = [["", "Everyone"], ["artist", "Music artists"], ["filmmaker", "Filmmakers"]];
 
-/** Admin tool: what Davimax needs to verify a creator, and who is still missing what. */
+/** Admin tool: what Davimaxx needs to verify a creator, and who is still missing what. */
 export default async function VerificationPage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
   const sp = await searchParams;
   const kind: CreatorKind | "" = sp.kind === "artist" || sp.kind === "filmmaker" ? sp.kind : "";
@@ -39,7 +39,7 @@ export default async function VerificationPage({ searchParams }: { searchParams:
         <p className="label">Trust</p>
         <h1 className="font-display mt-1 text-4xl font-semibold sm:text-5xl">Verification</h1>
         <p className="mt-2 max-w-2xl text-mist">
-          Everything Davimax needs to prove a creator is real, owns their work and can be paid. See who is missing what, then open a
+          Everything Davimaxx needs to prove a creator is real, owns their work and can be paid. See who is missing what, then open a
           creator to tick off their checks.
         </p>
       </div>

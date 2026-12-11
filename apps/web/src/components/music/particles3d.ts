@@ -6,7 +6,7 @@ import { makeCouple } from "./couple";
  * "Portrait" Now-playing scene: an artist face made of GPU particles.
  * Technique after the user's particle brief (ping-pong position texture, curl-noise drift,
  * spring onto a target shape, cursor stirring, additive sphere-shaded point sprites), with the
- * target shape sampled from a portrait's brightness and everything recoloured to Davimax sand.
+ * target shape sampled from a portrait's brightness and everything recoloured to Davimaxx sand.
  * The bass pushes the face outward in a ripple and adds a horizontal scan glitch on hits.
  */
 export function mountParticles(

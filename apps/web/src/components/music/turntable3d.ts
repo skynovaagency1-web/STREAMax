@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
  * Walnut plinth, brushed platter with strobe dots, a record with grooves and a printed label,
  * a tonearm that swings over, drops the needle and tracks inward with the song, lifts on pause.
  * A warm spotlight beam with floating dust, a glint that turns with the light, bass ripples
- * running across the grooves, and the sleeve leaning behind. Davimax sand palette.
+ * running across the grooves, and the sleeve leaning behind. Davimaxx sand palette.
  */
 export type TurntableState = { playing: boolean; progress: number };
 export type TurntableTrack = { title: string; artist: string; album: string; from: string; to: string };
@@ -457,7 +457,7 @@ function recordTexture(track: TurntableTrack, font: string) {
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.font = `600 ${labelR * 0.2}px ${font}`;
-    g.fillText("Davimax", c, c - labelR * 0.52);
+    g.fillText("Davimaxx", c, c - labelR * 0.52);
     g.font = `${labelR * 0.085}px ui-monospace, monospace`;
     g.fillText("MUSIC · 33⅓ RPM · SIDE A", c, c - labelR * 0.32);
     g.font = `italic ${labelR * 0.15}px ${font}`;
@@ -573,7 +573,7 @@ function sleeveTexture(track: TurntableTrack, font: string) {
     g.fillRect(0, s * 0.68, s, s * 0.32);
     g.fillStyle = "#f2e6d8";
     g.font = `${s * 0.026}px ui-monospace, monospace`;
-    g.fillText("DAVIMAX MUSIC", s * 0.07, s * 0.75);
+    g.fillText("DAVIMAXX MUSIC", s * 0.07, s * 0.75);
     g.font = `italic ${s * 0.07}px ${font}`;
     g.fillText(track.album.length > 26 ? track.album.slice(0, 25) + "…" : track.album, s * 0.07, s * 0.85);
     g.font = `${s * 0.036}px ${font}`;

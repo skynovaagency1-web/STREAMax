@@ -26,7 +26,7 @@ export async function syncSubscription(sub: Stripe.Subscription): Promise<void> 
   const paidPlan = planForPrice(item?.price.id);
   const active = ACTIVE_STATUSES.has(sub.status);
 
-  // Davimax Music Premium and Davimax TV plans are separate subscriptions on the same account.
+  // Davimaxx Music Premium and Davimaxx TV plans are separate subscriptions on the same account.
   const update = isMusicPremiumPrice(item?.price.id)
     ? {
         music_premium: active,

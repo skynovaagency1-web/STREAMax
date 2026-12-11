@@ -16,7 +16,7 @@ export function ScoreSpotlight({
 }: {
   name: string; description: string; tracks: PlayableTrack[]; image?: string; from: string; to: string;
   composer: string; year: string; playlistHref: string;
-  /** The film this score belongs to, on Davimax TV. */
+  /** The film this score belongs to, on Davimaxx TV. */
   watchHref?: string; kind?: string; yearLabel?: string;
 }) {
   const m = useMusic();
@@ -24,7 +24,7 @@ export function ScoreSpotlight({
   const films = watchHref ?? productHome("tv").replace(/\/$/, "") + "/browse/classics";
   return (
     <section>
-      <p className="label">Davimax Music · Tonight</p>
+      <p className="label">Davimaxx Music · Tonight</p>
       <h2 className="font-display mt-1 text-3xl font-semibold sm:text-4xl">Your track: sound &amp; score.</h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-end">
         <div className="glass order-2 rounded-[28px] p-6 lg:order-1">

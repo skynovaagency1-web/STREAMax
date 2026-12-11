@@ -25,7 +25,7 @@ export interface MonthlyStatement {
   month: string;
   lines: StatementLine[];
   grossCents: number;
-  /** What Davimax pays the creator through Stripe Connect. */
+  /** What Davimaxx pays the creator through Stripe Connect. */
   payoutCents: number;
   platformCents: number;
 }

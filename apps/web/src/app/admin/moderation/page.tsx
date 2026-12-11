@@ -13,14 +13,14 @@ const ACTIONS: Record<QueueItem["table"], [string, string][]> = {
 const DEMO: QueueItem[] = [
   { id: "d1", table: "submissions", title: "Upload: Nuit Blanche", detail: "track · rating TP · SACEM member", createdAt: "2026-12-04T09:12:00Z" },
   { id: "d2", table: "reports", title: "Report: title lagos-after-dark", detail: "rating · Should be -16, not -12", createdAt: "2026-12-04T10:40:00Z" },
-  { id: "d3", table: "takedown_requests", title: "Takedown: https://music.davimax.com/album/x", detail: "Label SAS · Album X (2024)", createdAt: "2026-12-04T11:05:00Z" },
+  { id: "d3", table: "takedown_requests", title: "Takedown: https://music.davimaxx.com/album/x", detail: "Label SAS · Album X (2024)", createdAt: "2026-12-04T11:05:00Z" },
 ];
 
 /** Moderation queue: uploads waiting for review, user reports and takedown notices. */
 export default async function ModerationPage() {
   const live = authEnabled;
   if (live && !(await isModerator())) {
-    return <p className="mx-auto max-w-xl px-4 pt-24 text-center text-mist">This page is for the Davimax moderation team.</p>;
+    return <p className="mx-auto max-w-xl px-4 pt-24 text-center text-mist">This page is for the Davimaxx moderation team.</p>;
   }
   const items = live ? await moderationQueue() : DEMO;
   return (

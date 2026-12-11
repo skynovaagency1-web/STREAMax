@@ -14,7 +14,7 @@ import { TrackList } from "./TrackList";
 /*
  * The listener's personal account, laid out after the user's "web music player" reference
  * (profile + menu on the left, recommendations and charts in the middle, recent, now playing
- * and an equaliser on the right). Davimax sand palette and glass, every control wired to the player.
+ * and an equaliser on the right). Davimaxx sand palette and glass, every control wired to the player.
  */
 
 type Artist = { id: string; slug: string; name: string; from: string; to: string; image?: string };
@@ -201,7 +201,7 @@ export function MeView({
 
               <div className="glass rounded-[28px] p-4 sm:p-5">
                 <div className="mb-2 flex items-center justify-between">
-                  <h2 className="font-display text-2xl font-semibold">Popular on Davimax</h2>
+                  <h2 className="font-display text-2xl font-semibold">Popular on Davimaxx</h2>
                   <Link href="/music/search" className="text-xs text-mist hover:text-white">View more</Link>
                 </div>
                 <ol>
@@ -268,7 +268,7 @@ export function MeView({
                   </div>
                 ))}
               </div>
-              {!followed.length && <p className="mt-4 text-sm text-mist">You don't follow anyone yet. Here are the artists on Davimax.</p>}
+              {!followed.length && <p className="mt-4 text-sm text-mist">You don't follow anyone yet. Here are the artists on Davimaxx.</p>}
             </div>
           )}
 
@@ -371,7 +371,7 @@ function Playlists({ byId, curated }: { byId: Map<string, PlayableTrack>; curate
         <p className="text-sm text-mist">No playlists yet. Name one above, then add songs with the + next to any track.</p>
       )}
       <div>
-        <h2 className="font-display mb-3 text-xl font-semibold">Made by Davimax</h2>
+        <h2 className="font-display mb-3 text-xl font-semibold">Made by Davimaxx</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {curated.map((c) => (
             <Link key={c.id} href={`/music/playlist/${c.slug}`} className="group">
@@ -413,7 +413,7 @@ function Settings({ signedIn, live, onReset }: { signedIn: boolean; live: boolea
       <Row title="Profile" sub="Reset your display name and photo on this device.">
         <button onClick={onReset} className="rounded-full px-4 py-2 text-xs ring-1 ring-white/20 hover:bg-white/5">Reset</button>
       </Row>
-      <Row title="Plan and billing" sub={signedIn ? "Your Davimax plan, Music Premium and payments." : "Sign in to keep your library on every device."}>
+      <Row title="Plan and billing" sub={signedIn ? "Your Davimaxx plan, Music Premium and payments." : "Sign in to keep your library on every device."}>
         <Link href={signedIn ? "/account" : live ? "/login?next=/music/me" : "/music/premium"} className="liquid liquid-press rounded-full px-4 py-2 text-xs font-semibold">
           {signedIn ? "Manage" : live ? "Sign in" : "See Premium"}
         </Link>

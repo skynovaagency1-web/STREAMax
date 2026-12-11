@@ -107,7 +107,7 @@ function fmt(s: number) {
  *    vertical lines that moves with the music (after the user's recording-studio reference).
  *  - Liquid (other music): a large realistic three.js headset among liquid-glass and frosted
  *    blobs that swell with the bass, ripple with the highs (after the user's glass-drop and
- *    gradient-blob references). Shapes only, Davimax sand palette.
+ *    gradient-blob references). Shapes only, Davimaxx sand palette.
  */
 export function HeadsetStage() {
   const m = useMusic();
@@ -543,7 +543,7 @@ function VinylScene({ levels, spectrum }: { levels: Levels; spectrum: Spectrum }
     <div className="absolute inset-0 overflow-hidden">
       <canvas ref={gl} aria-hidden className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`} />
       <p aria-hidden className="vinyl-side absolute top-1/2 left-3 hidden font-mono text-[10px] tracking-[0.5em] text-sand-300/50 uppercase md:block">
-        Davimax music
+        Davimaxx music
       </p>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-3 pb-4 sm:pb-6">
         <section className="vinyl-panel pointer-events-auto relative w-[min(94vw,880px)] rounded-[28px] px-5 pt-10 pb-5 sm:px-8">

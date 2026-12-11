@@ -1,4 +1,4 @@
--- Davimax Step 5: parental controls, upload declarations (rights, licence, SACEM, age rating),
+-- Davimaxx Step 5: parental controls, upload declarations (rights, licence, SACEM, age rating),
 -- reports, moderation queue and takedown notices. Run after 0002.
 
 -- Parental controls on the profile. The PIN is stored only as a salted hash.

@@ -94,7 +94,7 @@ function UploadedArtistView({ releases }: { releases: Awaited<ReturnType<typeof 
   return (
     <div className="mx-auto max-w-[1100px] space-y-8 px-4 pt-10 sm:px-8">
       <section>
-        <p className="label">Davimax artist</p>
+        <p className="label">Davimaxx artist</p>
         <h1 className="font-display mt-1 text-4xl font-semibold sm:text-6xl">{name}</h1>
         <p className="mt-2 text-sm text-mist">{releases.length} {releases.length === 1 ? "release" : "releases"} · {tracks.length} {tracks.length === 1 ? "track" : "tracks"}</p>
         <div className="mt-5"><PlayButton tracks={tracks} /></div>

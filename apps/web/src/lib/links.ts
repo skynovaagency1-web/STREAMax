@@ -6,7 +6,7 @@ export function productHome(product: "music" | "tv"): string {
   return tvUrl || "/";
 }
 
-/** The film-music playlist on Davimax Music, linked from the TV pages. */
+/** The film-music playlist on Davimaxx Music, linked from the TV pages. */
 export const SCORES_PLAYLIST = "cinema-scores";
 export function musicLink(path: string): string {
   const home = productHome("music");

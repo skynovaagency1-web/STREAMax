@@ -1,4 +1,4 @@
--- Davimax Music: approved uploads go live. Run after 0008.
+-- Davimaxx Music: approved uploads go live. Run after 0008.
 -- The name shown on a release (an artist can publish under a stage name different from their creator profile).
 alter table public.music_releases add column if not exists artist_name text;
 create index if not exists music_releases_live on public.music_releases (status, released_at desc);

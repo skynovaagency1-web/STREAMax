@@ -47,7 +47,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
   );
 }
 
-/** A release uploaded by a Davimax artist and approved by moderation. */
+/** A release uploaded by a Davimaxx artist and approved by moderation. */
 function UploadedReleaseView({ r }: { r: NonNullable<Awaited<ReturnType<typeof uploadedRelease>>> }) {
   const minutes = Math.round(r.tracks.reduce((s, t) => s + t.durationSec, 0) / 60);
   const kind = { single: "Single", ep: "EP", album: "Album", soundtrack: "Soundtrack" }[r.releaseType] ?? "Release";

@@ -6,7 +6,7 @@ import { createSupabaseAdmin } from "@/lib/supabase/server";
 
 /**
  * Creator payouts: open (or continue) Stripe Connect Express onboarding.
- * Stripe collects the creator's identity and bank details; Davimax never sees them.
+ * Stripe collects the creator's identity and bank details; Davimaxx never sees them.
  */
 export async function POST() {
   if (!billingEnabled) return NextResponse.redirect(new URL("/studio?payouts=demo", siteUrl), 303);

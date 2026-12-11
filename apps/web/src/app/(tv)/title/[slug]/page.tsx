@@ -34,7 +34,7 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
   const music = soundtrack
     ? toPlayable(soundtrack.trackIds.map((id) => getTrack(id)).filter((x): x is NonNullable<typeof x> => Boolean(x)), await getEntitlements())
     : [];
-  // Music that Davimax artists uploaded for this film (approved), listed first.
+  // Music that Davimaxx artists uploaded for this film (approved), listed first.
   const linked = await releasesForFilm(t.id);
   const scored = linked.some((r) => r.releaseType === "soundtrack");
   const allMusic = [...linked.flatMap((r) => r.tracks), ...music];

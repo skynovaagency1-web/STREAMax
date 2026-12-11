@@ -8,7 +8,7 @@ import { getViewer } from "@/lib/viewer";
 const str = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").slice(0, max).trim();
 
 /**
- * "Join Davimax": an artist or filmmaker from any country applies. The application lands in the
+ * "Join Davimaxx": an artist or filmmaker from any country applies. The application lands in the
  * admin review queue (/admin/creators) as "New application". Demo mode: nothing is saved.
  */
 export async function POST(request: NextRequest) {

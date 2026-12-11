@@ -11,7 +11,7 @@ import { RatingBadge } from "../Badges";
 /*
  * The TV viewer's personal account, the twin of the Music listener page (/music/me):
  * profile + menu on the left, the viewer's films and series in the middle,
- * plan, rentals and quick settings on the right. Davimax sand palette and glass.
+ * plan, rentals and quick settings on the right. Davimaxx sand palette and glass.
  * Library and settings live in this browser until Supabase is connected.
  */
 
@@ -274,7 +274,7 @@ export function MyTvView({
                 </Shelf>
               )}
 
-              <Shelf title="Because you watch on Davimax">
+              <Shelf title="Because you watch on Davimaxx">
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {picks.slice(0, 8).map((t) => <Poster key={t.id} t={t}><ListToggle id={t.id} small /></Poster>)}
                 </div>
@@ -617,7 +617,7 @@ function Settings({
 
       <div className="glass rounded-[28px] p-5 sm:p-6">
         <h2 className="font-display mb-1 text-3xl font-semibold">Account</h2>
-        <Row title="Plan and billing" sub={signedIn ? "Your Davimax plan and payments." : "See the plans and go ad-free."}>
+        <Row title="Plan and billing" sub={signedIn ? "Your Davimaxx plan and payments." : "See the plans and go ad-free."}>
           <Link href={signedIn ? "/account" : "/plans"} className="liquid liquid-press rounded-full px-4 py-2 text-xs font-semibold">{signedIn ? "Manage" : "See plans"}</Link>
         </Row>
         <Row title="Parental controls" sub={parentalLimit ? `On: ${parentalLimit}.` : "Hide titles above an age rating, with a PIN."}>

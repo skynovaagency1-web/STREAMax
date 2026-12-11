@@ -6,7 +6,7 @@ import { HorizontalDepthFade, type HorizontalDepthFadeImage } from "@/components
 /** Scroll-driven poster strip: the row slides sideways as you scroll, the poster in focus lights up. */
 export function PosterStrip({
   posters,
-  eyebrow = "Davimax TV · The catalogue",
+  eyebrow = "Davimaxx TV · The catalogue",
   title = "Scroll through the shelf.",
   light = false,
 }: {

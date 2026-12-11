@@ -25,7 +25,7 @@ export function Header({ switcher }: { switcher?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-40 px-4 pt-4 sm:px-8">
       <div className="glass mx-auto flex max-w-[1400px] items-center gap-6 rounded-2xl px-4 py-3">
-        <Link href="/" aria-label="Davimax TV home">
+        <Link href="/" aria-label="Davimaxx TV home">
           <Logo product="TV" />
         </Link>
         {switcher && <div className="-ml-2 hidden sm:block">{switcher}</div>}

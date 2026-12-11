@@ -9,8 +9,8 @@ const both = { music: true, tv: true };
 
 describe("productForHost", () => {
   it("maps hosts to products", () => {
-    expect(productForHost("music.davimax.com")).toBe("music");
-    expect(productForHost("tv.davimax.com")).toBe("tv");
+    expect(productForHost("music.davimaxx.com")).toBe("music");
+    expect(productForHost("tv.davimaxx.com")).toBe("tv");
     expect(productForHost("localhost:3000")).toBeNull();
     expect(productForHost("streamax.skynovaagency.workers.dev")).toBeNull();
   });
@@ -18,31 +18,31 @@ describe("productForHost", () => {
 
 describe("routeRequest", () => {
   it("serves music pages from /music on the music host", () => {
-    expect(routeRequest("music.davimax.com", "/", both)).toEqual({ type: "rewrite", path: "/music" });
-    expect(routeRequest("music.davimax.com", "/artist/frederic-chopin", both)).toEqual({
+    expect(routeRequest("music.davimaxx.com", "/", both)).toEqual({ type: "rewrite", path: "/music" });
+    expect(routeRequest("music.davimaxx.com", "/artist/frederic-chopin", both)).toEqual({
       type: "rewrite",
       path: "/music/artist/frederic-chopin",
     });
   });
   it("leaves shared pages alone", () => {
-    expect(routeRequest("music.davimax.com", "/login", both)).toEqual({ type: "next" });
-    expect(routeRequest("music.davimax.com", "/api/checkout", both)).toEqual({ type: "next" });
+    expect(routeRequest("music.davimaxx.com", "/login", both)).toEqual({ type: "next" });
+    expect(routeRequest("music.davimaxx.com", "/api/checkout", both)).toEqual({ type: "next" });
   });
   it("sends music links on the TV host to the music host", () => {
-    expect(routeRequest("tv.davimax.com", "/music/artist/x", both)).toEqual({
+    expect(routeRequest("tv.davimaxx.com", "/music/artist/x", both)).toEqual({
       type: "redirect",
-      url: "https://music.davimax.com/artist/x",
+      url: "https://music.davimaxx.com/artist/x",
     });
   });
   it("lets Music launch without TV", () => {
     const musicOnly = { music: true, tv: false };
-    expect(routeRequest("tv.davimax.com", "/", musicOnly)).toEqual({ type: "rewrite", path: "/soon/tv" });
+    expect(routeRequest("tv.davimaxx.com", "/", musicOnly)).toEqual({ type: "rewrite", path: "/soon/tv" });
     expect(routeRequest("localhost", "/", musicOnly)).toEqual({ type: "rewrite", path: "/music" });
-    expect(routeRequest("music.davimax.com", "/", musicOnly)).toEqual({ type: "rewrite", path: "/music" });
+    expect(routeRequest("music.davimaxx.com", "/", musicOnly)).toEqual({ type: "rewrite", path: "/music" });
   });
   it("lets TV run without Music", () => {
     const tvOnly = { music: false, tv: true };
-    expect(routeRequest("music.davimax.com", "/", tvOnly)).toEqual({ type: "rewrite", path: "/soon/music" });
+    expect(routeRequest("music.davimaxx.com", "/", tvOnly)).toEqual({ type: "rewrite", path: "/soon/music" });
     expect(routeRequest("localhost", "/music", tvOnly)).toEqual({ type: "rewrite", path: "/soon/music" });
     expect(routeRequest("localhost", "/", tvOnly)).toEqual({ type: "next" });
   });

@@ -8,11 +8,11 @@ export default function TermsPage() {
   return (
     <>
       <h1>Conditions générales d'utilisation et de vente</h1>
-      <p>Mise à jour : {LEGAL_UPDATED}. Ces conditions s'appliquent à Davimax Music et Davimax TV, édités par {COMPANY.name}.</p>
+      <p>Mise à jour : {LEGAL_UPDATED}. Ces conditions s'appliquent à Davimaxx Music et Davimaxx TV, édités par {COMPANY.name}.</p>
 
       <h2>1. Le service</h2>
       <p>
-        Davimax permet d'écouter de la musique et de regarder des films et des séries, gratuitement avec publicité ou avec un abonnement, et de louer ou acheter
+        Davimaxx permet d'écouter de la musique et de regarder des films et des séries, gratuitement avec publicité ou avec un abonnement, et de louer ou acheter
         certains titres. Un seul compte donne accès aux deux services.
       </p>
 
@@ -23,7 +23,7 @@ export default function TermsPage() {
       <p>
         Les prix sont affichés en euros TTC. Les abonnements sont mensuels, renouvelés automatiquement, et résiliables à tout moment depuis votre compte ; la
         résiliation prend effet à la fin de la période payée. Une location donne accès au titre pendant {RENTAL_HOURS} heures après le paiement ; un achat donne
-        un accès en streaming tant que le titre reste disponible sur Davimax.
+        un accès en streaming tant que le titre reste disponible sur Davimaxx.
       </p>
 
       <h2>4. Droit de rétractation</h2>
@@ -49,7 +49,7 @@ export default function TermsPage() {
       <h3>Licence non exclusive</h3>
       <p>
         Vous accordez à {COMPANY.name} une licence <strong>non exclusive</strong>, mondiale, pour la durée de mise en ligne, d'héberger, reproduire, encoder,
-        diffuser en streaming, vendre et louer le contenu, et d'en utiliser des extraits pour présenter Davimax. Vous pouvez retirer un contenu à tout moment ;
+        diffuser en streaming, vendre et louer le contenu, et d'en utiliser des extraits pour présenter Davimaxx. Vous pouvez retirer un contenu à tout moment ;
         la licence prend fin à son retrait, sauf pour les achats déjà effectués.
       </p>
       <h3>Rémunération : 70 / 30</h3>

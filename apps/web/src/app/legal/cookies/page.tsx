@@ -17,7 +17,7 @@ export default function CookiesPage() {
       <h1>Cookies</h1>
       <p>Mise à jour : {LEGAL_UPDATED}.</p>
       <p>
-        Davimax n'utilise aujourd'hui que des cookies <strong>strictement nécessaires</strong> au service. Ils sont exemptés de consentement (article 82 de la loi
+        Davimaxx n'utilise aujourd'hui que des cookies <strong>strictement nécessaires</strong> au service. Ils sont exemptés de consentement (article 82 de la loi
         Informatique et Libertés, lignes directrices de la CNIL).
       </p>
       <table>
@@ -32,7 +32,7 @@ export default function CookiesPage() {
       </table>
       <h2>Mesure d'audience et publicité</h2>
       <p>
-        Si Davimax ajoute plus tard une mesure d'audience ou de la publicité personnalisée, ces cookies ne seront déposés qu'après votre accord. Refuser est aussi
+        Si Davimaxx ajoute plus tard une mesure d'audience ou de la publicité personnalisée, ces cookies ne seront déposés qu'après votre accord. Refuser est aussi
         simple qu'accepter, et vous pouvez changer d'avis à tout moment. Votre choix est conservé 6 mois.
       </p>
       <CookieSettingsButton />

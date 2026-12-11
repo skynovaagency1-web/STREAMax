@@ -20,7 +20,7 @@ export default async function PayoutsPage() {
         <h1 className="font-display mt-1 text-4xl font-semibold sm:text-5xl">Payout calculator</h1>
         <p className="mt-2 max-w-2xl text-mist">
           See what a filmmaker or music artist gets paid for a month. Change any number and the result updates. Creators keep 70% of what
-          their work earns after VAT and card fees, Davimax keeps 30%.
+          their work earns after VAT and card fees, Davimaxx keeps 30%.
         </p>
       </div>
       <PayoutCalculator creators={creators} />

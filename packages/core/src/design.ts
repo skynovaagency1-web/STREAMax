@@ -1,8 +1,8 @@
 /**
- * Davimax design tokens (Davigoo palette + the sand/stone tones of the reference photo).
+ * Davimaxx design tokens (Davigoo palette + the sand/stone tones of the reference photo).
  * apps/web/src/app/globals.css uses the same values; design.test.ts checks text contrast.
  *
- * Davimax TV: deep warm black with sand light. Davimax Music: a light sand room with dark taupe glass.
+ * Davimaxx TV: deep warm black with sand light. Davimaxx Music: a light sand room with dark taupe glass.
  */
 export interface Theme {
   bg: string;

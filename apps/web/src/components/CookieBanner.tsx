@@ -36,7 +36,7 @@ export function CookieBanner() {
       <div className="glass rounded-card p-5 text-sm text-white" data-theme="tv">
         <p className="font-semibold">Cookies</p>
         <p className="mt-1 text-mist">
-          Davimax utilise uniquement des cookies nécessaires (session, contrôle parental). Si nous ajoutons un jour mesure d'audience ou publicité, ce sera
+          Davimaxx utilise uniquement des cookies nécessaires (session, contrôle parental). Si nous ajoutons un jour mesure d'audience ou publicité, ce sera
           seulement avec votre accord. <Link href="/legal/cookies" className="underline">En savoir plus</Link>
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">

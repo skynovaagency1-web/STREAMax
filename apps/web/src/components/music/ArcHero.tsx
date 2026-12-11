@@ -22,7 +22,7 @@ interface Props {
 /**
  * Artist hero after the user's arc-menu reference: a large round portrait cut by the
  * left edge, a thin ring around it, and round glass buttons placed along that ring.
- * Layout only; colours are the Davimax theme. Desktop only (mobile keeps the simple hero).
+ * Layout only; colours are the Davimaxx theme. Desktop only (mobile keeps the simple hero).
  */
 export function ArcHero(p: Props) {
   const m = useMusic();

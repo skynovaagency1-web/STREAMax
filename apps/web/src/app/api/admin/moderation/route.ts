@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   };
   if (!allowed[table]?.includes(status) || !id) return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   await createSupabaseAdmin().from(table).update({ status, reviewed_at: new Date().toISOString() }).eq("id", id);
-  // Approved music goes live on Davimax Music (release, tracks, payout owner, film link); rejected comes off.
+  // Approved music goes live on Davimaxx Music (release, tracks, payout owner, film link); rejected comes off.
   if (table === "submissions") {
     if (status === "approved") await publishMusicSubmission(id).catch(() => null);
     else await unpublishMusicSubmission(id).catch(() => null);

@@ -1,4 +1,4 @@
--- Creator verification: artists and filmmakers apply, the Davimax team checks a list and verifies them.
+-- Creator verification: artists and filmmakers apply, the Davimaxx team checks a list and verifies them.
 -- Run after 0003_trust_safety.sql. Read and written by the server (service role) only; creators read
 -- their own application through the dashboard.
 

@@ -106,7 +106,7 @@ export const TAX_PAPERWORK: Record<TaxZone, string[]> = {
     "VAT number if the company charges VAT",
   ],
   eu: [
-    "Local tax number, and EU VAT number if registered (Davimax checks it on the EU VIES site)",
+    "Local tax number, and EU VAT number if registered (Davimaxx checks it on the EU VIES site)",
     "Certificate of tax residence if they want France to apply the tax treaty",
   ],
   outside_eu: [

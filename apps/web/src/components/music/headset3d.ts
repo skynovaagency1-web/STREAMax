@@ -6,7 +6,7 @@ import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
  * "Liquid" Now-playing scene (three.js), for non-classical music.
  * A large, physically shaded headset hangs around a floating ball of ferrofluid: black liquid
  * that swells, splashes and spikes with the music (after the user's ferrofluid-speaker video)
- * (after the user's gradient-blob poster). Shapes only, Davimax sand palette, no text.
+ * (after the user's gradient-blob poster). Shapes only, Davimaxx sand palette, no text.
  * Timeline: slide in (0-700 ms), full 360° turn (700 ms-introMs), then float; the ferrofluid dances with bass, mids and highs.
  */
 export function mountHeadset(
@@ -307,7 +307,7 @@ export type CupParts = {
   cup: THREE.Mesh; capRing: THREE.Mesh; capDisc: THREE.Mesh; cush: THREE.Mesh; grill: THREE.Mesh; fork: THREE.Mesh;
 };
 
-/** The Davimax headset model (band, canopy, cups, sliders and charm), shared by the stage and the scroll story. */
+/** The Davimaxx headset model (band, canopy, cups, sliders and charm), shared by the stage and the scroll story. */
 export function buildHeadset(tex: ReturnType<typeof textures>) {
   const cups: CupParts[] = [];
   // Polished stainless steel for the frame, sliders and yokes.

@@ -37,7 +37,7 @@ export function TrendingWall({ titles }: { titles: Title[] }) {
         {/* moon + title */}
         <div className="trend-moon pointer-events-none absolute left-1/2 -top-[38%] aspect-square w-[34%] -translate-x-1/2 rounded-full" aria-hidden />
         <div className="relative z-10 pt-8 text-center sm:pt-10">
-          <p className="font-mono text-[10px] tracking-[0.3em] text-[#bab0a7] uppercase">Davimax TV</p>
+          <p className="font-mono text-[10px] tracking-[0.3em] text-[#bab0a7] uppercase">Davimaxx TV</p>
           <h2 id="trending-h" className="mt-1 font-display text-4xl text-[#f2e6d8] sm:text-5xl">
             Trending
           </h2>

@@ -46,7 +46,7 @@ describe("uploads", () => {
 });
 
 describe("takedown notices", () => {
-  const n = { name: "Label SAS", email: "legal@label.fr", contentUrl: "https://music.davimax.com/album/x", work: "Album X (2024)", reason: "This album was uploaded without our permission.", goodFaith: true, accurate: true };
+  const n = { name: "Label SAS", email: "legal@label.fr", contentUrl: "https://music.davimaxx.com/album/x", work: "Album X (2024)", reason: "This album was uploaded without our permission.", goodFaith: true, accurate: true };
   it("accepts a complete notice", () => expect(validateTakedown(n)).toEqual([]));
   it("rejects missing statements and bad email", () => {
     expect(validateTakedown({ ...n, email: "x", goodFaith: false, accurate: false, reason: "short" })).toHaveLength(4);

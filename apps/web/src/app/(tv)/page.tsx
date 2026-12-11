@@ -52,7 +52,7 @@ export default async function HomePage() {
     {
       id: "scores",
       title: "Original Soundtracks",
-      line: "Every film's soundtrack and featured music, on Davimax Music.",
+      line: "Every film's soundtrack and featured music, on Davimaxx Music.",
       imageUrl: img(ARTISTS.find((a) => a.id === "a-saint-saens")?.image),
       background: "linear-gradient(160deg,#9a8875,#1a1511)",
       href: musicLink("/soundtracks"),
@@ -64,7 +64,7 @@ export default async function HomePage() {
       <TvLanding stills={stills} count={count} />
       <TvLane
         label="Your video"
-        eyebrow="Davimax TV · Tonight"
+        eyebrow="Davimaxx TV · Tonight"
         heading="h2"
         titles={lane}
         tabs={[{ href: "/", label: "For you", icon: "you" }, ...TV_TABS]}
@@ -72,7 +72,7 @@ export default async function HomePage() {
         verticalWheel={false}
       />
       <LandingAccordionItem
-        eyebrow="Davimax TV · Collections"
+        eyebrow="Davimaxx TV · Collections"
         title="Pick a mood, then a film."
         text="Silent classics, open movies, series, free picks and the scores behind them. Hover a panel to open it, tap again to go in."
         cta={{ label: "Browse everything", href: "/browse/free" }}
