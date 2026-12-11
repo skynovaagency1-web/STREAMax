@@ -26,6 +26,8 @@ supabase/migrations           Database tables (run in order)
 
 ### Two products, one site
 
+Live on Cloudflare Worker `davimax` with custom domains davimaxx.com, www.davimaxx.com, music.davimaxx.com and tv.davimaxx.com.
+
 One deployment serves both domains. `proxy.ts` looks at the host name: `music.davimaxx.com/x` shows `/music/x`, `tv.davimaxx.com` shows the TV pages.
 Set `DAVIMAX_MUSIC_ENABLED` or `DAVIMAX_TV_ENABLED` to `false` to keep one product on "coming soon" while the other is live.
 On a neutral address (localhost, workers.dev) TV is at `/` and Music at `/music`.
