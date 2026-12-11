@@ -115,7 +115,7 @@ export function JoinForm({ lang, kind: initialKind, errors }: { lang: Lang; kind
               : t("I own the films I will upload, with signed releases and licences for actors and music.", "Je détiens les films que je publierai, avec les autorisations des acteurs et les licences musicales.")}{msg("rights")}</span>
           </label>
           <label className="flex gap-3"><input type="checkbox" name="privacy" required className="mt-1 accent-[#cdb69e]" />
-            <span>{t("I accept that Davimax keeps my details to check my account and pay me. ", "J'accepte que Davimax conserve mes informations pour vérifier mon compte et me payer. ")}
+            <span>{t("I accept that Davimaxx keeps my details to check my account and pay me. ", "J'accepte que Davimaxx conserve mes informations pour vérifier mon compte et me payer. ")}
               <Link href="/legal/privacy" className="underline decoration-white/30 underline-offset-4 hover:text-white">{t("Privacy policy", "Politique de confidentialité")}</Link>{msg("privacy")}</span>
           </label>
         </div>

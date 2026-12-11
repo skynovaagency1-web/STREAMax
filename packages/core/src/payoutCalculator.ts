@@ -5,7 +5,7 @@ import { CREATOR_SHARE, splitRevenue } from "./revenue";
  *
  * Every euro a creator's work brings in goes through the same steps:
  *   what viewers pay  →  minus VAT (it goes to the tax office)  →  minus card fees
- *   →  net revenue  →  70% creator / 30% Davimax.
+ *   →  net revenue  →  70% creator / 30% Davimaxx.
  * Ads are paid by advertisers without VAT, so only the split applies to them.
  * All maths is in cents (integers) so totals always add up exactly.
  */
@@ -47,7 +47,7 @@ export interface PayoutCalcInput {
   cardFeePercent: number;
   cardFeeFixedEur: number;
 
-  /** Creator share in % (Davimax standard: 70). */
+  /** Creator share in % (Davimaxx standard: 70). */
   creatorSharePercent: number;
 
   /** Cost of sending the payout (Stripe Connect: 0.25% + 0.10 €) and who pays it. */
@@ -122,7 +122,7 @@ export interface PayoutCalcResult {
   payoutCents: number;
   /** Same, in the creator's currency (minor units ×100). */
   payoutLocal: number;
-  /** Davimax after paying the payout fee if it is on Davimax. */
+  /** Davimaxx after paying the payout fee if it is on Davimaxx. */
   davimaxKeepsCents: number;
   meetsMinimum: boolean;
   /** This creator's slice of the subscriber pool, 0-1. */

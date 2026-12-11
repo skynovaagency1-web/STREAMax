@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 type Motif = "room" | "arc" | "lines" | "layers" | "bubbles" | "tear" | "curl" | "wave" | "dots";
 
 /**
- * Page backgrounds made from the user's design references, always in the Davimax palette:
+ * Page backgrounds made from the user's design references, always in the Davimaxx palette:
  * - room:    the sand room of photo 1 (Music) / warm light (TV)
  * - arc:     rings with round buttons on them (arc-menu reference)
  * - lines:   a tick scale whose line bulges and glows (slider reference)
@@ -42,7 +42,7 @@ const TV: [string, Motif][] = [
 
 export function motifFor(product: "music" | "tv", path: string): Motif {
   const list = product === "music" ? MUSIC : TV;
-  // On music.davimax.com the browser shows "/x" for "/music/x".
+  // On music.davimaxx.com the browser shows "/x" for "/music/x".
   const p = product === "music" && !path.startsWith("/music") ? `/music${path === "/" ? "" : path}` : path;
   return list.find(([prefix]) => p === prefix || p.startsWith(`${prefix}/`))?.[1] ?? "room";
 }

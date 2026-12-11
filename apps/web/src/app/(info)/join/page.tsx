@@ -5,7 +5,7 @@ import { InfoHero } from "@/components/info/Hero";
 import { JoinForm } from "@/components/info/JoinForm";
 import { pickLang, tr } from "@/lib/lang";
 
-export const metadata: Metadata = { title: "Join Davimax", description: "Apply to publish your music or films on Davimax, from any country. Keep 70% of what your work earns." };
+export const metadata: Metadata = { title: "Join Davimaxx", description: "Apply to publish your music or films on Davimaxx, from any country. Keep 70% of what your work earns." };
 
 export default async function JoinPage({ searchParams }: { searchParams: Promise<{ lang?: string; kind?: string; sent?: string; error?: string; country?: string }> }) {
   const sp = await searchParams;
@@ -49,7 +49,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-8">
       <InfoHero
-        label={t("Join Davimax", "Rejoindre Davimax")}
+        label={t("Join Davimaxx", "Rejoindre Davimaxx")}
         title={t("Publish your work. Keep 70%.", "Publiez vos œuvres. Gardez 70 %.")}
         intro={t("Artists and filmmakers from every country are welcome. Takes about 5 minutes.", "Artistes et cinéastes de tous les pays sont les bienvenus. Environ 5 minutes.")}
       />

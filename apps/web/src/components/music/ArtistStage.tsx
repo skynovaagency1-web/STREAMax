@@ -24,7 +24,7 @@ interface Props {
  * a curved 3D carousel of song cards, a wide glass player passing *behind* the artist, a glass
  * track list, the name signed in a corner and the genres stacked like a motto.
  * Extra: the whole scene moves in depth with the pointer, and rings pulse on the floor while music plays.
- * Davimax sand palette only.
+ * Davimaxx sand palette only.
  */
 export function ArtistStage(p: Props) {
   const m = useMusic();
@@ -91,7 +91,7 @@ export function ArtistStage(p: Props) {
       data-playing={isPlaying || undefined}
       className="artist-stage relative isolate overflow-hidden rounded-[36px] select-none"
     >
-      <p className="label absolute inset-x-0 top-6 hidden text-center text-sand-50/80 md:block">Davimax · Play your story</p>
+      <p className="label absolute inset-x-0 top-6 hidden text-center text-sand-50/80 md:block">Davimaxx · Play your story</p>
 
       {/* Curved song carousel */}
       <div

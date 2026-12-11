@@ -1,7 +1,7 @@
 import { COUNTRIES, countryInfo } from "./countries";
 import type { CreatorKind } from "./creators";
 
-/** "Join Davimax": what an artist or filmmaker fills in to apply, from any country. */
+/** "Join Davimaxx": what an artist or filmmaker fills in to apply, from any country. */
 export interface CreatorApplicationForm {
   kind: CreatorKind;
   name: string;

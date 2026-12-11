@@ -103,7 +103,7 @@ function answer(text: string, lang: HostLang): Omit<HostReply, "lang" | "source"
     return { reply: t(lang, "Record your take, then tap Send to Artist Studio. You confirm your rights, add a cover, and publish. Artists keep 70% of what they earn.", "Enregistre ta prise, puis touche Envoyer à Artist Studio. Tu confirmes tes droits, ajoutes une pochette et publies. Les artistes gardent 70 % de ce qu'ils gagnent."), songs: [], links: links("studio") };
 
   if (has(/\b(film|movie|series|tv|série|serie)\b/))
-    return { reply: t(lang, "Movies and series live on Davimax TV. But stay a bit, the stage is warm!", "Les films et séries sont sur Davimax TV. Mais reste un peu, la scène est chaude !"), songs: [], links: links("tv") };
+    return { reply: t(lang, "Movies and series live on Davimaxx TV. But stay a bit, the stage is warm!", "Les films et séries sont sur Davimaxx TV. Mais reste un peu, la scène est chaude !"), songs: [], links: links("tv") };
 
   if (has(/\b(library|playlist|bibliothèque|bibliotheque)\b/)) return { reply: t(lang, "Your saved songs and playlists are in your library.", "Tes chansons et playlists sont dans ta bibliothèque."), songs: [], links: links("library") };
 

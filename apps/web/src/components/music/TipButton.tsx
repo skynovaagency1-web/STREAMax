@@ -8,7 +8,7 @@ export function TipButton({ artist, tipped }: { artist: Artist; tipped?: number 
   if (!artist.creatorId) {
     return (
       <p className="text-xs text-mist" title="Public-domain recordings have no living artist to pay.">
-        Tips open for artists who upload to Davimax.
+        Tips open for artists who upload to Davimaxx.
       </p>
     );
   }

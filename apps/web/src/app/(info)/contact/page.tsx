@@ -5,7 +5,7 @@ import { InfoHero } from "@/components/info/Hero";
 import { COMPANY } from "@/lib/company";
 import { pickLang, tr } from "@/lib/lang";
 
-export const metadata: Metadata = { title: "Contact", description: "Contact the Davimax team: help, creators, rights, press and partnerships." };
+export const metadata: Metadata = { title: "Contact", description: "Contact the Davimaxx team: help, creators, rights, press and partnerships." };
 
 const input = "mt-1 w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm placeholder:text-mist/60 focus:border-white/40 focus:outline-none";
 
@@ -34,7 +34,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
     <div className="space-y-8">
       <InfoHero
         label="Contact"
-        title={t("Talk to the Davimax team", "Parlez à l'équipe Davimax")}
+        title={t("Talk to the Davimaxx team", "Parlez à l'équipe Davimaxx")}
         intro={t("We answer in English or French, usually within 2 working days.", "Nous répondons en français ou en anglais, en général sous 2 jours ouvrés.")}
       />
 

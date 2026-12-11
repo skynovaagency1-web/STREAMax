@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   const app = await getApplication(id);
   if (!app) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const db = createSupabaseAdmin();
-  const who = (await getViewer())?.email ?? "Davimax team";
+  const who = (await getViewer())?.email ?? "Davimaxx team";
 
   const check = form.get("check");
   if (check !== null) {

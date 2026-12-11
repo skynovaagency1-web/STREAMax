@@ -1,18 +1,18 @@
-# Davimax
+# Davimaxx
 
 Davi Group's streaming platform, in two products on one account:
 
-- **Davimax Music** (music.davimax.com): independent artists upload music they own. Listeners stream, follow, build playlists, tip artists and can take **Music Premium**.
-- **Davimax TV** (tv.davimax.com): films and series from independent filmmakers. **Rent (48h) or buy** first; subscriptions (Standard, Premium) also exist.
+- **Davimaxx Music** (music.davimaxx.com): independent artists upload music they own. Listeners stream, follow, build playlists, tip artists and can take **Music Premium**.
+- **Davimaxx TV** (tv.davimaxx.com): films and series from independent filmmakers. **Rent (48h) or buy** first; subscriptions (Standard, Premium) also exist.
 
-Business rule everywhere: creators get **70%**, Davimax keeps **30%**. Every sale and tip is split when it happens and paid out monthly through Stripe Connect.
+Business rule everywhere: creators get **70%**, Davimaxx keeps **30%**. Every sale and tip is split when it happens and paid out monthly through Stripe Connect.
 
 ## Structure
 
 ```
 apps/web                      Next.js website (App Router, TypeScript, Tailwind)
-  src/app/(tv)                Davimax TV pages (served at / and on tv.davimax.com)
-  src/app/music               Davimax Music pages (served at /music and on music.davimax.com)
+  src/app/(tv)                Davimaxx TV pages (served at / and on tv.davimaxx.com)
+  src/app/music               Davimaxx Music pages (served at /music and on music.davimaxx.com)
   src/app/(account)           Shared sign-in, account and parental-control pages
   src/app/legal               Legal pages in French (mentions légales, CGU/CGV, privacy, cookies, takedown)
   src/app/admin/moderation    Moderation queue (uploads, reports, takedown notices)
@@ -26,7 +26,7 @@ supabase/migrations           Database tables (run in order)
 
 ### Two products, one site
 
-One deployment serves both domains. `proxy.ts` looks at the host name: `music.davimax.com/x` shows `/music/x`, `tv.davimax.com` shows the TV pages.
+One deployment serves both domains. `proxy.ts` looks at the host name: `music.davimaxx.com/x` shows `/music/x`, `tv.davimaxx.com` shows the TV pages.
 Set `DAVIMAX_MUSIC_ENABLED` or `DAVIMAX_TV_ENABLED` to `false` to keep one product on "coming soon" while the other is live.
 On a neutral address (localhost, workers.dev) TV is at `/` and Music at `/music`.
 
@@ -92,7 +92,7 @@ Copy `apps/web/.env.example` to `apps/web/.env.local`. Never commit real keys. I
 
 | Variable | Where | What it is |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | build | The site's public address, e.g. `https://tv.davimax.com` |
+| `NEXT_PUBLIC_SITE_URL` | build | The site's public address, e.g. `https://tv.davimaxx.com` |
 | `NEXT_PUBLIC_MUSIC_URL`, `NEXT_PUBLIC_TV_URL` | build | Product addresses once the domains are connected (empty: `/music` and `/` on one site) |
 | `DAVIMAX_MUSIC_ENABLED`, `DAVIMAX_TV_ENABLED` | build | `false` shows "coming soon" for that product |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | build | Supabase project (Settings → API). Empty = demo mode |
@@ -121,7 +121,7 @@ Copy `apps/web/.env.example` to `apps/web/.env.local`. Never commit real keys. I
 - ~~Auth and database (Supabase)~~
 - ~~Checkout and recurring billing (Stripe Billing)~~
 - ~~Creator payouts (Stripe Connect) with monthly statements~~
-- ~~Davimax Music: artists, albums, playlists, follows, tips, Music Premium~~
+- ~~Davimaxx Music: artists, albums, playlists, follows, tips, Music Premium~~
 - ~~TV rent/buy~~
 - Real uploads: audio to Cloudflare R2, video to Cloudflare Stream (signed links)
 - ~~Rights confirmation, French age ratings, moderation, legal pages~~

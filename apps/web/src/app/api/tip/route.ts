@@ -5,8 +5,8 @@ import { getViewer } from "@/lib/viewer";
 import { stripe } from "@/lib/stripe";
 
 /**
- * Tip an artist on Davimax Music. 70% goes to the artist in their monthly payout.
- * Only artists who joined Davimax (with a creator account) can receive tips.
+ * Tip an artist on Davimaxx Music. 70% goes to the artist in their monthly payout.
+ * Only artists who joined Davimaxx (with a creator account) can receive tips.
  */
 export async function POST(request: NextRequest) {
   const form = await request.formData();

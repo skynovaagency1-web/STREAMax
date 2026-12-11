@@ -4,7 +4,7 @@ import { authEnabled, supabaseAnonKey, supabaseUrl } from "@/lib/env";
 import type { PlayableTrack } from "@/lib/music";
 
 /**
- * Music uploaded by Davimax artists and approved by moderation (music_releases / music_tracks, status "live").
+ * Music uploaded by Davimaxx artists and approved by moderation (music_releases / music_tracks, status "live").
  * Files stream from R2 through /api/media/<key>. Uploaded tracks are free to stream for everyone for now.
  * Album and artist slugs are "r-<release id>" and "c-<creator id>", served by the album and artist pages.
  */
@@ -42,7 +42,7 @@ const SELECT = "id, creator_id, title, artist_name, release_type, genre, cover_k
 function toRelease(r: Row): UploadedRelease {
   const [from, to] = shade(r.id);
   const cover = r.cover_key ? mediaUrl(r.cover_key) : undefined;
-  const artistName = r.artist_name || "Davimax artist";
+  const artistName = r.artist_name || "Davimaxx artist";
   const base = { slug: `r-${r.id}`, artistSlug: `c-${r.creator_id}` };
   const genres = r.genre ? [r.genre] : [];
   return {

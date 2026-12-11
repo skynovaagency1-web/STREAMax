@@ -56,7 +56,7 @@ export function TvLanding({ stills, count }: { stills: string[]; count: number }
 
           <div className="relative z-10 flex h-full flex-col justify-between p-6 pb-24 sm:p-10 sm:pb-32 lg:p-14 lg:pb-36">
             <div className="max-w-[640px]">
-              <p className="cover-in font-mono text-[10px] tracking-[0.25em] text-[#534133] uppercase">Davimax TV · Films &amp; series</p>
+              <p className="cover-in font-mono text-[10px] tracking-[0.25em] text-[#534133] uppercase">Davimaxx TV · Films &amp; series</p>
               <h1 className="cover-in mt-4 font-display text-[clamp(2.8rem,7.2vw,6.4rem)] leading-[0.9] font-medium tracking-[-0.01em] [animation-delay:80ms]">
                 Films that
                 <br />

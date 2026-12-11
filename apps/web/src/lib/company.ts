@@ -13,9 +13,9 @@ export const COMPANY = {
   vat: process.env.NEXT_PUBLIC_COMPANY_VAT ?? TODO, // FR + 11 digits
   address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS ?? TODO,
   director: process.env.NEXT_PUBLIC_COMPANY_DIRECTOR ?? TODO, // directeur de la publication
-  email: process.env.NEXT_PUBLIC_COMPANY_EMAIL ?? "contact@davimax.com",
-  privacyEmail: process.env.NEXT_PUBLIC_PRIVACY_EMAIL ?? "privacy@davimax.com",
-  legalEmail: process.env.NEXT_PUBLIC_LEGAL_EMAIL ?? "legal@davimax.com",
+  email: process.env.NEXT_PUBLIC_COMPANY_EMAIL ?? "contact@davimaxx.com",
+  privacyEmail: process.env.NEXT_PUBLIC_PRIVACY_EMAIL ?? "privacy@davimaxx.com",
+  legalEmail: process.env.NEXT_PUBLIC_LEGAL_EMAIL ?? "legal@davimaxx.com",
   mediator: process.env.NEXT_PUBLIC_CONSUMER_MEDIATOR ?? TODO, // médiateur de la consommation
 };
 

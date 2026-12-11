@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { ALBUMS, getArtist } from "@davimax/core";
 import { Cover } from "@/components/music/Cover";
 
-export const metadata: Metadata = { title: "Albums", description: "Every album on Davimax Music." };
+export const metadata: Metadata = { title: "Albums", description: "Every album on Davimaxx Music." };
 
 export default function AlbumsPage() {
   const albums = [...ALBUMS].sort((a, b) => b.year - a.year);
   return (
     <div className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-8">
-      <p className="label">Davimax Music</p>
+      <p className="label">Davimaxx Music</p>
       <h1 className="font-display mt-1 text-4xl font-semibold sm:text-5xl">Albums</h1>
       <p className="mt-2 text-mist">{albums.length} albums and recordings, newest first.</p>
       <div className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">

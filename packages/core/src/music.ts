@@ -1,5 +1,5 @@
 /**
- * Davimax Music catalogue.
+ * Davimaxx Music catalogue.
  *
  * Independent artists upload music they own. Until the first artists join, the catalogue is
  * openly licensed music (Kevin MacLeod CC BY 4.0, Komiku CC0) plus public-domain classical

@@ -1,6 +1,6 @@
 # Music files on Cloudflare R2
 
-Davimax Music stores uploaded audio and 1:1 cover art in a Cloudflare R2 bucket.
+Davimaxx Music stores uploaded audio and 1:1 cover art in a Cloudflare R2 bucket.
 The code is ready; storage switches on once the bucket exists and is bound to the Worker.
 Until then, uploads still save the declaration (rights, licence, metadata) and the form finishes normally.
 
@@ -24,7 +24,7 @@ Until then, uploads still save the declaration (rights, licence, metadata) and t
 7. Bucket `davimax-media` → Settings → **CORS policy**:
 
    ```json
-   [{ "AllowedOrigins": ["https://davimax.com", "https://music.davimax.com", "https://streamax.skynovaagency.workers.dev"],
+   [{ "AllowedOrigins": ["https://davimaxx.com", "https://music.davimaxx.com", "https://streamax.skynovaagency.workers.dev"],
       "AllowedMethods": ["PUT", "GET", "HEAD"], "AllowedHeaders": ["content-type", "range"], "MaxAgeSeconds": 3600 }]
    ```
 
@@ -38,9 +38,9 @@ and listeners stream straight from R2 (seeking works, no egress fees).
    Keys land in `uploads/<user>/<submission>/…` and on `submissions.media`, with the track length measured in the browser.
 2. A moderator approves it in `/admin/moderation`. `lib/musicPublish.ts` then creates the `music_releases` and
    `music_tracks` rows (status `live`), a `content_owners` row per track (who gets the 70%), and, when the
-   creator linked a Davimax film, a `film_soundtracks` row. Rejecting takes the release off again.
-3. It shows on Music home ("New from Davimax artists"), on `/music/album/r-<id>`, `/music/artist/c-<creator>`,
-   and in the film's soundtrack section on Davimax TV.
+   creator linked a Davimaxx film, a `film_soundtracks` row. Rejecting takes the release off again.
+3. It shows on Music home ("New from Davimaxx artists"), on `/music/album/r-<id>`, `/music/artist/c-<creator>`,
+   and in the film's soundtrack section on Davimaxx TV.
 4. Files play through `/api/media/<key>`, which serves only keys of live releases: a signed R2 URL when the API
    keys are set, otherwise streamed through the binding with HTTP Range support.
 

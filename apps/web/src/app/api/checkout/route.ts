@@ -4,7 +4,7 @@ import { getViewer } from "@/lib/viewer";
 import { getOrCreateCustomer } from "@/lib/billing";
 import { musicPremiumPriceId, priceIdFor, stripe, type Interval } from "@/lib/stripe";
 
-/** Start a Stripe Checkout subscription: Davimax TV Standard/Premium, or Davimax Music Premium. */
+/** Start a Stripe Checkout subscription: Davimaxx TV Standard/Premium, or Davimaxx Music Premium. */
 export async function POST(request: NextRequest) {
   if (!billingEnabled) return NextResponse.redirect(new URL("/plans", siteUrl), 303);
 

@@ -40,7 +40,7 @@ interface MusicState {
   stageKey: number;
   closeStage: () => void;
   audioRef: React.RefObject<HTMLAudioElement | null>;
-  // Library (one Davimax account: saved on the server when signed in, in this browser in demo mode)
+  // Library (one Davimaxx account: saved on the server when signed in, in this browser in demo mode)
   library: Library;
   isFollowing: (artistId: string) => boolean;
   follow: (artistId: string, on: boolean) => void;
@@ -90,7 +90,7 @@ export function MusicProvider({ children, signedIn }: { children: React.ReactNod
     return () => window.clearTimeout(id);
   }, []);
 
-  // A film or episode started on Davimax TV: pause the music.
+  // A film or episode started on Davimaxx TV: pause the music.
   useEffect(() => {
     const stop = () => audio.current?.pause();
     window.addEventListener(VIDEO_PLAY_EVENT, stop);

@@ -9,7 +9,7 @@ import { listApplications } from "@/lib/creators";
 export const metadata: Metadata = { title: "Overview" };
 export const dynamic = "force-dynamic";
 
-/** Admin home: what needs a decision today, and how the creator side of Davimax is doing. */
+/** Admin home: what needs a decision today, and how the creator side of Davimaxx is doing. */
 export default async function AdminHome() {
   const apps = await listApplications();
   const c = applicationCounts(apps);
@@ -22,7 +22,7 @@ export default async function AdminHome() {
   return (
     <AdminGate>
       <div>
-        <p className="label">Davimax admin</p>
+        <p className="label">Davimaxx admin</p>
         <h1 className="font-display mt-1 text-4xl font-semibold sm:text-5xl">Creators at a glance</h1>
         <p className="mt-2 max-w-2xl text-mist">Check new music artists and filmmakers, verify their documents and rights, and keep an eye on accounts that need attention.</p>
       </div>
@@ -60,7 +60,7 @@ export default async function AdminHome() {
               <div><dt className="label !text-mist">Plays & views</dt><dd className="font-display mt-1 text-2xl font-semibold">{fmtNum(plays)}</dd></div>
               <div><dt className="label !text-mist">Paid to creators</dt><dd className="font-display mt-1 text-2xl font-semibold">{fmtEur(earnings)}</dd></div>
             </dl>
-            <p className="mt-3 text-xs text-mist">Creators keep 70% of what their work earns, Davimax keeps 30%.</p>
+            <p className="mt-3 text-xs text-mist">Creators keep 70% of what their work earns, Davimaxx keeps 30%.</p>
           </Panel>
           <div className="grid gap-4 sm:grid-cols-2">
             <Link href="/admin/verification" className="glass block rounded-card p-5 transition hover:bg-white/5">

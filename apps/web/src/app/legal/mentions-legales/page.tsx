@@ -11,7 +11,7 @@ export default function MentionsLegales() {
 
       <h2>Éditeur</h2>
       <p>
-        Davimax Music (music.davimax.com) et Davimax TV (tv.davimax.com) sont édités par <strong>{COMPANY.name}</strong>, {COMPANY.legalForm} au capital de{" "}
+        Davimaxx Music (music.davimaxx.com) et Davimaxx TV (tv.davimaxx.com) sont édités par <strong>{COMPANY.name}</strong>, {COMPANY.legalForm} au capital de{" "}
         {COMPANY.capital}, immatriculée sous le numéro {COMPANY.rcs}, TVA intracommunautaire {COMPANY.vat}, dont le siège est situé {COMPANY.address}.
       </p>
       <p>Contact : <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>
@@ -32,7 +32,7 @@ export default function MentionsLegales() {
 
       <h2>Propriété intellectuelle</h2>
       <p>
-        La marque Davimax, le site et ses éléments graphiques appartiennent à {COMPANY.name}. Les œuvres diffusées restent la propriété de leurs auteurs et
+        La marque Davimaxx, le site et ses éléments graphiques appartiennent à {COMPANY.name}. Les œuvres diffusées restent la propriété de leurs auteurs et
         ayants droit. Les œuvres du domaine public et sous licence Creative Commons sont créditées sur leur page.
       </p>
     </>

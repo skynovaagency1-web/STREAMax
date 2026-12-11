@@ -1,4 +1,4 @@
--- Davimax: Music + TV on one account. Rentals, tips, creator payouts (70/30), music library.
+-- Davimaxx: Music + TV on one account. Rentals, tips, creator payouts (70/30), music library.
 -- Run after 0001_profiles.sql, in the Supabase SQL editor (or `supabase db push`).
 
 -- Music Premium is its own subscription, next to the TV plan.
@@ -40,7 +40,7 @@ create table public.tips (
   created_at timestamptz not null default now()
 );
 
--- Earnings ledger: every sale or tip, already split 70 (creator) / 30 (Davimax).
+-- Earnings ledger: every sale or tip, already split 70 (creator) / 30 (Davimaxx).
 create table public.earnings (
   id bigint generated always as identity primary key,
   creator_id text not null references public.creators (id),

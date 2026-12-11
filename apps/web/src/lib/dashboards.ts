@@ -60,7 +60,7 @@ export const ARTIST_DEMO = {
     { label: "Montréal", value: 2_760 }, { label: "Geneva", value: 1_940 },
   ],
   sources: [
-    { label: "Davimax playlists", value: 46 }, { label: "Your profile", value: 21 }, { label: "Search", value: 17 },
+    { label: "Davimaxx playlists", value: 46 }, { label: "Your profile", value: 21 }, { label: "Search", value: 17 },
     { label: "Listeners' own playlists", value: 11 }, { label: "Shared links", value: 5 },
   ],
   releases: [
@@ -78,7 +78,7 @@ export const ARTIST_DEMO = {
     { id: "isrc", label: "ISRC code on every track", help: "So every play is counted for your royalties.", done: true },
     { id: "sacem", label: "SACEM / SABAM details", help: "Collect performance royalties on your compositions.", done: true },
     { id: "lyrics", label: "Add credits and liner notes", help: "Who played, where you recorded. Shown on the album page.", done: false },
-    { id: "pitch", label: "Pitch your next release to Davimax playlists", help: "Pitch at least 2 weeks before release day.", done: false, href: "#releases" },
+    { id: "pitch", label: "Pitch your next release to Davimaxx playlists", help: "Pitch at least 2 weeks before release day.", done: false, href: "#releases" },
     { id: "presave", label: "Share a pre-save link for Gnossiennes", help: "Fans get it in their library on release day.", done: false },
     { id: "socials", label: "Link Instagram and YouTube", help: "We show your latest posts on your artist page.", done: false },
   ],
@@ -109,7 +109,7 @@ export const FILMMAKER_DEMO = {
   career: [
     { id: "keyart", label: "Poster and backdrop for every title", help: "Titles with key art get about 3× more clicks.", done: true },
     { id: "trailer", label: "Trailer for Sunday Jollof", help: "A 60–90 second trailer plays in the hero banner.", done: true },
-    { id: "subs", label: "French and English subtitles", help: "Opens your films to the whole Davimax audience.", done: false },
+    { id: "subs", label: "French and English subtitles", help: "Opens your films to the whole Davimaxx audience.", done: false },
     { id: "ratings", label: "Age rating on every title", help: "Required by French law (CSA / Arcom categories).", done: true },
     { id: "festival", label: "Add festival selections and awards", help: "Shown as laurels on the title page.", done: false },
     { id: "eo", label: "E&O insurance (for bigger deals)", help: "Needed later for distribution and broadcast deals.", done: false },
@@ -118,7 +118,7 @@ export const FILMMAKER_DEMO = {
 };
 
 /**
- * The shared Creator Studio: one creator who publishes on both Davimax TV and Davimax Music.
+ * The shared Creator Studio: one creator who publishes on both Davimaxx TV and Davimaxx Music.
  * Catalogue, monetisation and an itemised 70% ledger across films and music.
  */
 export type StudioItem = {
@@ -136,7 +136,7 @@ export type StudioItem = {
   grossCents: number;
   /** The creator's 70%. */
   netCents: number;
-  /** Davimax catalogue name for real artwork, if any. */
+  /** Davimaxx catalogue name for real artwork, if any. */
   artFrom: string;
   artTo: string;
   image?: string;
@@ -158,12 +158,12 @@ export const STUDIO_DEMO = {
     item({ id: "gnossiennes", mode: "music", title: "Gnossiennes", format: "EP", structure: "EP · 3 tracks", children: ["Gnossienne No. 1", "Gnossienne No. 2", "Gnossienne No. 3"], status: "Scheduled", uploaded: "2026-12-02", monetization: ["Free with ads", "Ad-free stream"], grossCents: 0, artFrom: "#534133", artTo: "#cdb69e" }),
     item({ id: "harbour-score", mode: "music", title: "Harbour Lights (Original Score)", format: "Single", structure: "Score · 4 cues", children: ["Main Title", "Night Ferry", "Lanterns", "End Credits"], status: "Draft", uploaded: "2026-12-04", monetization: ["Free with ads"], grossCents: 0, artFrom: "#3b2f27", artTo: "#bab0a7" }),
   ] as StudioItem[],
-  /** Tracks other Davimax artists made available for films ("License for Davimax films"). */
+  /** Tracks other Davimaxx artists made available for films ("License for Davimaxx films"). */
   syncLibrary: [
-    { id: "s1", title: "Egmont Overture", artist: "Beethoven · Davimax Classics", mood: "Heroic, orchestral", length: "8:41", composerPct: 15 },
-    { id: "s2", title: "Gnossienne No. 1", artist: "Satie · Davimax Classics", mood: "Mysterious, piano", length: "3:37", composerPct: 15 },
+    { id: "s1", title: "Egmont Overture", artist: "Beethoven · Davimaxx Classics", mood: "Heroic, orchestral", length: "8:41", composerPct: 15 },
+    { id: "s2", title: "Gnossienne No. 1", artist: "Satie · Davimaxx Classics", mood: "Mysterious, piano", length: "3:37", composerPct: 15 },
     { id: "s3", title: "Night on the Docks", artist: "Kevin MacLeod", mood: "Noir, jazz", length: "3:12", composerPct: 25 },
     { id: "s4", title: "Road 3 (chill)", artist: "Komiku", mood: "Lo-fi, warm", length: "2:48", composerPct: 30 },
-    { id: "s5", title: "Romeo and Juliet", artist: "Tchaikovsky · Davimax Classics", mood: "Romantic, epic", length: "19:40", composerPct: 15 },
+    { id: "s5", title: "Romeo and Juliet", artist: "Tchaikovsky · Davimaxx Classics", mood: "Romantic, epic", length: "19:40", composerPct: 15 },
   ],
 };

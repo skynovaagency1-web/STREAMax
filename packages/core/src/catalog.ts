@@ -246,7 +246,7 @@ export const TITLES: Title[] = [...FREE_SERIES, ...OPEN_MOVIES, ...CLASSICS, ...
 export const ROWS: Row[] = [
   { id: "classics", label: "Timeless classics · free to watch", titleIds: ["pd-les-vampires", ...CLASSICS.map((t) => t.id)] },
   { id: "shorts", label: "Animated & sci-fi shorts · free", titleIds: ["cc-caminandes", ...OPEN_MOVIES.map((t) => t.id)] },
-  { id: "trending", label: "Trending on Davimax", titleIds: ["cc-sprite-fright", "pd-nosferatu", "cc-charge", "pd-phantom", "cc-cosmos-laundromat", "t1", "cc-spring"] },
+  { id: "trending", label: "Trending on Davimaxx", titleIds: ["cc-sprite-fright", "pd-nosferatu", "cc-charge", "pd-phantom", "cc-cosmos-laundromat", "t1", "cc-spring"] },
   { id: "new", label: "New this week", titleIds: TITLES.filter((t) => t.isNew).map((t) => t.id) },
   { id: "free", label: "Free to watch", titleIds: TITLES.filter((t) => t.minPlan === "free").map((t) => t.id) },
   {

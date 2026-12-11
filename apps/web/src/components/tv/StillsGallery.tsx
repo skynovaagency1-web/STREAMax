@@ -21,7 +21,7 @@ export function StillsGallery({ stills }: { stills: string[] }) {
   return (
     <section aria-label="Film stills" className="mx-auto max-w-[1400px] px-3 sm:px-6">
       <div className="px-1 pb-6">
-        <p className="font-mono text-[10px] tracking-[0.25em] text-[#bab0a7] uppercase">Davimax TV · In the frame</p>
+        <p className="font-mono text-[10px] tracking-[0.25em] text-[#bab0a7] uppercase">Davimaxx TV · In the frame</p>
         <h2 className="mt-1 font-display text-4xl text-[#f2e6d8] sm:text-5xl">A century of cinema, still by still.</h2>
       </div>
       <ContainerScrollAnimation className="overflow-hidden rounded-[28px]" spacerClass="h-40">

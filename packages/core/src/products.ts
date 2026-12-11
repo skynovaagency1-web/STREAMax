@@ -1,12 +1,12 @@
 /**
- * Davimax is two products on one account: Music (music.davimax.com) and TV (tv.davimax.com).
+ * Davimaxx is two products on one account: Music (music.davimaxx.com) and TV (tv.davimaxx.com).
  * Each can be switched on or off on its own, so Music can launch before TV.
  */
 export type Product = "music" | "tv";
 
 export const PRODUCTS: Record<Product, { name: string; host: string; tagline: string }> = {
-  music: { name: "Davimax Music", host: "music.davimax.com", tagline: "Independent artists, streamed and supported." },
-  tv: { name: "Davimax TV", host: "tv.davimax.com", tagline: "Films and series from independent filmmakers." },
+  music: { name: "Davimaxx Music", host: "music.davimaxx.com", tagline: "Independent artists, streamed and supported." },
+  tv: { name: "Davimaxx TV", host: "tv.davimaxx.com", tagline: "Films and series from independent filmmakers." },
 };
 
 /** Which product a host name belongs to, or null for a neutral host (localhost, workers.dev preview). */

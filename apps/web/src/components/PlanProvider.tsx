@@ -7,7 +7,7 @@ import type { PlanId } from "@davimax/core/types";
 import { DEMO_COOKIE, parseDemo, serializeDemo } from "@/lib/demo";
 
 /**
- * Viewer plan state, shared by Davimax Music and Davimax TV (one account).
+ * Viewer plan state, shared by Davimaxx Music and Davimaxx TV (one account).
  * - live mode: comes from the server (profile set by Stripe webhooks).
  * - demo mode: kept in a cookie so the server applies the same access rules.
  * The browser never decides access on its own: pages re-render on the server after a change.

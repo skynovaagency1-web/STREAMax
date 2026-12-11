@@ -7,7 +7,7 @@ import { pickLang, tr } from "@/lib/lang";
 
 export const metadata: Metadata = {
   title: "For creators",
-  description: "Artists and filmmakers from any country: publish on Davimax Music and Davimax TV, keep 70%, get paid monthly in your currency.",
+  description: "Artists and filmmakers from any country: publish on Davimaxx Music and Davimaxx TV, keep 70%, get paid monthly in your currency.",
 };
 
 export default async function CreatorsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
@@ -58,7 +58,7 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
       <InfoHero
         label={t("For artists and filmmakers", "Pour les artistes et cinéastes")}
         title={t("Your music and films, seen and heard around the world", "Votre musique et vos films, vus et entendus dans le monde entier")}
-        intro={t(`Publish on Davimax Music and Davimax TV, wherever you live. You keep ${share}%.`, `Publiez sur Davimax Music et Davimax TV, où que vous viviez. Vous gardez ${share} %.`)}
+        intro={t(`Publish on Davimaxx Music and Davimaxx TV, wherever you live. You keep ${share}%.`, `Publiez sur Davimaxx Music et Davimaxx TV, où que vous viviez. Vous gardez ${share} %.`)}
       >
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={`/join?kind=artist${amp}`} className="btn brand-gradient rounded-full px-5 py-2.5 text-sm font-semibold text-on-accent">{t("Join as an artist", "Rejoindre comme artiste")}</Link>

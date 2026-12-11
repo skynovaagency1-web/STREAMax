@@ -6,7 +6,7 @@ interface MediaItem { key: string; part: "audio" | "cover"; name?: string; durat
 
 const RELEASE_TYPES = ["single", "ep", "album", "soundtrack"] as const;
 
-/** The Davimax TV title a "Link to a film" answer points to (name, slug or /title/<slug> link), if any. */
+/** The Davimaxx TV title a "Link to a film" answer points to (name, slug or /title/<slug> link), if any. */
 export function matchFilm(answer: string | undefined) {
   const a = (answer ?? "").trim().toLowerCase();
   if (!a) return undefined;
@@ -88,7 +88,7 @@ export async function publishMusicSubmission(id: string): Promise<{ ok: boolean;
   return { ok: true };
 }
 
-/** A moderator rejected or removed a submission that was live: take its release off Davimax Music. */
+/** A moderator rejected or removed a submission that was live: take its release off Davimaxx Music. */
 export async function unpublishMusicSubmission(id: string) {
   await createSupabaseAdmin().from("music_releases").update({ status: "removed" }).eq("submission_id", id);
 }

@@ -8,7 +8,7 @@ import { CrossLink, Glyph, NewReleaseButton, SyncOptIn, UseInFilm } from "./Stud
 import type { CreatorApplication } from "@davimax/core";
 
 /*
- * The shared Davimax Creator Studio. One frame for films and music:
+ * The shared Davimaxx Creator Studio. One frame for films and music:
  * a top bar with the TV | Music workspace pill, "+ New release" and the payout status,
  * a left sidebar (Overview, Catalog, Analytics, Sync & Licensing, Earnings),
  * and content that adapts to the workspace while money stays in one 70% ledger.
@@ -95,7 +95,7 @@ export function CreatorStudio({ mode, tab, preview, payouts }: { mode: StudioMod
       {/* ---------- Top bar ---------- */}
       <div className="glass flex flex-wrap items-center gap-3 rounded-[24px] px-4 py-3 sm:px-5">
         <div className="mr-2">
-          <p className="font-display text-xl leading-none font-semibold">Davimax <span className="font-mono text-[11px] tracking-[0.2em] uppercase">Creator Studio</span></p>
+          <p className="font-display text-xl leading-none font-semibold">Davimaxx <span className="font-mono text-[11px] tracking-[0.2em] uppercase">Creator Studio</span></p>
         </div>
         <div role="group" aria-label="Workspace" className="flex rounded-full bg-black/35 p-1 ring-1 ring-[#cdb69e]/35">
           {(["tv", "music"] as const).map((m) => {
@@ -278,7 +278,7 @@ export function CreatorStudio({ mode, tab, preview, payouts }: { mode: StudioMod
 
           {tab === "sync" && (
             mode === "tv" ? (
-              <Panel title="Need a score?" hint="Tracks Davimax artists made available for films. When your film uses one, its creator 70% is split automatically with the composer.">
+              <Panel title="Need a score?" hint="Tracks Davimaxx artists made available for films. When your film uses one, its creator 70% is split automatically with the composer.">
                 <ul className="divide-y divide-white/10">
                   {S.syncLibrary.map((t) => (
                     <li key={t.id} className="flex flex-wrap items-center gap-3 py-3">
@@ -292,10 +292,10 @@ export function CreatorStudio({ mode, tab, preview, payouts }: { mode: StudioMod
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-xs text-mist">More on the <a href={musicLink("/soundtracks")} className="underline">Film Scores</a> page of Davimax Music.</p>
+                <p className="mt-3 text-xs text-mist">More on the <a href={musicLink("/soundtracks")} className="underline">Film Scores</a> page of Davimaxx Music.</p>
               </Panel>
             ) : (
-              <Panel title="Offer your tracks to Davimax filmmakers" hint="Switch a track on and choose your share. When a film uses it, you get that part of the film's creator 70%, every month.">
+              <Panel title="Offer your tracks to Davimaxx filmmakers" hint="Switch a track on and choose your share. When a film uses it, you get that part of the film's creator 70%, every month.">
                 {isNew ? (
                   <p className="text-sm text-mist">Once your first release is live you can offer its tracks here.</p>
                 ) : (
@@ -329,7 +329,7 @@ export function CreatorStudio({ mode, tab, preview, payouts }: { mode: StudioMod
                           <tr key={i.id} className="border-b border-white/5">
                             <td className="py-2.5">
                               <span className="flex items-center gap-2">
-                                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10" title={i.mode === "tv" ? "Davimax TV" : "Davimax Music"}>
+                                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10" title={i.mode === "tv" ? "Davimaxx TV" : "Davimaxx Music"}>
                                   <Glyph d={i.mode === "tv" ? FILM_ICON : MUSIC_ICON} className="h-3.5 w-3.5" />
                                 </span>
                                 <span className="font-medium">{i.title}</span>
@@ -382,9 +382,9 @@ function CrossPromo({ mode, preview }: { mode: StudioMode; preview?: string }) {
     <section className="relative overflow-hidden rounded-[24px] p-6 ring-1 ring-[#cdb69e]/30 sm:p-8" style={{ background: "linear-gradient(120deg, rgb(205 182 158 / 0.18), rgb(26 21 17 / 0.6))" }}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="max-w-xl">
-          <p className="font-mono text-[10px] tracking-[0.25em] text-mist uppercase">Davimax TV × Davimax Music</p>
+          <p className="font-mono text-[10px] tracking-[0.25em] text-mist uppercase">Davimaxx TV × Davimaxx Music</p>
           <p className="font-display mt-1 text-2xl font-semibold">
-            {mode === "tv" ? "Need a score? Browse tracks Davimax Music artists cleared for films." : "Allow Davimax filmmakers to license your tracks for an automatic revenue split."}
+            {mode === "tv" ? "Need a score? Browse tracks Davimaxx Music artists cleared for films." : "Allow Davimaxx filmmakers to license your tracks for an automatic revenue split."}
           </p>
         </div>
         <Link href={localHref(mode, "sync", preview)} className="liquid liquid-press rounded-full px-5 py-2.5 text-sm font-semibold">

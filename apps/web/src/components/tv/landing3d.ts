@@ -3,7 +3,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /*
- * Davimax TV landing scene: a quiet, surreal seascape in the Davimax sand palette.
+ * Davimaxx TV landing scene: a quiet, surreal seascape in the Davimaxx sand palette.
  * Misty sea, weathered rocks, floating pebbles and a dark sphere, drifting clouds,
  * a vintage projector resting on the left rocks and a long film-strip ribbon curling
  * up from the right rock, printed with stills from the catalogue.

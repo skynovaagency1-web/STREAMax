@@ -23,14 +23,14 @@ const NAV: NavItem[] = [
 
 function useHere() {
   const path = usePathname();
-  // On music.davimax.com the browser shows "/x" for "/music/x".
+  // On music.davimaxx.com the browser shows "/x" for "/music/x".
   return path.startsWith("/music") ? path : `/music${path === "/" ? "" : path}`;
 }
 
 const isActive = (here: string, href: string) => (href === "/music" ? here === "/music" : here.startsWith(href));
 
 /**
- * Davimax Music header, after the reference photo: the wordmark sits on the sand,
+ * Davimaxx Music header, after the reference photo: the wordmark sits on the sand,
  * a frosted pill holds the main tabs, and a slim vertical pill toolbar floats on the left.
  */
 export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
@@ -40,7 +40,7 @@ export function MusicHeader({ switcher }: { switcher?: React.ReactNode }) {
     <>
       <header className="sticky top-0 z-40 px-4 pt-4 sm:px-8">
         <div className="mx-auto flex max-w-[1400px] items-center gap-4">
-          <Link href="/music" aria-label="Davimax Music home" className="glass shrink-0 rounded-full py-1.5 pr-4 pl-1.5">
+          <Link href="/music" aria-label="Davimaxx Music home" className="glass shrink-0 rounded-full py-1.5 pr-4 pl-1.5">
             <Logo product="Music" />
           </Link>
           {switcher && <div className="hidden sm:block">{switcher}</div>}

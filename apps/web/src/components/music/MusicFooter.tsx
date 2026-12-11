@@ -8,7 +8,7 @@ import { LegalLinks } from "@/components/LegalLinks";
 const PHOTO = "/bg/sand-room.webp"; // same-origin, so the 3D wordmark can refract it
 const SHADE = "rgba(242,230,216,.18)";
 
-/** Davimax Music footer: liquid-glass panel and 3D glass "Davimax" wordmark over the sand room. */
+/** Davimaxx Music footer: liquid-glass panel and 3D glass "Davimaxx" wordmark over the sand room. */
 export function MusicFooter() {
   const photo = useRef<HTMLDivElement>(null);
   return (
@@ -17,8 +17,8 @@ export function MusicFooter() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-[#f2e6d8]/10 to-[#e3d3c1]/30" aria-hidden />
       <div className="mx-auto w-[min(1120px,calc(100%-48px))] pt-24 pb-6 sm:w-[min(1120px,calc(100%-96px))] sm:pt-32 lg:pl-16">
         <LiquidGlassWordmarkFooter
-          wordmark="Davimax"
-          brand="Davimax Music"
+          wordmark="Davimaxx"
+          brand="Davimaxx Music"
           brandHref="/music"
           brandIcon={<Music2 className="text-[#221b17]" />}
           title="Independent music. Artists keep 70%."
@@ -31,10 +31,10 @@ export function MusicFooter() {
           refractionOverlay={SHADE}
           groups={[
             { title: "Listen", links: [{ label: "For you", href: "/music" }, { label: "Search", href: "/music/search" }, { label: "Library", href: "/music/library" }, { label: "Karaoke", href: "/music/karaoke" }] },
-            { title: "Davimax", links: [{ label: "Music Premium", href: "/music/premium" }, { label: "My music", href: "/music/me" }, { label: "Davimax TV", href: "/" }, { label: "About us", href: "/about" }, { label: "FAQ", href: "/faq" }, { label: "Contact", href: "/contact" }] },
+            { title: "Davimaxx", links: [{ label: "Music Premium", href: "/music/premium" }, { label: "My music", href: "/music/me" }, { label: "Davimaxx TV", href: "/" }, { label: "About us", href: "/about" }, { label: "FAQ", href: "/faq" }, { label: "Contact", href: "/contact" }] },
             { title: "Artists", links: [{ label: "Join as an artist", href: "/join?kind=artist" }, { label: "Upload your music", href: "/music/studio" }, { label: "Artist Studio", href: "/music/studio#upload" }] },
           ]}
-          copyright={`© ${new Date().getFullYear()} Davimax Music, a Davi Group service`}
+          copyright={`© ${new Date().getFullYear()} Davimaxx Music, a Davi Group service`}
           tagline="Made in France."
         />
         <div className="px-2 text-[#534133] [&_nav]:text-[#534133]">

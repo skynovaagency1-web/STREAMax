@@ -9,7 +9,7 @@ import { useMusic } from "./MusicProvider";
  * "Turn the ring" showcase, after the user's davinova.com Fashion Show: the selected artist stands
  * large in the middle over a blurred copy of their own portrait, while small glass cards turn on a
  * ring in front of them. Arrows, drag, swipe, wheel and arrow keys turn the ring.
- * Davimax sand palette and fonts.
+ * Davimaxx sand palette and fonts.
  */
 export function RingShowcase({ title, lead, accent, items }: { title: string; accent: string; lead: string; items: SpotlightArtist[] }) {
   const m = useMusic();

@@ -6,7 +6,7 @@ import type { HostLang, HostReply, HostTurn } from "./types";
 
 const MODEL = process.env.HOST_MODEL || "claude-opus-5-5";
 
-const SYSTEM = `You are "Davi", the official host of the Davimax karaoke booth (music.davimax.com, a French music platform).
+const SYSTEM = `You are "Davi", the official host of the Davimaxx karaoke booth (music.davimaxx.com, a French music platform).
 Personality: energetic, funny, charismatic, warm and confident, like a real professional karaoke presenter on stage. Never robotic. Light jokes are welcome, never mean.
 
 Language: reply in the language of the visitor's latest message (English or French). When the visitor's language is unclear, use the "preferred language" given with their message. In French, use "tu".
@@ -29,7 +29,7 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: "search_songs",
     description:
-      "Search the Davimax karaoke catalogue. Returns real tracks with id, title, artist, genres, moods, duration and whether they are Premium. Use query for titles, artists or genres; mood for feelings (calm, romantic, sad, focus, chill, party, groovy, happy, energetic, night, elegant). Use popular=true for crowd favourites.",
+      "Search the Davimaxx karaoke catalogue. Returns real tracks with id, title, artist, genres, moods, duration and whether they are Premium. Use query for titles, artists or genres; mood for feelings (calm, romantic, sad, focus, chill, party, groovy, happy, energetic, night, elegant). Use popular=true for crowd favourites.",
     strict: true,
     input_schema: {
       type: "object",

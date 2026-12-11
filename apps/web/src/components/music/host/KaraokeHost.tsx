@@ -325,7 +325,7 @@ export function KaraokeHost({ playable }: { playable: string[] }) {
           <div className="relative">
             <div className="relative aspect-[1312/1199] w-full overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/music/host.jpg" alt="Davi, the Davimax karaoke host" className={`absolute inset-0 h-full w-full object-cover [filter:grayscale(1)_sepia(0.45)_brightness(0.85)] transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`} />
+              <img src="/music/host.jpg" alt="Davi, the Davimaxx karaoke host" className={`absolute inset-0 h-full w-full object-cover [filter:grayscale(1)_sepia(0.45)_brightness(0.85)] transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`} />
               <canvas ref={canvas} className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`} aria-hidden />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#221b17] to-transparent lg:hidden" />
             </div>

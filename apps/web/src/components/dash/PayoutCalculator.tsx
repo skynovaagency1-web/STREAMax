@@ -129,7 +129,7 @@ export function PayoutCalculator({ creators }: { creators: CalcCreator[] }) {
   const total = Math.max(1, r.paidCents);
   const bar = [
     { label: who ? `${name.split(" ")[0]} gets` : "Creator gets", cents: r.creatorCents, color: "var(--grad)" },
-    { label: "Davimax keeps", cents: r.davimaxCents, color: "#6c5d50" },
+    { label: "Davimaxx keeps", cents: r.davimaxCents, color: "#6c5d50" },
     { label: "VAT", cents: r.vatCents, color: "rgba(255,255,255,.18)" },
     { label: "Card fees", cents: r.feeCents, color: "rgba(255,255,255,.08)" },
   ];
@@ -195,9 +195,9 @@ export function PayoutCalculator({ creators }: { creators: CalcCreator[] }) {
 
         <details className="glass rounded-card p-5">
           <summary className="cursor-pointer font-display text-lg font-semibold">Fees and rules</summary>
-          <p className="mb-3 text-xs text-mist">Already set to Davimax&apos;s standard terms. Change them to test a deal.</p>
+          <p className="mb-3 text-xs text-mist">Already set to Davimaxx&apos;s standard terms. Change them to test a deal.</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            {field("creatorSharePercent", "Creator share", { suffix: "%", hint: "Davimax standard: 70%" })}
+            {field("creatorSharePercent", "Creator share", { suffix: "%", hint: "Davimaxx standard: 70%" })}
             {field("vatPercent", "VAT in viewer prices", { suffix: "%", hint: "France: 20%" })}
             {field("cardFeePercent", "Card fee", { suffix: "%", hint: "Stripe, European cards" })}
             {field("cardFeeFixedEur", "Card fee per payment", { suffix: "€" })}
@@ -208,7 +208,7 @@ export function PayoutCalculator({ creators }: { creators: CalcCreator[] }) {
               <span className="text-xs text-mist">Payout fee paid by</span>
               <select value={input.payoutFeePaidBy} onChange={(e) => setInput((s) => ({ ...s, payoutFeePaidBy: e.target.value as "davimax" | "creator" }))}
                 className="mt-1 w-full rounded-2xl border border-white/15 bg-[#1b1512] px-3 py-2 text-sm focus:border-white/40 focus:outline-none">
-                <option value="davimax">Davimax</option>
+                <option value="davimax">Davimaxx</option>
                 <option value="creator">The creator</option>
               </select>
             </label>
@@ -223,7 +223,7 @@ export function PayoutCalculator({ creators }: { creators: CalcCreator[] }) {
           {foreign && r.payoutCents > 0 && <p className="font-display text-2xl text-mist tabular-nums">≈ {local(r.payoutLocal)}</p>}
           <p className="mt-2 text-sm text-mist">
             {r.meetsMinimum
-              ? `${place.route === "stripe" ? "Sent to their bank by Stripe on the 5th." : "Paid by international transfer on the 5th."} ${input.payoutFeePaidBy === "creator" ? `They pay the ${eur(r.payoutFeeCents)} transfer fee.` : `Davimax pays the ${eur(r.payoutFeeCents)} transfer fee.`}${r.withholdingCents ? ` ${eur(r.withholdingCents)} tax held back for the French tax office.` : ""}${r.fxFeeCents ? ` ${eur(r.fxFeeCents)} currency conversion.` : ""}`
+              ? `${place.route === "stripe" ? "Sent to their bank by Stripe on the 5th." : "Paid by international transfer on the 5th."} ${input.payoutFeePaidBy === "creator" ? `They pay the ${eur(r.payoutFeeCents)} transfer fee.` : `Davimaxx pays the ${eur(r.payoutFeeCents)} transfer fee.`}${r.withholdingCents ? ` ${eur(r.withholdingCents)} tax held back for the French tax office.` : ""}${r.fxFeeCents ? ` ${eur(r.fxFeeCents)} currency conversion.` : ""}`
               : r.creatorCents > 0
                 ? `${eur(r.creatorCents)} earned, under the ${eur(Math.round(input.minimumPayoutEur * 100))} minimum: it rolls over to next month.`
                 : "Nothing earned with these numbers."}

@@ -7,7 +7,7 @@ export interface SpotlightArtist {
   years: string;
   genre: string;
   image: string;
-  /** Artist page when the catalogue is on Davimax; otherwise the artist is "coming soon". */
+  /** Artist page when the catalogue is on Davimaxx; otherwise the artist is "coming soon". */
   slug?: string;
 }
 
@@ -18,7 +18,7 @@ const live = (slug: string, years: string, genre: string): SpotlightArtist => {
   return { id: a.id, name: a.name, years, genre, image: a.image!, slug: a.slug };
 };
 
-/** Public-domain portraits (Wikimedia Commons). Only artists with a slug have music on Davimax today. */
+/** Public-domain portraits (Wikimedia Commons). Only artists with a slug have music on Davimaxx today. */
 export const TRENDING: SpotlightArtist[] = [
   live("frederic-chopin", "1810–1849", "Piano"),
   live("johann-sebastian-bach", "1685–1750", "Baroque"),

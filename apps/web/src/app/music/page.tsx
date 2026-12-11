@@ -34,14 +34,14 @@ export default async function MusicHome() {
     return { id: p.id + title, title, line, imageUrl: img(lead?.image), background: `linear-gradient(160deg, ${p.from}, ${p.to})`, href };
   };
   const moods = [
-    panel("cinema-scores", "Film Scores", "The soundtrack of every film on Davimax TV.", "/music/soundtracks"),
+    panel("cinema-scores", "Film Scores", "The soundtrack of every film on Davimaxx TV.", "/music/soundtracks"),
     panel("symphonic-highlights", "Classical & Silent Era", "Beethoven, Tchaikovsky, Mozart: the repertoire cinemas played."),
     panel("groove-session", "Electronic / Indie", "Funk, electro and chill tunes from independent artists."),
     panel("made-in-france", "Free to Stream", "Almost the whole catalogue plays free. Press play.", "/music/search"),
   ].filter((x): x is AccordionImage => x !== null);
 
   const tracksOf = (ids: string[]) => toPlayable(ids.map((id) => getTrack(id)).filter((t): t is NonNullable<typeof t> => Boolean(t)), e);
-  // Tonight's spotlight: one film's score, with Play and a link to watch the film on Davimax TV.
+  // Tonight's spotlight: one film's score, with Play and a link to watch the film on Davimaxx TV.
   const film = getTitleBySlug("nosferatu")!;
   const filmScore = soundtrackFor(film.slug)!;
   const scoreTracks = tracksOf(filmScore.trackIds);
@@ -58,7 +58,7 @@ export default async function MusicHome() {
     <HeadsetStory />
     <div className="mx-auto max-w-[1400px] space-y-14 px-4 pt-10 sm:px-8">
       <section className="glass rounded-[32px] px-6 py-10 text-center sm:px-12 sm:py-14">
-        <p className="label">Davimax Music</p>
+        <p className="label">Davimaxx Music</p>
         <h1 className="font-display mx-auto mt-2 max-w-3xl text-4xl leading-[1.05] font-semibold sm:text-6xl">
           Independent soundtracks, restored scores, and new artists.
         </h1>
@@ -103,9 +103,9 @@ export default async function MusicHome() {
         </div>
       </section>
 
-      <TrackShelf eyebrow="Just uploaded" title="New from Davimax artists" tracks={uploads} />
+      <TrackShelf eyebrow="Just uploaded" title="New from Davimaxx artists" tracks={uploads} />
 
-      <TrackShelf eyebrow="Davimax Music" title="Trending tracks" tracks={trending} href={`/music/playlist/${PLAYLISTS[0].slug}`} />
+      <TrackShelf eyebrow="Davimaxx Music" title="Trending tracks" tracks={trending} href={`/music/playlist/${PLAYLISTS[0].slug}`} />
 
       <ScoreSpotlight
         name={`${film.name} · featured score`}
@@ -117,7 +117,7 @@ export default async function MusicHome() {
         composer="Chopin, Debussy & more"
         year={String(film.year)}
         yearLabel="Film"
-        kind="Film score · Davimax TV"
+        kind="Film score · Davimaxx TV"
         playlistHref="/music/soundtracks"
         watchHref={`${productHome("tv").replace(/\/$/, "")}/title/${film.slug}`}
       />
@@ -127,7 +127,7 @@ export default async function MusicHome() {
       <RingShowcase title="Trending" accent="artists" lead="Turn the ring. The artist who stops in front of you is the one you hear next." items={TRENDING} />
 
       <LandingAccordionItem
-        eyebrow="Davimax Music · Collections"
+        eyebrow="Davimaxx Music · Collections"
         title="Pick a mood, then a track."
         text="Film scores, classical, electronic and free picks. Hover a panel to open it, tap again to listen."
         cta={{ label: "Open my library", href: "/music/library" }}
@@ -136,7 +136,7 @@ export default async function MusicHome() {
 
       <TrackShelf eyebrow="No subscription" title="Free to stream" tracks={freeToStream} href="/music/search" />
 
-      <RingShowcase title="New" accent="arrivals" lead="Just landed on Davimax, with a few composers still on their way. Follow them to hear first." items={UPCOMING} />
+      <RingShowcase title="New" accent="arrivals" lead="Just landed on Davimaxx, with a few composers still on their way. Follow them to hear first." items={UPCOMING} />
 
       <section>
         <h2 className="font-display text-2xl font-semibold">Albums</h2>
@@ -153,7 +153,7 @@ export default async function MusicHome() {
       <div className="-mx-4 sm:-mx-8">
         <PosterStrip
           light
-          eyebrow="Davimax Music · Artists"
+          eyebrow="Davimaxx Music · Artists"
           title="Scroll through the composers."
           posters={faces.map((x) => ({
             src: img(x.image)!,

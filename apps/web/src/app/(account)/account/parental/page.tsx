@@ -20,7 +20,7 @@ export default async function ParentalPage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto max-w-xl space-y-6 px-4 pt-12">
       <div>
-        <p className="label">Davimax TV</p>
+        <p className="label">Davimaxx TV</p>
         <h1 className="font-display mt-1 text-4xl font-semibold">Parental controls</h1>
         <p className="mt-2 text-mist">
           Hide films and series above an age rating on this {pinHash || limit ? "profile" : "device or account"}. Titles above the limit
@@ -50,7 +50,7 @@ export default async function ParentalPage({ searchParams }: { searchParams: Pro
         <button className="btn brand-gradient rounded-xl px-5 py-2.5 font-semibold">Save</button>
       </form>
       <p className="text-xs text-mist">
-        Ratings follow the French signalétique: Tous publics, -10, -12, -16, -18. Davimax Music tracks are Tous publics unless the artist sets a rating.
+        Ratings follow the French signalétique: Tous publics, -10, -12, -16, -18. Davimaxx Music tracks are Tous publics unless the artist sets a rating.
       </p>
     </div>
   );

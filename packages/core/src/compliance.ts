@@ -1,5 +1,5 @@
 /**
- * Davimax trust and safety rules (Step 5): French age ratings and parental controls,
+ * Davimaxx trust and safety rules (Step 5): French age ratings and parental controls,
  * upload rights and licence, SACEM details, user reports and takedown notices.
  * Pure functions so the web app, mobile and TV apps share them.
  */
@@ -61,19 +61,19 @@ export interface UploadDeclaration {
   title: string;
   /** "I own or control all rights in this content (recording, composition, images, music)." */
   rightsConfirmed: boolean;
-  /** Non-exclusive, worldwide licence to Davimax to host, stream and sell, 70/30 split. */
+  /** Non-exclusive, worldwide licence to Davimaxx to host, stream and sell, 70/30 split. */
   licenceAccepted: boolean;
   /** Required for films and episodes; optional for music (defaults to TP). */
   rating?: AgeRating;
   sacem?: SacemInfo;
-  /** Music only: let Davimax filmmakers use this track in their films. */
+  /** Music only: let Davimaxx filmmakers use this track in their films. */
   filmSync?: FilmSync;
   /** Release details: year, genre, credits, pricing, ISRC, tags, tracklist, soundtrack links. */
   meta?: Record<string, string>;
 }
 
 /**
- * "License for Davimax films": a composer lets indie filmmakers on Davimax use a track.
+ * "License for Davimaxx films": a composer lets indie filmmakers on Davimaxx use a track.
  * When a film uses it, the creator 70% of that film is split between filmmaker and composer.
  */
 export interface FilmSync {
@@ -90,7 +90,7 @@ export function validateUpload(u: UploadDeclaration): string[] {
   const errors: string[] = [];
   if (!u.title?.trim()) errors.push("Add a title.");
   if (!u.rightsConfirmed) errors.push("Confirm that you own or control the rights.");
-  if (!u.licenceAccepted) errors.push("Accept the non-exclusive Davimax licence.");
+  if (!u.licenceAccepted) errors.push("Accept the non-exclusive Davimaxx licence.");
   if (u.kind !== "track" && !isAgeRating(u.rating)) errors.push("Choose an age rating.");
   if (u.rating !== undefined && !isAgeRating(u.rating)) errors.push("Unknown age rating.");
   if (u.kind === "track" && u.sacem) {
@@ -98,7 +98,7 @@ export function validateUpload(u: UploadDeclaration): string[] {
     if (e) errors.push(e);
   }
   if (u.filmSync?.allowed) {
-    if (u.kind !== "track") errors.push("Only music can be licensed for Davimax films.");
+    if (u.kind !== "track") errors.push("Only music can be licensed for Davimaxx films.");
     const b = u.filmSync.composerBps;
     if (!Number.isInteger(b) || b < FILM_SYNC_MIN_BPS || b > FILM_SYNC_MAX_BPS) errors.push("The composer share for films must be between 10% and 50%.");
   }
@@ -130,7 +130,7 @@ export type ModerationStatus = "pending" | "approved" | "rejected" | "removed";
 export interface TakedownNotice {
   name: string;
   email: string;
-  /** The content on Davimax (link or title). */
+  /** The content on Davimaxx (link or title). */
   contentUrl: string;
   /** The original work or the right that is infringed. */
   work: string;
@@ -143,7 +143,7 @@ export function validateTakedown(n: TakedownNotice): string[] {
   const errors: string[] = [];
   if (!n.name?.trim()) errors.push("Add your name or company name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.email ?? "")) errors.push("Add a valid email address.");
-  if (!n.contentUrl?.trim()) errors.push("Say which content on Davimax you mean.");
+  if (!n.contentUrl?.trim()) errors.push("Say which content on Davimaxx you mean.");
   if (!n.work?.trim()) errors.push("Describe your work or the right concerned.");
   if ((n.reason ?? "").trim().length < 20) errors.push("Explain why the content is unlawful (20 characters or more).");
   if (!n.goodFaith) errors.push("Confirm that you act in good faith.");

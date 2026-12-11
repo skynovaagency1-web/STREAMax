@@ -46,7 +46,7 @@ export const DEFAULT_SETTINGS: TvSettings = {
 export interface TvProfile {
   id: string;
   name: string;
-  /** Avatar colour pair from the Davimax sand palette. */
+  /** Avatar colour pair from the Davimaxx sand palette. */
   tone: number;
   photo?: string;
   /** Kids profile: only titles rated Tous publics or -10. */

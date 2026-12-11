@@ -6,7 +6,7 @@ import { ProductSwitch } from "@/components/ProductSwitch";
 import { PageBackdrop } from "@/components/PageBackdrop";
 
 export const metadata: Metadata = {
-  title: { absolute: "Davimax Music — Independent artists", template: "%s · Davimax Music" },
+  title: { absolute: "Davimaxx Music — Independent artists", template: "%s · Davimaxx Music" },
   description: "Stream independent artists, follow them, build playlists and tip the music you love. 70% goes to the artist.",
 };
 

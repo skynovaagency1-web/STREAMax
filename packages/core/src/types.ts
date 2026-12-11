@@ -15,7 +15,7 @@ export type Genre =
   | "Fantasy"
   | "Western";
 
-/** Who supplied the title: licensed by Davimax or uploaded by a creator. */
+/** Who supplied the title: licensed by Davimaxx or uploaded by a creator. */
 export type TitleSource =
   | { type: "licensed" }
   | { type: "creator"; creatorId: string }

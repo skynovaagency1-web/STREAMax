@@ -1,5 +1,5 @@
 /**
- * Davimax wordmark with a product mark: a music note for Davimax Music, a play mark for Davimax TV.
+ * Davimaxx wordmark with a product mark: a music note for Davimaxx Music, a play mark for Davimaxx TV.
  * The mark uses the Davigoo signature gradient.
  */
 export function LogoMark({ product = "tv", className = "h-8 w-8" }: { product?: "music" | "tv"; className?: string }) {
@@ -33,7 +33,7 @@ export function Logo({ product }: { product?: "Music" | "TV" | "Admin" }) {
     <span className="flex items-center gap-2.5">
       <LogoMark product={product === "Music" ? "music" : "tv"} />
       <span className="font-display text-2xl leading-none font-semibold tracking-tight">
-        Davi<span className="text-brand">max</span>
+        Davi<span className="text-brand">maxx</span>
         {product && <span className="label ml-2 align-middle text-[0.6rem]">{product}</span>}
       </span>
     </span>

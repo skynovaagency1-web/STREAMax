@@ -15,8 +15,8 @@ const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
 const martian = Martian_Mono({ subsets: ["latin"], variable: "--font-martian", weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: { default: "Davimax — Music, films & series", template: "%s · Davimax" },
-  description: "Davimax Music and Davimax TV: independent music, films and series, on one account.",
+  title: { default: "Davimaxx — Music, films & series", template: "%s · Davimaxx" },
+  description: "Davimaxx Music and Davimaxx TV: independent music, films and series, on one account.",
 };
 
 export const viewport: Viewport = { themeColor: "#0a0908" };
@@ -28,7 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={`${cormorant.variable} ${jost.variable} ${martian.variable}`}>
       <body className="font-sans antialiased">
         <PlanProvider live={authEnabled} billing={billingEnabled} initial={entitlements} signedIn={Boolean(viewer)}>
-          {/* One music player for the whole site, so a track keeps playing between Davimax Music and Davimax TV. */}
+          {/* One music player for the whole site, so a track keeps playing between Davimaxx Music and Davimaxx TV. */}
           <MusicProvider signedIn={Boolean(viewer)}>{children}</MusicProvider>
         </PlanProvider>
         <LiquidFX />

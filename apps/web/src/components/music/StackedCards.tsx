@@ -7,7 +7,7 @@ import { useMusic } from "./MusicProvider";
 
 /**
  * "Your day" stack after the user's stacked-cards reference: soft rounded cards that
- * overlap like layers, each one a different tone of the Davimax sand palette.
+ * overlap like layers, each one a different tone of the Davimaxx sand palette.
  */
 export function StackedCards({ pick }: { pick: PlayableTrack }) {
   const m = useMusic();

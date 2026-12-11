@@ -12,7 +12,7 @@ export interface Purchase {
   at: string;
 }
 
-/** Everything a viewer has paid for, on one shared Davimax account. */
+/** Everything a viewer has paid for, on one shared Davimaxx account. */
 export interface Entitlements {
   tvPlan: PlanId;
   musicPremium: boolean;

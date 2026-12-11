@@ -4,7 +4,7 @@
  * Each month, the revenue attributable to creator content (a share of
  * subscription revenue plus ad revenue served on creator titles) forms a pool.
  * The pool is divided between creators by watch time, and each creator keeps
- * CREATOR_SHARE of their portion; Davimax keeps the rest.
+ * CREATOR_SHARE of their portion; Davimaxx keeps the rest.
  */
 
 export const CREATOR_SHARE = 0.7;
@@ -22,7 +22,7 @@ export interface PayoutLine {
   grossCents: number;
   /** Amount paid to the creator, in cents. */
   creatorCents: number;
-  /** Amount kept by Davimax, in cents. */
+  /** Amount kept by Davimaxx, in cents. */
   platformCents: number;
 }
 
@@ -47,7 +47,7 @@ export function splitRevenue(grossCents: number, creatorShare = CREATOR_SHARE) {
 }
 
 /**
- * Split the creator share of a film that uses a licensed Davimax track ("License for Davimax films").
+ * Split the creator share of a film that uses a licensed Davimaxx track ("License for Davimaxx films").
  * The composer gets `composerBps` of the creator cents, the filmmaker the rest. Integer cents, sums exactly.
  */
 export function splitFilmSync(creatorCents: number, composerBps: number) {

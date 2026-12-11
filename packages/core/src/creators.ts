@@ -1,5 +1,5 @@
 /**
- * Creator verification: music artists and filmmakers apply, the Davimax team checks each
+ * Creator verification: music artists and filmmakers apply, the Davimaxx team checks each
  * item on a list, then verifies (or rejects) the account. Verified creators can publish
  * and get paid. The same rules are used by the admin site and by the creator dashboards.
  */
@@ -61,7 +61,7 @@ export const CHECKS: Record<CreatorKind, CheckDefinition[]> = {
     COMMON[3],
     COMMON[2],
     { id: "sacem", label: "SACEM / PRO details", help: "IPI number if the artist is a SACEM (or other PRO) member. Optional.", required: false },
-    { id: "isrc", label: "ISRC codes", help: "ISRC on each recording so plays are counted everywhere. Optional, Davimax can assign them.", required: false },
+    { id: "isrc", label: "ISRC codes", help: "ISRC on each recording so plays are counted everywhere. Optional, Davimaxx can assign them.", required: false },
   ],
   filmmaker: [
     ...COMMON.slice(0, 2),
@@ -266,7 +266,7 @@ export const DEMO_APPLICATIONS: CreatorApplication[] = [
     ],
     stats: { followers: 0, plays30d: 0, earnings30dCents: 0 },
     flags: ["Viewer report: rating should be -16, not -12"],
-    notes: [{ by: "Davimax team", at: "2026-12-04T10:00:00Z", text: "Screener OK. Waiting for the soundtrack licence to be checked." }],
+    notes: [{ by: "Davimaxx team", at: "2026-12-04T10:00:00Z", text: "Screener OK. Waiting for the soundtrack licence to be checked." }],
   },
   {
     id: "a-ayo",
@@ -289,7 +289,7 @@ export const DEMO_APPLICATIONS: CreatorApplication[] = [
     content: [{ title: "Accra Nights", kind: "track", state: "rejected" }],
     stats: { followers: 12, plays30d: 0, earnings30dCents: 0 },
     flags: ["Copyright match: sample from a 1978 highlife record, no clearance uploaded"],
-    notes: [{ by: "Davimax team", at: "2026-11-30T09:15:00Z", text: "Asked for the sample clearance or a version without the sample. Profile needs a photo and a link." }],
+    notes: [{ by: "Davimaxx team", at: "2026-11-30T09:15:00Z", text: "Asked for the sample clearance or a version without the sample. Profile needs a photo and a link." }],
   },
   {
     id: "f-lina",
@@ -316,7 +316,7 @@ export const DEMO_APPLICATIONS: CreatorApplication[] = [
     ],
     stats: { followers: 1840, plays30d: 96750, earnings30dCents: 302_400 },
     flags: [],
-    notes: [{ by: "Davimax team", at: "2026-11-14T16:00:00Z", text: "All documents checked. Verified." }],
+    notes: [{ by: "Davimaxx team", at: "2026-11-14T16:00:00Z", text: "All documents checked. Verified." }],
   },
   {
     id: "a-chopin",
@@ -362,7 +362,7 @@ export const DEMO_APPLICATIONS: CreatorApplication[] = [
     content: [{ title: "Wild Iberia", kind: "film", state: "rejected", rating: "TP" }],
     stats: { followers: 320, plays30d: 0, earnings30dCents: 0 },
     flags: ["Takedown notice from a TV channel claiming the footage"],
-    notes: [{ by: "Davimax team", at: "2026-12-01T12:00:00Z", text: "Suspended while the takedown notice is checked. Earnings on hold." }],
+    notes: [{ by: "Davimaxx team", at: "2026-12-01T12:00:00Z", text: "Suspended while the takedown notice is checked. Earnings on hold." }],
   },
 ];
 
@@ -385,7 +385,7 @@ export function applicationCounts(apps: CreatorApplication[]) {
 }
 
 /* ------------------------------------------------------------------------------------------
- * Verification guide: what Davimax needs to prove a creator is who they say, owns what they
+ * Verification guide: what Davimaxx needs to prove a creator is who they say, owns what they
  * upload, and can be paid. Used by the admin "Verification" page.
  * ---------------------------------------------------------------------------------------- */
 
@@ -393,7 +393,7 @@ export type ProofGroup = "identity" | "rights" | "content" | "money";
 
 export const PROOF_GROUPS: { id: ProofGroup; label: string; why: string }[] = [
   { id: "identity", label: "Who they are", why: "Stops fake accounts and impersonation. Needed before anyone can be paid." },
-  { id: "rights", label: "They own the work", why: "Davimax can only stream what the creator has the right to put online." },
+  { id: "rights", label: "They own the work", why: "Davimaxx can only stream what the creator has the right to put online." },
   { id: "content", label: "The work is ready", why: "Quality, age ratings and no copyright match before anything goes live." },
   { id: "money", label: "They can be paid", why: "Bank and tax details so the 70% share can be paid legally every month." },
 ];
@@ -439,7 +439,7 @@ export const ACCEPTED_PROOF: Record<CheckId, string[]> = {
     "Distribution letter from any earlier distributor saying the streaming rights are free",
   ],
   sacem: ["SACEM (or other PRO) IPI number", "Optional: lets songwriters collect their author rights"],
-  isrc: ["ISRC code for each recording (Davimax can assign them if missing)"],
+  isrc: ["ISRC code for each recording (Davimaxx can assign them if missing)"],
   sample: ["Team listens to or watches at least one full track or screener", "No copyright match, sound and picture quality OK"],
   ratings: ["French age rating on every title: Tous publics, -10, -12, -16 or -18", "Content warnings filled in"],
   payouts: [

@@ -24,7 +24,7 @@ export default async function TakedownPage({ searchParams }: { searchParams: Pro
             <label className="block">Nom ou société<input name="name" required className={field} /></label>
             <label className="block">E-mail<input name="email" type="email" required className={field} /></label>
           </div>
-          <label className="block">Contenu concerné sur Davimax (lien ou titre)<input name="contentUrl" required className={field} placeholder="https://music.davimax.com/…" /></label>
+          <label className="block">Contenu concerné sur Davimaxx (lien ou titre)<input name="contentUrl" required className={field} placeholder="https://music.davimaxx.com/…" /></label>
           <label className="block">Votre œuvre ou le droit atteint<input name="work" required className={field} placeholder="Titre, auteur, date, numéro ISWC/ISRC…" /></label>
           <label className="block">Pourquoi ce contenu est illicite<textarea name="reason" required minLength={20} rows={5} className={field} /></label>
           <label className="flex items-start gap-2"><input type="checkbox" name="goodFaith" required className="mt-1" />Je déclare agir de bonne foi.</label>

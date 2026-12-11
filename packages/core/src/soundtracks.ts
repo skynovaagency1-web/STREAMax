@@ -2,7 +2,7 @@ import { TITLES } from "./catalog";
 import type { Title } from "./types";
 
 /**
- * "Soundtrack & featured music" for films and series: tracks from the Davimax Music catalogue
+ * "Soundtrack & featured music" for films and series: tracks from the Davimaxx Music catalogue
  * that play alongside a title. Silent films get the classical repertoire cinema pianists and
  * orchestras used; open movies get independent electronic and lo-fi. These are featured picks,
  * not the films' original scores (none of those are in the catalogue yet); a creator's own score
@@ -17,7 +17,7 @@ export interface FilmSoundtrack {
 }
 
 const SILENT_NOTE = "Pieces cinema pianists and orchestras played under silent films.";
-const OPEN_NOTE = "Independent tracks from Davimax Music artists, picked for this film.";
+const OPEN_NOTE = "Independent tracks from Davimaxx Music artists, picked for this film.";
 
 const PICKS: Record<string, string[]> = {
   nosferatu: ["nocturne-op27-1", "debussy-cathedrale", "satie-gnossienne-1", "beethoven-pathetique-1"],

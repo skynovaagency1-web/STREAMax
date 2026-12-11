@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { PageBackdrop } from "@/components/PageBackdrop";
 import { AdminNav } from "@/components/dash/AdminNav";
 
-export const metadata: Metadata = { title: { absolute: "Davimax Admin", template: "%s · Davimax Admin" }, robots: { index: false } };
+export const metadata: Metadata = { title: { absolute: "Davimaxx Admin", template: "%s · Davimaxx Admin" }, robots: { index: false } };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (

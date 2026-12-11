@@ -29,7 +29,7 @@ export function AdminNav() {
   return (
     <aside className="lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:w-60 lg:shrink-0">
       <div className="glass flex items-center gap-3 rounded-card p-3 lg:h-full lg:flex-col lg:items-stretch lg:p-4">
-        <Link href="/admin" className="shrink-0 px-1 lg:mb-1 lg:px-2" aria-label="Davimax admin">
+        <Link href="/admin" className="shrink-0 px-1 lg:mb-1 lg:px-2" aria-label="Davimaxx admin">
           <Logo product="Admin" />
         </Link>
         <nav className="no-scrollbar flex flex-1 gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
@@ -51,7 +51,7 @@ export function AdminNav() {
           <Link href="/music/studio" className="mt-2 block hover:text-white">Artist dashboard ↗</Link>
           <Link href="/studio" className="mt-1 block hover:text-white">Filmmaker dashboard ↗</Link>
           <Link href="/join" className="mt-1 block hover:text-white">Creator sign-up page ↗</Link>
-          <Link href="/" className="mt-3 block hover:text-white">← Back to Davimax</Link>
+          <Link href="/" className="mt-3 block hover:text-white">← Back to Davimaxx</Link>
         </div>
       </div>
     </aside>

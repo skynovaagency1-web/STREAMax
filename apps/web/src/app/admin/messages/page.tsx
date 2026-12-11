@@ -40,7 +40,7 @@ export default async function MessagesPage() {
                   <p className="mt-1 text-sm">{m.message}</p>
                   <p className="mt-1 font-mono text-[11px] text-mist">{m.email} · {fmtDate(m.createdAt)}</p>
                 </div>
-                <a href={`mailto:${m.email}?subject=${encodeURIComponent(m.lang === "fr" ? "Votre message à Davimax" : "Your message to Davimax")}`}
+                <a href={`mailto:${m.email}?subject=${encodeURIComponent(m.lang === "fr" ? "Votre message à Davimaxx" : "Your message to Davimaxx")}`}
                   className="btn shrink-0 rounded-full border border-white/20 px-4 py-2 text-sm hover:bg-white/5">Reply</a>
               </li>
             ))}

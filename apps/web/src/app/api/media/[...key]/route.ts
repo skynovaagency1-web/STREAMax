@@ -4,7 +4,7 @@ import { authEnabled, supabaseAnonKey, supabaseUrl } from "@/lib/env";
 import { mediaBucket, presign } from "@/lib/r2";
 
 /**
- * Streams the audio and cover art of LIVE Davimax Music releases from R2.
+ * Streams the audio and cover art of LIVE Davimaxx Music releases from R2.
  * Only keys saved on a live release are served (row-level security on music_releases / music_tracks),
  * so files still in moderation stay private.
  * - With the R2 API keys set: 302 to a short-lived signed R2 URL. The browser then talks to R2 directly

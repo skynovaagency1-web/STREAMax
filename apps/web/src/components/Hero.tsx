@@ -24,7 +24,7 @@ export function Hero({ titles }: { titles: Title[] }) {
           <div className="max-w-xl">
             <div className="mb-4 flex items-center gap-2">
               <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-amber">
-                {t.isNew ? "New on Davimax" : "Featured"}
+                {t.isNew ? "New on Davimaxx" : "Featured"}
               </span>
               <AccessBadge title={t} />
             </div>

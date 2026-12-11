@@ -51,7 +51,7 @@ export function TvLane({
   titles,
   tabs,
   current,
-  eyebrow = "Davimax TV · Browse",
+  eyebrow = "Davimaxx TV · Browse",
   heading: H = "h1",
   verticalWheel = true,
 }: {

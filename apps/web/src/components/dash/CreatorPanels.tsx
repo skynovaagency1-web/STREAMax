@@ -1,7 +1,7 @@
 import { CREATOR_SHARE, buildStatement, checklistFor, verificationProgress, type CreatorApplication, type EarningEntry } from "@davimax/core";
 import { Checklist, Panel, ProgressBar, StatusPill, fmtDate, fmtEur } from "./ui";
 
-/** Where the creator is in Davimax's verification, and what they still have to send. */
+/** Where the creator is in Davimaxx's verification, and what they still have to send. */
 export function VerificationPanel({ app }: { app: CreatorApplication }) {
   const p = verificationProgress(app);
   const todo = checklistFor(app).filter((c) => !c.done);
@@ -14,9 +14,9 @@ export function VerificationPanel({ app }: { app: CreatorApplication }) {
         {verified
           ? "Your account is verified: your releases go live after a quick check, and you get paid every month."
           : app.status === "changes_requested"
-            ? "The Davimax team asked for changes. See the message below."
+            ? "The Davimaxx team asked for changes. See the message below."
             : app.status === "suspended" || app.status === "rejected"
-              ? "Your account is on hold. Contact the Davimax team if you think this is a mistake."
+              ? "Your account is on hold. Contact the Davimaxx team if you think this is a mistake."
               : "We usually check new accounts within 2 working days."}
       </p>
       {lastNote && !verified && (
@@ -76,7 +76,7 @@ export function StatementPanel({ creatorId, ledger }: { creatorId: string; ledge
 
 export function PayoutPanel({ state }: { state?: string }) {
   return (
-    <Panel title="Get paid" hint="Payouts go to your bank every month through Stripe. Stripe checks your identity and keeps your bank details; Davimax never sees them.">
+    <Panel title="Get paid" hint="Payouts go to your bank every month through Stripe. Stripe checks your identity and keeps your bank details; Davimaxx never sees them.">
       {state === "done" && <p className="mb-3 rounded-2xl bg-white/10 px-4 py-3 text-sm">Payout details saved. Stripe may take a few minutes to confirm them.</p>}
       {state === "demo" && <p className="mb-3 rounded-2xl bg-white/5 px-4 py-3 text-sm text-mist">Demo mode: payouts switch on once Stripe keys are added.</p>}
       <form action="/api/connect/onboard" method="post">

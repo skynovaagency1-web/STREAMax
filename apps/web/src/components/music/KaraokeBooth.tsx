@@ -255,7 +255,7 @@ export function KaraokeBooth({ tracks }: { tracks: BackingTrack[] }) {
       {/* Controls */}
       <div className="min-w-0 space-y-4">
         <header className="px-1">
-          <p className="font-mono text-[10px] tracking-[0.25em] text-mist uppercase">Davimax Music</p>
+          <p className="font-mono text-[10px] tracking-[0.25em] text-mist uppercase">Davimaxx Music</p>
           <h1 className="font-display text-4xl leading-tight">Karaoke booth</h1>
           <p className="mt-1 text-sm text-mist">Sing, listen back, and if you like it, send it to Artist Studio. Use headphones so the music doesn&apos;t leak into your mic.</p>
         </header>

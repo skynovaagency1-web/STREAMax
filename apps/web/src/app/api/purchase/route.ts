@@ -9,7 +9,7 @@ import { creatorOfTitle } from "@/lib/payments";
 import { DEMO_COOKIE, parseDemo, serializeDemo } from "@/lib/demo";
 
 /**
- * Rent (48h) or buy a Davimax TV title.
+ * Rent (48h) or buy a Davimaxx TV title.
  * Live: one-off Stripe Checkout payment. The webhook records the purchase and the creator's 70%.
  * Demo: the purchase is stored in the demo cookie so the flow can be tried without paying.
  */
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   if (!title?.ppv || (kind !== "rent" && kind !== "buy")) {
     return NextResponse.json({ error: "This title can't be rented or bought" }, { status: 400 });
   }
-  // Come back to the same site the viewer is on (tv.davimax.com, preview URL, localhost).
+  // Come back to the same site the viewer is on (tv.davimaxx.com, preview URL, localhost).
   const siteUrl = request.nextUrl.origin;
   const watchUrl = new URL(`/watch/${title.slug}`, siteUrl);
 

@@ -10,12 +10,12 @@ import { TrackShelf } from "@/components/music/TrackShelf";
 
 export const metadata: Metadata = {
   title: "Film Scores & Soundtracks",
-  description: "The soundtrack and featured music of every film and series on Davimax TV.",
+  description: "The soundtrack and featured music of every film and series on Davimaxx TV.",
 };
 
 const tracksOf = (ids: string[]) => ids.map((id) => getTrack(id)).filter((t): t is NonNullable<typeof t> => Boolean(t));
 
-/** Film Scores: one 1:1 card per Davimax TV title, with its soundtrack and a link to watch the film. */
+/** Film Scores: one 1:1 card per Davimaxx TV title, with its soundtrack and a link to watch the film. */
 export default async function SoundtracksPage() {
   const e = await getEntitlements();
   const tv = productHome("tv").replace(/\/$/, "");
@@ -27,10 +27,10 @@ export default async function SoundtracksPage() {
   return (
     <div className="mx-auto max-w-[1400px] space-y-14 px-4 pt-10 sm:px-8">
       <section className="max-w-3xl">
-        <p className="label">Davimax Music · Film Scores</p>
-        <h1 className="font-display mt-1 text-4xl leading-tight font-semibold sm:text-6xl">Original soundtracks, from Davimax TV.</h1>
+        <p className="label">Davimaxx Music · Film Scores</p>
+        <h1 className="font-display mt-1 text-4xl leading-tight font-semibold sm:text-6xl">Original soundtracks, from Davimaxx TV.</h1>
         <p className="mt-3 text-mist">
-          Every film and series on Davimax TV has its own soundtrack here. For the silent classics, it is the repertoire that cinema
+          Every film and series on Davimaxx TV has its own soundtrack here. For the silent classics, it is the repertoire that cinema
           pianists and orchestras played under them; for the open movies, independent tracks picked by our team. Composers can
           upload their own scores and link them to a film in the Creator Studio.
         </p>

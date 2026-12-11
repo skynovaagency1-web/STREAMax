@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Music Premium" };
 export default function MusicPremiumPage() {
   return (
     <div className="mx-auto max-w-[900px] px-4 pt-14 text-center sm:px-8">
-      <p className="label">Davimax Music</p>
+      <p className="label">Davimaxx Music</p>
       <h1 className="font-display mt-2 text-4xl font-semibold sm:text-5xl">{MUSIC_PREMIUM.name}</h1>
       <p className="mt-3 text-mist">
         <span className="font-display text-3xl font-bold text-white">{formatPrice(MUSIC_PREMIUM.priceMonthlyCents)}</span> / month · cancel anytime
@@ -21,7 +21,7 @@ export default function MusicPremiumPage() {
         ))}
       </ul>
       <div className="mt-8"><MusicPremiumAction /></div>
-      <p className="mt-6 text-xs text-mist/70">One Davimax account for Music and TV. 70% of what your plan pays toward music goes to the artists.</p>
+      <p className="mt-6 text-xs text-mist/70">One Davimaxx account for Music and TV. 70% of what your plan pays toward music goes to the artists.</p>
     </div>
   );
 }
