@@ -13,7 +13,7 @@ export function mountParticles(
   canvas: HTMLCanvasElement,
   portraitUrl: string,
   getLevels: () => [number, number, number],
-  opts: { reduce: boolean },
+  opts: { reduce: boolean; photo?: boolean },
 ) {
   const small = Math.min(innerWidth, innerHeight) < 700;
   const dance = portraitUrl === "couple"; // animated dancers on a piano instead of a still portrait
@@ -197,15 +197,19 @@ export function mountParticles(
     ready = true;
   }
   const img = new Image();
+  img.crossOrigin = "anonymous";
   img.onload = () => {
     const cv = document.createElement("canvas");
-    const W = (cv.width = img.naturalWidth);
-    const H = (cv.height = img.naturalHeight);
+    // Work at a modest size: real artist photos can be 960px+ and only the shape matters.
+    const k = Math.min(1, 420 / Math.max(img.naturalWidth, img.naturalHeight));
+    const W = (cv.width = Math.max(1, Math.round(img.naturalWidth * k)));
+    const H = (cv.height = Math.max(1, Math.round(img.naturalHeight * k)));
     const g = cv.getContext("2d", { willReadFrequently: true })!;
-    g.drawImage(img, 0, 0);
+    g.drawImage(img, 0, 0, W, H);
     const px = g.getImageData(0, 0, W, H).data;
     const lum = new Float32Array(W * H);
     for (let i = 0; i < W * H; i++) lum[i] = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) / 255;
+    if (opts.photo) isolateSubject(lum, W, H);
     const t = target.image.data as Float32Array;
     const height = 3.4;
     const width = (height * W) / H;
@@ -338,4 +342,42 @@ export function mountParticles(
     target.dispose();
     renderer.dispose();
   };
+}
+
+/**
+ * Turns an ordinary artist photo or painted portrait into the "face in the dark" the particle
+ * scene needs: the background (estimated from the picture's border) fades to black, contrast is
+ * stretched, and a soft oval vignette keeps the head and shoulders in the centre.
+ */
+function isolateSubject(lum: Float32Array, W: number, H: number) {
+  // Background tone = median of the outer border.
+  const border: number[] = [];
+  const m = Math.max(2, Math.round(Math.min(W, H) * 0.04));
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) if (x < m || y < m || x >= W - m || y >= H - m) border.push(lum[y * W + x]);
+  border.sort((a, b) => a - b);
+  const bg = border[border.length >> 1] ?? 0;
+
+  // Contrast stretch between the 2nd and 98th percentiles.
+  const sorted = Float32Array.from(lum).sort();
+  const lo = sorted[Math.floor(sorted.length * 0.02)];
+  const hi = sorted[Math.floor(sorted.length * 0.98)];
+  const span = Math.max(0.05, hi - lo);
+  const bgN = (bg - lo) / span;
+
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const L = Math.min(1, Math.max(0, (lum[i] - lo) / span));
+      // How different from the background this pixel is: the subject stands out, the backdrop drops away.
+      const sal = Math.min(1, Math.abs(L - bgN) * 2.2);
+      // Oval vignette centred a little above the middle (where the face usually is).
+      const dx = (x / W - 0.5) / 0.48;
+      const dy = (y / H - 0.42) / 0.58;
+      const vig = 1 - Math.min(1, Math.max(0, (Math.sqrt(dx * dx + dy * dy) - 0.55) / 0.45));
+      // On a light backdrop (old studio photos) dark clothes and hair should glow too.
+      const v = bgN > 0.55 ? Math.max(L, (1 - L) * 0.7) : L;
+      lum[i] = Math.pow(v, 1.15) * (0.15 + 0.85 * sal) * vig * vig;
+    }
+  }
 }

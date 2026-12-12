@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMusic } from "./MusicProvider";
 import { PlayerBar } from "./PlayerBar";
+import { img } from "@/lib/img";
 
 /** Length of the stage intro. The track fades in when it ends. */
 export const INTRO_MS = 1900;
@@ -118,7 +119,9 @@ export function HeadsetStage() {
   const playingRef = useRef(m.playing);
   playingRef.current = m.playing;
 
-  const portrait = t?.gender ? PORTRAITS[t.gender] : undefined;
+  // The artist's own portrait when we have one (composers' Commons portraits), else the stock face.
+  const photo = t?.gender && t.image ? img(t.image) : undefined;
+  const portrait = photo ?? (t?.gender ? PORTRAITS[t.gender] : undefined);
   const slow = !!t && (SLOW.test(t.title) || t.genres.some((g) => SLOW.test(g)));
   const auto: Mode = slow ? "dance" : portrait ? "portrait" : t && t.genres.some((g) => CLASSICAL.test(g)) ? "vinyl" : "liquid";
   const modes: Mode[] = portrait ? ["dance", "portrait", "vinyl", "liquid"] : ["dance", "vinyl", "liquid"];
@@ -205,7 +208,7 @@ export function HeadsetStage() {
       ) : mode === "dance" ? (
         <PortraitScene levels={levels} src="couple" />
       ) : mode === "portrait" && portrait ? (
-        <PortraitScene levels={levels} src={portrait} />
+        <PortraitScene levels={levels} src={portrait} photo={!!photo} />
       ) : (
         <VinylScene levels={levels} spectrum={spectrum} />
       )}
@@ -362,7 +365,7 @@ function LiquidScene({ levels }: { levels: Levels }) {
 
 /* ---------------- Portrait scene (particle face) ---------------- */
 
-function PortraitScene({ levels, src }: { levels: Levels; src: string }) {
+function PortraitScene({ levels, src, photo = false }: { levels: Levels; src: string; photo?: boolean }) {
   const m = useMusic();
   const t = m.current!;
   const gl = useRef<HTMLCanvasElement>(null);
@@ -376,7 +379,7 @@ function PortraitScene({ levels, src }: { levels: Levels; src: string }) {
       .then(({ mountParticles }) => {
         if (dead || !gl.current) return;
         try {
-          stop = mountParticles(gl.current, src, () => levels.current, { reduce });
+          stop = mountParticles(gl.current, src, () => levels.current, { reduce, photo });
         } catch {
           setFailed(true);
         }
